@@ -1439,7 +1439,7 @@ class CommManager(
      *         A de-duplicated press still returns `true`: that key is ours and we chose not to
      *         re-send it, and passing it on would be the double skip the de-duplication exists for.
      */
-    fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown"): Boolean {
+    fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown", deviceName: String? = null): Boolean {
         if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
         }
@@ -1486,7 +1486,7 @@ class CommManager(
                 keyCode
             }
         }
-        return sendLogicalKey(logicalCode, isPress, downTime, source, keyCode)
+        return sendLogicalKey(logicalCode, isPress, downTime, source, keyCode, deviceName)
     }
 
     /**
@@ -1498,7 +1498,8 @@ class CommManager(
         isPress: Boolean,
         downTime: Long? = null,
         source: String = "unknown",
-        physicalCode: Int? = null
+        physicalCode: Int? = null,
+        deviceName: String? = null
     ): Boolean {
         if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
@@ -1568,7 +1569,8 @@ class CommManager(
             _transport?.send(logicalCode, false)
         }
 
-        AppLog.i("CommManager: TX Key -> AA=$logicalCode (isPress=$isPress) src=$source")
+        AppLog.i("CommManager: TX Key -> AA=$logicalCode (isPress=$isPress) src=$source" +
+            (deviceName?.let { " device=$it" } ?: ""))
         _transport?.send(logicalCode, isPress)
         return true
     }
