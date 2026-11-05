@@ -3154,7 +3154,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // route it through CommManager so it can be remapped and sent to Android Auto.
         val transportStarted = commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
         if (transportStarted && ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
-            commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "projection")
+            commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "projection", event.device?.name)
             return true
         }
 
@@ -3195,7 +3195,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // 2. Funnel all other keys to CommManager. A media key it leaves to another consumer falls
         // through to the system, which routes it to the media session actually playing - without
         // this, holding a key back here only means the button does nothing at all.
-        if (!commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "projection")) {
+        if (!commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "projection", event.device?.name)) {
             return super.dispatchKeyEvent(event)
         }
         return true

@@ -14,5 +14,11 @@ class Handler(val looper: Looper) {
     }
     fun post(task: Runnable): Boolean { beforePost?.invoke(); tasks.offer(task); return true }
     fun postDelayed(task: Runnable, delay: Long): Boolean { delayed.offer(task); delayedMs.offer(delay); return true }
+    fun removeCallbacks(task: Runnable) {
+        tasks.remove(task)
+        val keep = delayed.zip(delayedMs).filter { it.first !== task }
+        delayed.clear(); delayedMs.clear()
+        keep.forEach { delayed.offer(it.first); delayedMs.offer(it.second) }
+    }
 }
 open class HandlerThread(name:String):Thread(name) { val looper=Looper();open fun onLooperPrepared(){};override fun run(){onLooperPrepared()};fun quitSafely()=true;fun quit()=true }
