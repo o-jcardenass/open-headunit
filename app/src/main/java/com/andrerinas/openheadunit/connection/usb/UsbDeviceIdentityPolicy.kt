@@ -52,6 +52,8 @@ object UsbDeviceIdentityPolicy {
     private const val CARLINKIT_OWN_PROTOCOL_PID = 0x1520
     private const val CARLINKIT_BOX_ALT_PID = 0x1521
     private const val GOOGLE_VID = 0x18D1
+    /** The AOSP default MTP identity, which wireless dongles idle on before the AOA switch. */
+    private const val IDLE_GADGET_PID = 0x4EE1
 
     internal fun isMagicAutoBoxNames(manufacturerName: String?, productName: String?): Boolean =
         manufacturerName?.trim().equals("Magic Communication Tec.", ignoreCase = true) &&
@@ -133,6 +135,12 @@ object UsbDeviceIdentityPolicy {
             if (isVendorClass(iface) && iface.hasBulkIn && iface.hasBulkOut) {
                 return accessoryVerdict(device, iface)
             }
+        }
+
+        // Only an Android gadget carries this identity, so the AOA probe decides, not the interface.
+        // A rule above still wins, so a listed interface keeps its verdict and an adapter stays vetoed.
+        if (device.vendorId == GOOGLE_VID && device.productId == IDLE_GADGET_PID) {
+            return Verdict(true, "idle Android gadget")
         }
 
         // A device whose interfaces are only a CDC-ACM pair is a serial port: a vendor dongle's own
