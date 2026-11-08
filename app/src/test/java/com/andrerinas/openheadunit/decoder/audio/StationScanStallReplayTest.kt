@@ -153,6 +153,28 @@ class StationScanStallReplayTest {
         assertEquals(held, bank.targetFrames())
     }
 
+    @Test fun `native time correction never slows music to fill a stall reserve`() {
+        val bank = AdaptivePcmBuffer(latencyMultiplier = 16, isMediaSink = true, nativeTimeCorrection = true)
+        val policy = NativeTempoPolicy()
+        val packet = ShortArray(2048 * 2) { ((it % 97) * 200 - 9600).toShort() }
+        val out = ShortArray(960)
+        val arr = schedule(90_000, listOf(60_000L to 1500L))
+        var next = 0
+        var slowest = 1.0
+        for (now in 0L..90_000L) {
+            while (next < arr.size && arr[next] <= now) {
+                bank.noteArrival(now, 2048); bank.write(packet, packet.size, now); next++
+            }
+            if (now % 10 == 0L) {
+                bank.observeTimeCorrection(policy, now, 480)
+                if (now > 62_000L) slowest = minOf(slowest, bank.timeCorrectionTempo(policy, now, 480))
+                bank.render(out, now, 960)
+            }
+        }
+        assert(bank.targetFrames() > 400 * 48) { "no reserve was held" }
+        assertEquals(1.0, slowest, 0.0)
+    }
+
     @Test fun `a media bank at a 1100 ms target and depth keeps its depth`() {
         val bank = replay(step(160_000, 1, listOf(960)), 2048, tailMs = 60_000).bank
         assertEquals(0L, bank.compressedFrames)
