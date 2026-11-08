@@ -20,6 +20,9 @@
         <!-- Tengshi stock UI: asked to hand the speakers back after its car screen. -->
         <package android:name="com.ts.MainUI" />
         <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
