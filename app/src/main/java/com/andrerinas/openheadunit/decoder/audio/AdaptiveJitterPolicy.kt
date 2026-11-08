@@ -43,11 +43,14 @@ internal class AdaptiveJitterPolicy(
     // also cover a render quantum or the bank reaches zero every interval, even without jitter.
     // This invariant takes precedence over the nominal ceiling for unusually large batches.
     val targetFrames: Int
-        get() {
-            val invariant = maxOf(largestChunkFrames, carriedChunkFrames) + frames(10)
-            return maxOf(mediaReserve?.heldFrames ?: 0, invariant,
-                minOf(frames(ceilingMs), maxOf(frames(floorMs), invariant + frames(marginMs))))
-        }
+        get() = targetFrames(withMediaReserve = true)
+
+    // Native tempo asks without the media reserve: slowing music to fill it is audible.
+    fun targetFrames(withMediaReserve: Boolean): Int {
+        val invariant = maxOf(largestChunkFrames, carriedChunkFrames) + frames(10)
+        return maxOf(if (withMediaReserve) mediaReserve?.heldFrames ?: 0 else 0, invariant,
+            minOf(frames(ceilingMs), maxOf(frames(floorMs), invariant + frames(marginMs))))
+    }
 
     /** Conserved supply decides gaps; a separately aged envelope learns reserve.
      * Neither counter is the actual PCM bank or a playback-head measurement. */

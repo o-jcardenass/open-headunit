@@ -41,6 +41,16 @@ class NativeTempoPolicyTest {
         }
     }
 
+    @Test fun `a reserve between the two targets is neither filled nor drained`() {
+        // Base 1920, full 9600: slow only below 1920, speed up only above 9600.
+        for ((depth, expected) in listOf(6000 to 0, 21600 to 1, 0 to -1)) {
+            val policy = NativeTempoPolicy()
+            for (now in 0L..500L step 10) policy.observe(now, 1920, depth, 480, true, 9600)
+            val rate = policy.tempo(500, 1920, depth, 480, true, 9600)
+            assertEquals("depth=$depth rate=$rate", expected, rate.compareTo(1.0))
+        }
+    }
+
     @Test fun `live output correction credit cannot be spent repeatedly on withheld native output`() {
         for (slow in listOf(false, true)) {
             val policy = NativeTempoPolicy()
