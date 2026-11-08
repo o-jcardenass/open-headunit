@@ -153,6 +153,42 @@ class StationScanStallReplayTest {
         assertEquals(held, bank.targetFrames())
     }
 
+    @Test fun `native time correction never slows music to fill a stall reserve`() {
+        // A 1500 ms stall holds only the stall reserve; 600 ms stalls teach a media reserve too.
+        // Nor does it speed music up to drain a held reserve while depth is below the full target.
+        for (stalls in listOf(listOf(60_000L to 1500L), listOf(30_000L to 600L, 45_000L to 600L, 60_000L to 600L))) {
+            val bank = AdaptivePcmBuffer(latencyMultiplier = 16, isMediaSink = true, nativeTimeCorrection = true)
+            val policy = NativeTempoPolicy()
+            val packet = ShortArray(2048 * 2) { ((it % 97) * 200 - 9600).toShort() }
+            val out = ShortArray(960)
+            val arr = schedule(90_000, stalls)
+            var next = 0
+            var slowest = 1.0
+            var fastestInReserve = 1.0
+            var mediaReserveMs = 0L
+            for (now in 0L..90_000L) {
+                while (next < arr.size && arr[next] <= now) {
+                    bank.noteArrival(now, 2048); bank.write(packet, packet.size, now); next++
+                }
+                if (now % 10 == 0L) {
+                    bank.observeTimeCorrection(policy, now, 480)
+                    if (now > stalls.last().first) {
+                        val inReserve = bank.depthFrames() in 400 * 48 + 1440..bank.targetFrames()
+                        val tempo = bank.timeCorrectionTempo(policy, now, 480)
+                        slowest = minOf(slowest, tempo)
+                        if (inReserve) fastestInReserve = maxOf(fastestInReserve, tempo)
+                    }
+                    bank.render(out, now, 960)
+                    bank.takeSupplyGap()?.let { mediaReserveMs = maxOf(mediaReserveMs, it.mediaReserveMs) }
+                }
+            }
+            assert(bank.targetFrames() > 400 * 48) { "$stalls: no reserve was held" }
+            if (stalls.size > 1) assert(mediaReserveMs > 400) { "$stalls: no media reserve was learned" }
+            assertEquals("$stalls", 1.0, slowest, 0.0)
+            assertEquals("$stalls: drained a reserve", 1.0, fastestInReserve, 0.0)
+        }
+    }
+
     @Test fun `a media bank at a 1100 ms target and depth keeps its depth`() {
         val bank = replay(step(160_000, 1, listOf(960)), 2048, tailMs = 60_000).bank
         assertEquals(0L, bank.compressedFrames)

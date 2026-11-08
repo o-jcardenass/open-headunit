@@ -46,13 +46,16 @@ internal class NativeTempoPolicy {
         correctionBudget = 0.0
         lastTempo = 1.0
     }
-    @Synchronized fun observe(now: Long, targetFrames: Int, depth: Int, burstFrames: Int, active: Boolean) {
+    // Slow down only below [targetFrames]; speed up only above [fullTargetFrames], which adds the
+    // learned reserves, so tempo never fills or drains a reserve.
+    @Synchronized fun observe(now: Long, targetFrames: Int, depth: Int, burstFrames: Int, active: Boolean,
+                              fullTargetFrames: Int = targetFrames) {
         if (!active || target != targetFrames || lastObservation < 0 || now - lastObservation !in 0..499) {
             clear()
             target = targetFrames
         }
         lastObservation = now
-        reserve = targetFrames + 240
+        reserve = fullTargetFrames + 240
         if (!active) return
         if (windowStart < 0) windowStart = now
         minimum = minOf(minimum, depth)
@@ -60,7 +63,7 @@ internal class NativeTempoPolicy {
         cycles++
         val elapsed = now - windowStart
         if (elapsed >= 500 && (cycles >= 50 || elapsed >= 1000)) {
-            val high = targetFrames + maxOf(1440, burstFrames)
+            val high = fullTargetFrames + maxOf(1440, burstFrames)
             val low = (targetFrames - 1440).coerceAtLeast(0)
             requestedTempo = when {
                 cycles < 50 -> 1.0
@@ -91,12 +94,13 @@ internal class NativeTempoPolicy {
     }
 
     @Synchronized fun tempo(now: Long, targetFrames: Int, readyFrames: Int, sourceFrames: Int,
-                            active: Boolean): Double {
+                            active: Boolean, fullTargetFrames: Int = targetFrames): Double {
         // Ingress and render can change eligibility before the next observation.
         if (!active || targetFrames != target || sourceFrames <= 0) {
             clear()
             return 1.0
         }
+        reserve = fullTargetFrames + 240
         // Exhausted authorization is not proof that the remaining burst needs unity.
         // Hold this source block only while fresh playback and live surplus remain.
         // A stale render observation releases this permit wait. Expiry is checked at
