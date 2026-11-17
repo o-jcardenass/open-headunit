@@ -377,9 +377,9 @@ class AapService : Service() {
             ReverseCameraHold.Owed.PROJECTION ->
                 armProjectionRaiseDeadline(launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE))
             ReverseCameraHold.Owed.HOME ->
-                launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE, BOOT_LAUNCH_SOURCE)
-            ReverseCameraHold.Owed.BLUETOOTH_HOME -> launchMainActivityOnBoot(
-                SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE, MainActivity.LAUNCH_SOURCE_BLUETOOTH
+                raiseMainActivity("After reverse", SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE, BOOT_LAUNCH_SOURCE)
+            ReverseCameraHold.Owed.BLUETOOTH_HOME -> raiseMainActivity(
+                "After reverse (Bluetooth)", SelfModeCallRaisePolicy.Trigger.AFTER_REVERSE, MainActivity.LAUNCH_SOURCE_BLUETOOTH
             )
             ReverseCameraHold.Owed.NONE ->
                 AppLog.i("AapService: reverse ended, nothing to bring back (session=$sessionLive, " +
@@ -1092,7 +1092,7 @@ class AapService : Service() {
 
         if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionActive = false)) {
             AppLog.i("WakeDetect: launching UI (trigger=$trigger)")
-            launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.WAKE, BOOT_LAUNCH_SOURCE)
+            raiseMainActivity("Wake detect ($trigger)", SelfModeCallRaisePolicy.Trigger.WAKE, BOOT_LAUNCH_SOURCE)
         } else if (settings.autoStartOnBoot) {
             AppLog.i("WakeDetect: waiting in the background, the screen opens when a phone connects (trigger=$trigger)")
         }
@@ -1261,7 +1261,7 @@ class AapService : Service() {
 
         // Not connected — launch UI (which triggers auto-connect via HomeFragment)
         AppLog.i("WakeDetect: launching UI on screen on")
-        launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.SCREEN_ON, BOOT_LAUNCH_SOURCE)
+        raiseMainActivity("Screen on", SelfModeCallRaisePolicy.Trigger.SCREEN_ON, BOOT_LAUNCH_SOURCE)
 
         val settings = App.provide(this).settings
         if (settings.effectiveAutoStartOnUsb) {
@@ -4206,7 +4206,7 @@ class AapService : Service() {
             val settings = App.provide(this).settings
             val sessionLive = commManager.isConnected
             if (BootScreenPolicy.opensScreen(settings.autoStartOnBoot, settings.autoStartOnBootInBackground, sessionLive)) {
-                launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.BOOT, BOOT_LAUNCH_SOURCE)
+                raiseMainActivity("Boot", SelfModeCallRaisePolicy.Trigger.BOOT, BOOT_LAUNCH_SOURCE)
             } else if (sessionLive && settings.autoStartOnBoot && !settings.autoStartOnBootInBackground) {
                 AppLog.i("Boot auto-start: a session is live, leaving the screen as it is")
             } else {
@@ -4752,10 +4752,11 @@ class AapService : Service() {
         }
 
         AppLog.i("Reopen on reconnection: launching MainActivity ($source)")
-        launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.USB_REOPEN, BOOT_LAUNCH_SOURCE)
+        raiseMainActivity("USB reopen", SelfModeCallRaisePolicy.Trigger.USB_REOPEN, BOOT_LAUNCH_SOURCE)
     }
 
     private val lastBtRaiseAt = HashMap<String, Long>()
+    private val btRaiseHandler by lazy { android.os.Handler(Looper.getMainLooper()) }
 
     /** Raises the app for an auto-start phone's Bluetooth arrival, as [BtRaisePolicy] allows. */
     private fun raiseForBluetooth(mac: String?) {
@@ -4776,42 +4777,67 @@ class AapService : Service() {
         lastBtRaiseAt[key] = now
         AppLog.i("AapService: Bluetooth raise: $action for $mac")
         when (action) {
-            BtRaisePolicy.Action.RAISE_HOME -> launchMainActivityOnBoot(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, BOOT_LAUNCH_SOURCE)
+            BtRaisePolicy.Action.RAISE_HOME -> raiseMainActivityForBluetooth()
             BtRaisePolicy.Action.RAISE_PROJECTION -> launchAapProjectionActivity(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, allowNotificationFallback = true)
             BtRaisePolicy.Action.NONE -> {}
         }
     }
 
-    private fun launchMainActivityOnBoot(trigger: SelfModeCallRaisePolicy.Trigger, launchSource: String) {
-        if (!ProjectionRaiseGate.allows(trigger, opensProjection = false)) return
+    /**
+     * [source] names the caller in the log. [launchSource] is the intent extra MainActivity reads,
+     * so it stays one of its automatic sources. False when the raise gate refuses.
+     */
+    private fun raiseMainActivity(source: String, trigger: SelfModeCallRaisePolicy.Trigger, launchSource: String): Boolean {
+        if (!ProjectionRaiseGate.allows(trigger, opensProjection = false)) return false
         // Android < 10: no background activity start restrictions
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            AppLog.i("Boot auto-start: launching directly (API ${Build.VERSION.SDK_INT} < 29)")
-            launchDirectly(launchSource)
-            return
+            AppLog.i("AapService: raise ($source): launching directly (API ${Build.VERSION.SDK_INT} < 29)")
+            launchDirectly(source, launchSource)
+            return true
         }
 
         // Android 10+: try overlay trampoline (bypasses all known OEM restrictions)
         if (AppPermissions.isOverlayGranted(this)) {
-            AppLog.i("Boot auto-start: launching via overlay window trampoline")
-            if (launchViaOverlayTrampoline(launchSource)) return
+            AppLog.i("AapService: raise ($source): launching via overlay window trampoline")
+            if (launchViaOverlayTrampoline(launchSource)) return true
         }
 
         // Fallback: full-screen intent notification
-        AppLog.i("Boot auto-start: falling back to full-screen intent notification")
+        AppLog.i("AapService: raise ($source): falling back to full-screen intent notification")
         launchViaFullScreenIntent(launchSource)
+        return true
     }
 
-    private fun launchDirectly(launchSource: String) {
+    /** Android may drop a background start without an exception, so the Bluetooth raise is checked. */
+    private fun raiseMainActivityForBluetooth() {
+        if (!raiseMainActivity(BT_RAISE_SOURCE, SelfModeCallRaisePolicy.Trigger.BLUETOOTH, MainActivity.LAUNCH_SOURCE_BLUETOOTH)) return
+        if (App.hasStartedActivity) return
+        val deadline = SystemClock.elapsedRealtime() + BT_RAISE_CHECK_MS
+        val check = object : Runnable {
+            override fun run() {
+                if (isDestroying || App.hasStartedActivity) return
+                val left = deadline - SystemClock.elapsedRealtime()
+                if (left > 0) { btRaiseHandler.postDelayed(this, left); return }
+                // A cover can appear in the 2 s: the full-screen intent must not open over it.
+                if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, opensProjection = false)) return
+                AppLog.w("AapService: Bluetooth raise was dropped by Android (API ${Build.VERSION.SDK_INT}, " +
+                    "overlay=${AppPermissions.isOverlayGranted(this@AapService)}), using the full-screen intent")
+                launchViaFullScreenIntent(MainActivity.LAUNCH_SOURCE_BLUETOOTH)
+            }
+        }
+        btRaiseHandler.postDelayed(check, BT_RAISE_CHECK_MS)
+    }
+
+    private fun launchDirectly(source: String, launchSource: String) {
         try {
             val launchIntent = Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 putExtra(MainActivity.EXTRA_LAUNCH_SOURCE, launchSource)
             }
             startActivity(launchIntent)
-            AppLog.i("Boot auto-start: direct startActivity succeeded")
+            AppLog.i("AapService: raise ($source): direct start sent")
         } catch (e: Exception) {
-            AppLog.e("Boot auto-start: direct startActivity failed: ${e.message}")
+            AppLog.e("AapService: raise ($source): direct startActivity failed: ${e.message}")
             launchViaFullScreenIntent(launchSource)
         }
     }
@@ -4843,7 +4869,7 @@ class AapService : Service() {
         return try {
             wm.addView(view, params)
             startActivity(launchIntent, displayOptions)
-            AppLog.i("Overlay trampoline: startActivity succeeded")
+            AppLog.i("Overlay trampoline: start sent")
             true
         } catch (e: Exception) {
             AppLog.e("Overlay trampoline failed: ${e.message}")
@@ -4981,6 +5007,9 @@ class AapService : Service() {
         @Volatile
         var instance: AapService? = null
             private set
+
+        private const val BT_RAISE_SOURCE = "Bluetooth connect"
+        private const val BT_RAISE_CHECK_MS = 2_000L
 
         /** Set when Exit sent the projection to the car launcher; a Bluetooth raise must not undo it. */
         @Volatile
