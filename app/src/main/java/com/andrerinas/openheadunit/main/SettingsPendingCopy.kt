@@ -53,6 +53,7 @@ class SettingsPendingCopy {
     var listenForUsbDevices: Boolean? = null
     var autoRequestUsbPermission: Boolean? = null
     var usbWirelessDongle: Boolean? = null
+    var usbTryLockedSamsung: Boolean? = null
     var audioQueueCapacity: Int? = null
     var showToastMessages: Boolean? = null
     var screenOrientation: Settings.ScreenOrientation? = null
@@ -162,6 +163,7 @@ class SettingsPendingCopy {
         listenForUsbDevices = settings.listenForUsbDevices
         autoRequestUsbPermission = settings.autoRequestUsbPermission
         usbWirelessDongle = settings.usbWirelessDongle
+        usbTryLockedSamsung = settings.usbTryLockedSamsung
         audioQueueCapacity = settings.audioQueueCapacity
         showToastMessages = settings.showToastMessages
         screenOrientation = settings.screenOrientation
@@ -277,6 +279,7 @@ class SettingsPendingCopy {
         listenForUsbDevices != settings.listenForUsbDevices ||
         autoRequestUsbPermission != settings.autoRequestUsbPermission ||
         usbWirelessDongle != settings.usbWirelessDongle ||
+        usbTryLockedSamsung != settings.usbTryLockedSamsung ||
         audioQueueCapacity != settings.audioQueueCapacity ||
         showToastMessages != settings.showToastMessages ||
         screenOrientation != settings.screenOrientation ||

@@ -21,7 +21,7 @@ object SettingsFilterPolicy {
     private const val NAVIGATION_CATEGORY_ID = "navigation"
 
     /** Rows that only apply when the app connects over USB. */
-    private val USB_ONLY_IDS = setOf("useLibusb", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle")
+    private val USB_ONLY_IDS = setOf("useLibusb", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle", "usbTryLockedSamsung")
 
     /** Rows shown only when CarPlay-only + Wireless is active (in Both, General's bluetoothAddress is shown). */
     private val CARPLAY_WIRELESS_ONLY_IDS = setOf("carPlayBluetoothAddress")
@@ -29,7 +29,7 @@ object SettingsFilterPolicy {
     /** Rows that only apply to Android Auto and are hidden in CarPlay-only mode. */
     private val ANDROID_AUTO_ONLY_IDS = setOf(
         // General
-        "vehicleInfoSettings", "usbWirelessDongle", "useLibusb", "galCompatibilityMode", "bluetoothAddress",
+        "vehicleInfoSettings", "usbWirelessDongle", "useLibusb", "usbTryLockedSamsung", "galCompatibilityMode", "bluetoothAddress",
         // Graphic
         "resolution", "displays", "customInsets", "pixelAspectRatioE4", "viewMode", "hudMirroring",
         // Video
