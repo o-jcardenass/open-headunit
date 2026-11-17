@@ -119,6 +119,7 @@ class SettingsPendingCopy {
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
     var relockIdleSeconds: Int? = null
+    var autoAudioOnlyWhenMoving: Boolean? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -233,6 +234,7 @@ class SettingsPendingCopy {
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
         relockIdleSeconds = settings.relockIdleSeconds
+        autoAudioOnlyWhenMoving = settings.autoAudioOnlyWhenMoving
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -361,6 +363,7 @@ class SettingsPendingCopy {
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||
         relockIdleSeconds != settings.relockIdleSeconds ||
+        autoAudioOnlyWhenMoving != settings.autoAudioOnlyWhenMoving ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||
