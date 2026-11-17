@@ -1525,6 +1525,9 @@
     <string name="native_phones_only_label">Tylko te telefony</string>
     <string name="native_phones_only_summary">Wybudzaj i wybieraj tylko telefony z listy powyżej.</string>
     <string name="native_phones_only_help">Po włączeniu stacja sama wybudza tylko telefony z listy powyżej. Telefon wybrany ręcznie jest nadal wybudzany. Przy pustej liście ten przełącznik nie działa.</string>
+    <string name="bt_hid_wake_label">Obudź telefon klawiszem Bluetooth</string>
+    <string name="bt_hid_wake_summary">Wysyła krótkie naciśnięcie klawisza do wybranego telefonu z wyłączonym ekranem.</string>
+    <string name="bt_hid_wake_description">Wymaga Androida 9 lub nowszego i sparowanego telefonu na liście urządzeń powyżej. Urządzenie łączy się jako klawiatura, wysyła jedno naciśnięcie klawisza i rozłącza się po 3 sekundach, dzięki czemu klawiatura ekranowa telefonu nadal działa. Nigdy nie paruje urządzeń. Nie może przenieść dźwięku połączeń na to urządzenie.</string>
     <string name="auto_disconnect_bt_delay_label">Czas oczekiwania przed rozłączeniem</string>
     <string name="auto_disconnect_bt_delay_help">Ustawia, jak długo aplikacja czeka po zaniku Bluetooth obserwowanego urządzenia, zanim zakończy sesję. Jeśli urządzenie wróci w tym czasie, sesja trwa dalej. Ustaw kilka sekund, jeśli połączenie na chwilę zanika, gdy jego profile łączą się ponownie. Wartość 0 kończy sesję od razu. Limit to 3600 sekund.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>

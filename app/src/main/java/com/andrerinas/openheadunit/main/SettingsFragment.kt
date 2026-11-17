@@ -43,6 +43,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32Rel
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayStore
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.CredentialField
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HidWakePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaWakeDamagePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtProbe
 import com.andrerinas.openheadunit.input.IdleRelockPolicy
@@ -275,6 +276,7 @@ class SettingsFragment : Fragment() {
     private var pendingNativeDriverSelectionTimeout by pending::nativeDriverSelectionTimeout
     private var pendingNativePhonesList by pending::nativePhonesList
     private var pendingNativeOnlyListedPhones by pending::nativeOnlyListedPhones
+    private var pendingBtHidWakeTrigger by pending::btHidWakeTrigger
     private var pendingWifiDirectBand by pending::wifiDirectBand
     private var pendingWifiDirectStableIdentity by pending::wifiDirectStableIdentity
     // The pair and its provenance move together; null on the second means neither was edited,
@@ -805,6 +807,7 @@ class SettingsFragment : Fragment() {
         pendingNativeDriverSelectionTimeout?.let { if (it != settings.nativeDriverSelectionTimeoutSec) settings.nativeDriverSelectionTimeoutSec = it }
         pendingNativePhonesList?.let { if (it != settings.nativePhonesList) settings.nativePhonesList = it }
         pendingNativeOnlyListedPhones?.let { if (it != settings.nativeOnlyListedPhones) settings.nativeOnlyListedPhones = it }
+        pendingBtHidWakeTrigger?.let { if (it != settings.btHidWakeTrigger) settings.btHidWakeTrigger = it }
         pendingWifiDirectBand?.let { if (it != settings.wifiDirectBand) settings.wifiDirectBand = it }
         pendingWifiDirectStableIdentity?.let { if (it != settings.wifiDirectStableIdentity) settings.wifiDirectStableIdentity = it }
         // The pair is written whole, null included, so a Reset really does hand the choice back.
@@ -5055,6 +5058,20 @@ class SettingsFragment : Fragment() {
                     isChecked = pendingNativeOnlyListedPhones ?: settings.nativeOnlyListedPhones,
                     onCheckedChanged = { isChecked ->
                         pendingNativeOnlyListedPhones = isChecked
+                        checkChanges()
+                    }
+                ))
+            }
+
+            if (Build.VERSION.SDK_INT >= HidWakePolicy.MIN_API) {
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "btHidWakeTrigger",
+                    nameResId = R.string.bt_hid_wake_label,
+                    descriptionResId = R.string.bt_hid_wake_summary,
+                    helpResId = R.string.bt_hid_wake_description,
+                    isChecked = pendingBtHidWakeTrigger ?: settings.btHidWakeTrigger,
+                    onCheckedChanged = { isChecked ->
+                        pendingBtHidWakeTrigger = isChecked
                         checkChanges()
                     }
                 ))

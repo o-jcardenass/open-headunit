@@ -1576,6 +1576,9 @@
     <string name="native_phones_only_label">Uniquement ces téléphones</string>
     <string name="native_phones_only_summary">Ne réveiller et ne proposer que les téléphones listés ci-dessus.</string>
     <string name="native_phones_only_help">Si cette option est activée, l\'appareil ne réveille de lui-même que les téléphones de la liste ci-dessus. Un téléphone choisi à la main est quand même réveillé. Si la liste est vide, ce réglage n\'a aucun effet.</string>
+    <string name="bt_hid_wake_label">Réveiller le téléphone par une touche Bluetooth</string>
+    <string name="bt_hid_wake_summary">Envoie un bref appui sur une touche à un téléphone choisi dont l\'écran est éteint.</string>
+    <string name="bt_hid_wake_description">Nécessite Android 9 ou version ultérieure et un téléphone associé dans la liste des appareils ci-dessus. L\'unité se connecte comme un clavier, envoie un appui sur une touche, puis se déconnecte après 3 secondes afin que le clavier à l\'écran du téléphone continue de fonctionner. Elle n\'associe jamais d\'appareil. Elle ne peut pas transférer l\'audio des appels vers cette unité.</string>
     <string name="auto_disconnect_bt_delay_label">Délai avant déconnexion</string>
     <string name="auto_disconnect_bt_delay_help">Définit combien de temps l\'application attend, après la disparition du Bluetooth d\'un appareil surveillé, avant de terminer la session. Si l\'appareil revient dans ce délai, la session continue. Réglez quelques secondes si la liaison coupe un instant pendant que ses profils se reconnectent. 0 termine la session aussitôt. La limite est de 3600 secondes.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>

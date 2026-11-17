@@ -258,6 +258,7 @@ object SettingsBackupManager {
         "auto-disconnect-bt-macs" to ValueType.STRING_SET,
         "native-phones" to ValueType.STRING,
         "native-phones-only" to ValueType.BOOLEAN,
+        "bt-hid-wake-trigger" to ValueType.BOOLEAN,
         "auto-disconnect-bt-delay-seconds" to ValueType.INT,
         "external-power-disconnect" to ValueType.BOOLEAN,
         "external-power-disconnect-delay-seconds" to ValueType.INT,

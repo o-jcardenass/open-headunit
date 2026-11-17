@@ -83,6 +83,7 @@ class SettingsPendingCopy {
     var nativeDriverSelectionTimeout: Int? = null
     var nativePhonesList: List<String>? = null
     var nativeOnlyListedPhones: Boolean? = null
+    var btHidWakeTrigger: Boolean? = null
     var wifiDirectBand: Int? = null
     var wifiDirectStableIdentity: Boolean? = null
     var wifiDirectGroupIdentity: StoredP2pIdentity? = null
@@ -192,6 +193,7 @@ class SettingsPendingCopy {
         nativeDriverSelectionTimeout = settings.nativeDriverSelectionTimeoutSec
         nativePhonesList = settings.nativePhonesList
         nativeOnlyListedPhones = settings.nativeOnlyListedPhones
+        btHidWakeTrigger = settings.btHidWakeTrigger
         wifiDirectBand = settings.wifiDirectBand
         wifiDirectStableIdentity = settings.wifiDirectStableIdentity
         wifiDirectGroupIdentity = settings.wifiDirectGroupIdentity
@@ -307,6 +309,7 @@ class SettingsPendingCopy {
         nativeDriverSelectionTimeout != settings.nativeDriverSelectionTimeoutSec ||
         nativePhonesList != settings.nativePhonesList ||
         nativeOnlyListedPhones != settings.nativeOnlyListedPhones ||
+        btHidWakeTrigger != settings.btHidWakeTrigger ||
         wifiDirectBand != settings.wifiDirectBand ||
         wifiDirectStableIdentity != settings.wifiDirectStableIdentity ||
         wifiDirectGroupIdentity != settings.wifiDirectGroupIdentity ||
