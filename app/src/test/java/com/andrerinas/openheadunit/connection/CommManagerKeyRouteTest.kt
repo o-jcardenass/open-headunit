@@ -44,6 +44,7 @@ class CommManagerKeyRouteTest {
             set("_connectionState", MutableStateFlow<CommManager.ConnectionState>(CommManager.ConnectionState.TransportStarted))
             set("_transport", transport)
             set("keyStates", keyStates)
+            set("boundKeyStates", mutableMapOf<Int, KeyDebouncePolicy.KeyState>())
             set("keyLearning", { learning })
         }
 
@@ -71,13 +72,15 @@ class CommManagerKeyRouteTest {
         CommManager::class.java.getDeclaredField("_localActions").apply { isAccessible = true }.set(r.comm, actions)
         LockedInputPolicy.engaged = true
         try {
-            r.comm.sendKey(volumeUp, true, null, "carkey")
-            r.comm.sendKey(volumeUp, false, null, "carkey")
+            r.comm.sendKey(volumeUp, true, 1L, "carkey")
+            r.comm.sendKey(volumeUp, false, 1L, "carkey")
         } finally {
             LockedInputPolicy.engaged = false
         }
         assertTrue(actions.replayCache.isEmpty())
-        r.comm.sendKey(volumeUp, false, null, "carkey")
+        // A bound action runs once per whole click, so the unlocked case sends a new press too.
+        r.comm.sendKey(volumeUp, true, 2L, "carkey")
+        r.comm.sendKey(volumeUp, false, 2L, "carkey")
         assertEquals(listOf(LocalAction.DIM_SCREEN), actions.replayCache)
     }
 
