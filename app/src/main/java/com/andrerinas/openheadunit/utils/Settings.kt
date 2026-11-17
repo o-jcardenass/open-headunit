@@ -384,6 +384,10 @@ class Settings(private val context: Context) {
         set(value) {
             prefs.edit().putInt("relock-idle-seconds", value).apply()
         }
+    /** Sends NO_VIDEO to the phone while GPS speed says the car moves. Off keeps the phone unrestricted. */
+    var autoAudioOnlyWhenMoving: Boolean
+        get() = prefs.getBoolean("auto-audio-only-when-moving", false)
+        set(value) { prefs.edit().putBoolean("auto-audio-only-when-moving", value).apply() }
 
     var nightMode: NightMode
         get() {
