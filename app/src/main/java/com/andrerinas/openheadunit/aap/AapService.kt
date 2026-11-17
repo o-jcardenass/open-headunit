@@ -4772,6 +4772,7 @@ class AapService : Service() {
             userExitedToOemLauncher = projectionSentToOemLauncher,
             cancelledByUser = wifiLauncherManager.cancelledByUser,
             sinceLastRaiseMs = lastBtRaiseAt[key]?.let { now - it },
+            pokeInFlight = (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.isAttemptInFlight() == true,
         )
         if (action == BtRaisePolicy.Action.NONE) return
         lastBtRaiseAt[key] = now
@@ -4810,14 +4811,16 @@ class AapService : Service() {
 
     /** Android may drop a background start without an exception, so the Bluetooth raise is checked. */
     private fun raiseMainActivityForBluetooth() {
+        val raisedAt = SystemClock.elapsedRealtime()
         if (!raiseMainActivity(BT_RAISE_SOURCE, SelfModeCallRaisePolicy.Trigger.BLUETOOTH, MainActivity.LAUNCH_SOURCE_BLUETOOTH)) return
         if (App.hasStartedActivity) return
-        val deadline = SystemClock.elapsedRealtime() + BT_RAISE_CHECK_MS
+        val deadline = raisedAt + BT_RAISE_CHECK_MS
         val check = object : Runnable {
             override fun run() {
-                if (isDestroying || App.hasStartedActivity) return
-                val left = deadline - SystemClock.elapsedRealtime()
-                if (left > 0) { btRaiseHandler.postDelayed(this, left); return }
+                if (isDestroying) return
+                val now = SystemClock.elapsedRealtime()
+                if (now < deadline) { btRaiseHandler.postDelayed(this, deadline - now); return }
+                if (!BtRaisePolicy.needsFallback(App.lastForegroundAt, raisedAt, deadline, now)) return
                 // A cover can appear in the 2 s: the full-screen intent must not open over it.
                 if (!ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.BLUETOOTH, opensProjection = false)) return
                 AppLog.w("AapService: Bluetooth raise was dropped by Android (API ${Build.VERSION.SDK_INT}, " +
