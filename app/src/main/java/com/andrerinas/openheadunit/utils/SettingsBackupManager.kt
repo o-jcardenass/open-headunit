@@ -247,6 +247,7 @@ object SettingsBackupManager {
         "carplay-box-enabled" to ValueType.BOOLEAN,
         "carplay-native-enabled" to ValueType.BOOLEAN,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
+        "bt-raise-on-connect" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
         "auto-start-bt-name" to ValueType.STRING,
