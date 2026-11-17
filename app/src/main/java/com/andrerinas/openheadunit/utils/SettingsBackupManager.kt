@@ -261,6 +261,7 @@ object SettingsBackupManager {
         "carplay-wireless-link" to ValueType.INT,
         "carplay-network-ssid" to ValueType.STRING,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
+        "bt-raise-on-connect" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
         "auto-start-bt-name" to ValueType.STRING,
