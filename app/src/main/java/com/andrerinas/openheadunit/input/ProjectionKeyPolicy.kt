@@ -5,18 +5,21 @@ import android.view.KeyEvent
 object ProjectionKeyPolicy {
 
     /**
-     * BACK normally stays with the system, so the user can always leave projection. Once the
-     * physical BACK key has a binding of its own, the user chose what it does, so it goes there.
+     * BACK and the volume keys normally stay with the system, so the user can always leave
+     * projection. Once such a key has a binding of its own, the user chose what it does, so it
+     * goes there whatever the phone volume switch says.
      */
-    fun shouldRouteBackKeyToProjection(bindings: Map<Int, InputAction>, keyCode: Int): Boolean {
-        return keyCode == KeyEvent.KEYCODE_BACK &&
-                bindings[KeyEvent.KEYCODE_BACK].let { it != null && it != InputAction.None }
+    fun routesBoundKeyToProjection(bindings: Map<Int, InputAction>, keyCode: Int): Boolean {
+        return (keyCode == KeyEvent.KEYCODE_BACK || isVolumeKey(keyCode)) &&
+                bindings[keyCode].let { it != null && it != InputAction.None }
     }
 
     /** A car key route sends its press to CommManager itself, so its key broadcast must not send it again. */
-    fun broadcastSendsKey(route: String?): Boolean = route?.startsWith(CAR_KEY_ROUTE) != true
+    fun broadcastSendsKey(route: String?): Boolean = route?.startsWith(KeySource.CARKEY) != true
 
-    private const val CAR_KEY_ROUTE = "carkey"
+    /** Only up and down are volume steps the phone knows; mute stays on this unit. */
+    fun sendsVolumeToPhone(keyCode: Int): Boolean =
+        keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
 
     fun isHomeKey(keyCode: Int): Boolean {
         return keyCode == KeyEvent.KEYCODE_HOME
@@ -62,7 +65,7 @@ object ProjectionKeyPolicy {
      * phone or bound this physical key. The mute command is a deliberate exception.
      */
     fun isLocalKey(keyCode: Int, bindings: Map<Int, InputAction>, volumeToPhone: Boolean, source: String): Boolean {
-        return isVolumeKey(keyCode) && !volumeToPhone && !isBound(bindings, keyCode) && source != "remote-mute"
+        return isVolumeKey(keyCode) && !volumeToPhone && !isBound(bindings, keyCode) && source != KeySource.REMOTE_MUTE
     }
 
     /**
@@ -81,12 +84,14 @@ object ProjectionKeyPolicy {
     ): Boolean {
         if (keyCode == null || learning) return false
         return lockKeepsKey(keyCode, locked) ||
-            isLocalKey(keyCode, bindings, volumeToPhone, "carkey") ||
+            isLocalKey(keyCode, bindings, volumeToPhone, KeySource.CARKEY) ||
             (!locked && mediaKeyLeftToFirmware(keyCode, bindings, mediaKeyRouting, btMediaLinkActive))
     }
 
     // Routes where a user pressed a physical key. A notification button or a command is not one.
-    private val physicalSources = setOf("projection", "mediasession", "carkey", "key-broadcast", "remote-keycode")
+    private val physicalSources = setOf(
+        KeySource.PROJECTION, KeySource.MEDIA_SESSION, KeySource.CARKEY, KeySource.KEY_BROADCAST, KeySource.REMOTE_KEYCODE
+    )
 
     /** The user chose Do nothing for this physical key, and it came from a physical route. */
     fun isIgnored(bindings: Map<Int, InputAction>, keyCode: Int, source: String): Boolean {

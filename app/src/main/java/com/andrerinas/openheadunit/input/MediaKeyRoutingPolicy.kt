@@ -53,6 +53,13 @@ object MediaKeyRoutingPolicy {
     }
 
     /**
+     * A gesture or the auto-resume play is no media button the unit's own Bluetooth side has seen.
+     * In Self Mode a gesture still follows the routing, because the player is on this device.
+     */
+    fun appliesTo(source: String, isLoopbackSession: Boolean = false): Boolean =
+        source != KeySource.AUTO_RESUME && (isLoopbackSession || source != KeySource.GESTURE)
+
+    /**
      * @param isMediaKey       the key is one of the transport controls. Everything else — the rotary
      *                         controller, D-pad, Back, Enter — is always forwarded, whatever the
      *                         mode: those have no Bluetooth consumer competing for them, and a

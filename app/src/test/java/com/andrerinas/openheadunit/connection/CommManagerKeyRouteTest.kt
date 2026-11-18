@@ -7,8 +7,11 @@ import com.andrerinas.openheadunit.input.LocalAction
 import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
 import com.andrerinas.openheadunit.utils.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,6 +54,7 @@ class CommManagerKeyRouteTest {
             set("_connectionState", MutableStateFlow(state))
             set("_transport", transport)
             set("keyStates", keyStates)
+            set("boundKeyStates", mutableMapOf<Int, KeyDebouncePolicy.KeyState>())
             set("keyLearning", { learning })
             set("boxKeys", box)
             // A media key probes the Bluetooth media link, which needs a context.
@@ -79,6 +83,8 @@ class CommManagerKeyRouteTest {
         val r = Rig(mapOf(volumeUp to InputAction.Local(LocalAction.DIM_SCREEN)))
         val actions = MutableSharedFlow<LocalAction>(replay = 1)
         CommManager::class.java.getDeclaredField("_localActions").apply { isAccessible = true }.set(r.comm, actions)
+        // Stands in for the projection screen: with no collector a local action has nowhere to run.
+        val screen = CoroutineScope(Dispatchers.Unconfined).launch { actions.collect { } }
         LockedInputPolicy.update(this, true, claim = true)
         try {
             r.comm.sendKey(volumeUp, true, null, "carkey")
@@ -87,8 +93,16 @@ class CommManagerKeyRouteTest {
             LockedInputPolicy.release(this)
         }
         assertTrue(actions.replayCache.isEmpty())
+        r.comm.sendKey(volumeUp, true, null, "carkey")
         r.comm.sendKey(volumeUp, false, null, "carkey")
         assertEquals(listOf(LocalAction.DIM_SCREEN), actions.replayCache)
+        screen.cancel()
+    }
+
+    @Test fun aSyntheticKeyIgnoresTheBindingOfItsCode() {
+        val r = Rig(mapOf(KeyEvent.KEYCODE_SEARCH to InputAction.AaKey(KeyEvent.KEYCODE_DPAD_CENTER)))
+        r.comm.sendKey(KeyEvent.KEYCODE_SEARCH, true, null, "assistant")
+        verify(r.transport).send(KeyEvent.KEYCODE_SEARCH, true)
     }
 
     @Test fun volumeBoundToNothingStaysLocal() {

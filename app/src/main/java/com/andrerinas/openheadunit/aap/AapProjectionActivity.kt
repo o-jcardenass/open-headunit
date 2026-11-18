@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.input.KeySource
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
 import android.content.Context
@@ -2895,8 +2896,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         InputAction.None, InputAction.Ignore -> false
         is InputAction.Local -> performLocalAction(action.kind)
         is InputAction.AaKey -> {
-            commManager.sendLogicalKey(action.keyCode, true, source = "gesture")
-            commManager.sendLogicalKey(action.keyCode, false, source = "gesture")
+            commManager.sendLogicalKey(action.keyCode, true, source = KeySource.GESTURE)
+            commManager.sendLogicalKey(action.keyCode, false, source = KeySource.GESTURE)
             true
         }
         is InputAction.LaunchApp -> AppLauncher.launch(this, action.target)
@@ -3268,16 +3269,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         noteUseForIdleRelock()
 
-        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, event.keyCode, "projection")) {
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, event.keyCode, KeySource.PROJECTION)) {
             return true
         }
 
         // 1. Let the system handle unmapped back keys and local volume keys.
-        // If Back was explicitly learned in Keymap and transport is running,
-        // route it through CommManager so it can be remapped and sent to Android Auto.
+        // If Back or a volume key was explicitly bound in Keymap and transport is running,
+        // route it through CommManager so its binding runs.
         val transportStarted = commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
-        if (transportStarted && ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
-            commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "projection")
+        if (transportStarted && ProjectionKeyPolicy.routesBoundKeyToProjection(cachedKeyBindings, event.keyCode)) {
+            commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, KeySource.PROJECTION)
             return true
         }
 
@@ -3292,13 +3293,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         // 1c. Volume keys go to the phone when the user chose that: a phone that keeps its own audio
         // does not hear this head unit's volume.
-        val volumeToPhone = settings.volumeKeysToPhone
-        if (volumeToPhone && transportStarted && ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
-            commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "volume-to-phone")
+        if (settings.volumeKeysToPhone && transportStarted && ProjectionKeyPolicy.sendsVolumeToPhone(event.keyCode)) {
+            // A held key repeats: each repeat is one more click on the phone.
+            commManager.sendKey(
+                event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, KeySource.VOLUME_TO_PHONE,
+                repeat = event.repeatCount > 0
+            )
             return true
         }
 
-        // A bound volume key goes on to CommManager like any other key.
+        // A volume key that reaches this point is local: bound ones and phone volume went out above.
         // Unbound media keys that MediaKeyRoutingPolicy leaves to OEM Bluetooth/firmware must also
         // pass through via super.dispatchKeyEvent instead of being swallowed here.
         val btLinkForMedia = if (ProjectionKeyPolicy.isMediaKey(event.keyCode)) {
@@ -3307,8 +3311,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             null
         }
         if (event.keyCode == KeyEvent.KEYCODE_BACK ||
-            ProjectionKeyPolicy.isLocalKey(event.keyCode, cachedKeyBindings, volumeToPhone, "projection") ||
-            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted) ||
+            ProjectionKeyPolicy.isVolumeKey(event.keyCode) ||
             ProjectionKeyPolicy.mediaKeyLeftToFirmware(
                 event.keyCode, cachedKeyBindings, settings.mediaKeyRouting, btLinkForMedia
             )) {
@@ -3318,7 +3321,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // 2. Funnel all other keys to CommManager. A media key it leaves to another consumer falls
         // through to the system, which routes it to the media session actually playing - without
         // this, holding a key back here only means the button does nothing at all.
-        if (!commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, "projection")) {
+        if (!commManager.sendKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.downTime, KeySource.PROJECTION)) {
             return super.dispatchKeyEvent(event)
         }
         return true
@@ -3331,7 +3334,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             AppLog.i("AapProjectionActivity: key broadcast $keyCode ignored, the unit is locked")
             return
         }
-        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, keyCode, "key-broadcast")) return
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, keyCode, KeySource.KEY_BROADCAST)) return
         if (ProjectionKeyPolicy.isHomeKey(keyCode)) {
             if (isPress) {
                 AppLog.i("AapProjectionActivity: KEYCODE_HOME broadcast received -> returning to App Home")
@@ -3340,7 +3343,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             return
         }
         if (!ProjectionKeyPolicy.broadcastSendsKey(route)) return
-        commManager.sendKey(keyCode, isPress, null, "key-broadcast")
+        commManager.sendKey(keyCode, isPress, null, KeySource.KEY_BROADCAST)
     }
 
     /** Holds a locked session to the shape it negotiated; true when that hold is in force. */

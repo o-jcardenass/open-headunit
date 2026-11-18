@@ -18,7 +18,7 @@ object KeyLearnPolicy {
 
     /** A key pressed to learn it must not also drive the phone. Auto-resume is no press. */
     fun holdsFromWire(learning: Boolean, source: String): Boolean {
-        return learning && source != "auto-resume"
+        return learning && source != KeySource.AUTO_RESUME
     }
 
     /** The same code and action seen again inside the window is one press arriving twice. */

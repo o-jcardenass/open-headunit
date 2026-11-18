@@ -91,4 +91,19 @@ class MediaKeyRoutingPolicyTest {
         assertEquals(Declined.FALL_THROUGH, MediaKeyRoutingPolicy.onDeclined(false, false))
         assertEquals(Declined.DROP, MediaKeyRoutingPolicy.onDeclined(false, true))
     }
+
+    @Test
+    fun `routing applies to real presses and not to gesture or auto-resume keys`() {
+        assertFalse(MediaKeyRoutingPolicy.appliesTo(KeySource.GESTURE))
+        assertFalse(MediaKeyRoutingPolicy.appliesTo(KeySource.AUTO_RESUME))
+        assertTrue(MediaKeyRoutingPolicy.appliesTo(KeySource.MEDIA_SESSION))
+        assertTrue(MediaKeyRoutingPolicy.appliesTo(KeySource.CARKEY))
+        assertTrue(MediaKeyRoutingPolicy.appliesTo(KeySource.TRANSPORT_CONTROL))
+    }
+
+    @Test
+    fun `self mode routes a gesture too, auto-resume still goes out`() {
+        assertTrue(MediaKeyRoutingPolicy.appliesTo(KeySource.GESTURE, isLoopbackSession = true))
+        assertFalse(MediaKeyRoutingPolicy.appliesTo(KeySource.AUTO_RESUME, isLoopbackSession = true))
+    }
 }

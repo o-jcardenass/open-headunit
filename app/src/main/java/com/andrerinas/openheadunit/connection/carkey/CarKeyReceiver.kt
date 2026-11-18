@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.carkey
 
+import com.andrerinas.openheadunit.input.KeySource
 import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
@@ -20,7 +21,7 @@ interface CarKeyReceiver {
 
     companion object {
         /** The source of a car key. A vendor route names itself as `carkey-<vendor>`. */
-        const val SOURCE = "carkey"
+        const val SOURCE = KeySource.CARKEY
         const val DEBUG_KEY_ACTION = "com.andrerinas.openheadunit.DEBUG_KEY"
 
         @JvmStatic

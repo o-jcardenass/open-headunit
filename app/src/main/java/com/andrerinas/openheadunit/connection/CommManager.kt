@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.input.KeySource
 import android.app.Application
 import android.content.Context
 import android.hardware.usb.UsbDevice
@@ -12,7 +13,10 @@ import com.andrerinas.openheadunit.aap.InboundRateMonitor
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.input.InputAction
+import com.andrerinas.openheadunit.app.ActivityLaunchPolicy
+import com.andrerinas.openheadunit.input.BoundActionPolicy
 import com.andrerinas.openheadunit.input.InputActionCodec
+import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.input.KeyBindingPolicy
 import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.LocalAction
@@ -1422,6 +1426,25 @@ class CommManager(
 
     private val keyStates = mutableMapOf<Int, KeyDebouncePolicy.KeyState>()
 
+    // Bound actions are debounced per physical key: one press reaches us by carkey and broadcast.
+    private val boundKeyStates = mutableMapOf<Int, KeyDebouncePolicy.KeyState>()
+
+    /** True when this edge of a bound key is the first delivery; later copies are dropped. */
+    private fun firstBoundDelivery(keyCode: Int, isPress: Boolean, downTime: Long?): Boolean {
+        val decision = KeyDebouncePolicy.decide(
+            state = boundKeyStates[keyCode] ?: KeyDebouncePolicy.KeyState(),
+            isPress = isPress,
+            downTime = downTime,
+            isMediaKey = isMediaKey(keyCode),
+            now = SystemClock.elapsedRealtime()
+        )
+        boundKeyStates[keyCode] = decision.state
+        if (!decision.forward) {
+            AppLog.v("CommManager: Dropping bound key $keyCode (isPress=$isPress) - ${decision.dropReason}")
+        }
+        return decision.forward
+    }
+
     /**
      * Sends a key press or release event to the phone with remapping and de-duplication.
      * This is the single entry point for all key events in the application.
@@ -1439,7 +1462,13 @@ class CommManager(
      *         A de-duplicated press still returns `true`: that key is ours and we chose not to
      *         re-send it, and passing it on would be the double skip the de-duplication exists for.
      */
-    fun sendKey(keyCode: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown"): Boolean {
+    fun sendKey(
+        keyCode: Int,
+        isPress: Boolean,
+        downTime: Long? = null,
+        source: String = KeySource.UNKNOWN,
+        repeat: Boolean = false
+    ): Boolean {
         if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
         }
@@ -1454,8 +1483,12 @@ class CommManager(
             AppLog.d("CommManager: Dropping ignored key $keyCode (src=$source)")
             return true
         }
-        // An ignored key from a command or a notification goes on as if it had no binding.
-        val bindings = if (stored[keyCode] == InputAction.Ignore) stored - keyCode else stored
+        // An ignored key from a notification, and every synthetic key, goes on as if it had no binding.
+        val bindings: Map<Int, InputAction> = when {
+            !KeyBindingPolicy.appliesTo(source) -> emptyMap()
+            stored[keyCode] == InputAction.Ignore -> stored - keyCode
+            else -> stored
+        }
 
         // A volume key nobody bound stays on the head unit; sending it moves Android Auto's focus.
         if (ProjectionKeyPolicy.isLocalKey(keyCode, bindings, settings.volumeKeysToPhone, source)) {
@@ -1470,9 +1503,12 @@ class CommManager(
         // 1. Bindings (physical key -> action). An unbound key goes on as itself.
         val logicalCode = when (val resolution = KeyBindingPolicy.resolve(bindings, keyCode, isPress)) {
             is KeyBindingPolicy.Resolution.SendToAa -> resolution.logicalCode
-            is KeyBindingPolicy.Resolution.Swallow -> return true
+            is KeyBindingPolicy.Resolution.Swallow -> {
+                firstBoundDelivery(keyCode, true, downTime)
+                return true
+            }
             is KeyBindingPolicy.Resolution.Run -> {
-                runBoundAction(resolution.action, keyCode)
+                if (firstBoundDelivery(keyCode, false, downTime)) runBoundAction(resolution.action, keyCode)
                 return true
             }
             KeyBindingPolicy.Resolution.Unbound -> {
@@ -1486,7 +1522,7 @@ class CommManager(
                 keyCode
             }
         }
-        return sendLogicalKey(logicalCode, isPress, downTime, source, keyCode)
+        return sendLogicalKey(logicalCode, isPress, downTime, source, keyCode, repeat)
     }
 
     /**
@@ -1497,8 +1533,9 @@ class CommManager(
         code: Int,
         isPress: Boolean,
         downTime: Long? = null,
-        source: String = "unknown",
-        physicalCode: Int? = null
+        source: String = KeySource.UNKNOWN,
+        physicalCode: Int? = null,
+        repeat: Boolean = false
     ): Boolean {
         if (_connectionState.value !is ConnectionState.TransportStarted && liveBoxKeys() == null) {
             return true
@@ -1520,7 +1557,7 @@ class CommManager(
         if (isMedia) {
             val routing = settings.mediaKeyRouting
             val loopback = isLoopbackSession
-            if (source != "auto-resume" &&
+            if (MediaKeyRoutingPolicy.appliesTo(source, loopback) &&
                 !MediaKeyRoutingPolicy.shouldForward(routing, true, btMediaLinkForKeys(), loopback)) {
                 AppLog.i("CommManager: Not sending media key $logicalCode to Android Auto " +
                         "(routing=$routing, selfMode=$loopback, src=$source)")
@@ -1534,13 +1571,17 @@ class CommManager(
 
         // 4. De-duplication: one press reaches us from several delivery paths at once.
         val state = keyStates[logicalCode] ?: KeyDebouncePolicy.KeyState()
-        val decision = KeyDebouncePolicy.decide(
-            state = state,
-            isPress = isPress,
-            downTime = downTime,
-            isMediaKey = isMedia,
-            now = SystemClock.elapsedRealtime()
-        )
+        val decision = if (repeat && isPress) {
+            KeyDebouncePolicy.decideRepeat(state, downTime)
+        } else {
+            KeyDebouncePolicy.decide(
+                state = state,
+                isPress = isPress,
+                downTime = downTime,
+                isMediaKey = isMedia,
+                now = SystemClock.elapsedRealtime()
+            )
+        }
         keyStates[logicalCode] = decision.state
 
         if (!decision.forward) {
@@ -1563,8 +1604,11 @@ class CommManager(
             return true
         }
 
+        // A held key's repeat is a normal release and press, not a lost release, so it logs at v.
+        val isRepeat = repeat && isPress
         if (decision.releaseFirst) {
-            AppLog.i("CommManager: Key $logicalCode was still held from an earlier press with no release - releasing it first")
+            if (isRepeat) AppLog.v("CommManager: Key $logicalCode repeat, sent as a release and a press")
+            else AppLog.i("CommManager: Key $logicalCode was still held from an earlier press with no release - releasing it first")
             _transport?.send(logicalCode, false)
         }
 
@@ -1585,15 +1629,26 @@ class CommManager(
     }
 
     private fun runBoundAction(action: InputAction, keyCode: Int) {
-        if (!LockedInputPolicy.allowsBoundAction(LockedInputPolicy.engaged, action)) {
-            AppLog.i("CommManager: Key $keyCode bound action ${InputActionCodec.encode(action)} held: unit is locked")
-            return
-        }
-        AppLog.i("CommManager: Key $keyCode runs bound action ${InputActionCodec.encode(action)}")
-        when (action) {
-            is InputAction.Local -> _localActions.tryEmit(action.kind)
-            is InputAction.LaunchApp -> AppLauncher.launch(context, action.target)
-            is InputAction.AaKey, InputAction.None, InputAction.Ignore -> Unit
+        val name = InputActionCodec.encode(action)
+        val strategy = ActivityLaunchPolicy.chooseLaunchStrategy(
+            Build.VERSION.SDK_INT, AppPermissions.isOverlayGranted(context), App.hasStartedActivity
+        )
+        val hasScreen = _localActions.subscriptionCount.value > 0
+        when (BoundActionPolicy.decide(action, LockedInputPolicy.engaged, hasScreen, strategy)) {
+            BoundActionPolicy.Outcome.HELD_LOCKED ->
+                AppLog.i("CommManager: Key $keyCode bound action $name held: unit is locked")
+            BoundActionPolicy.Outcome.NO_SCREEN ->
+                AppLog.i("CommManager: Key $keyCode bound action $name not run: no projection screen")
+            BoundActionPolicy.Outcome.BLOCKED_BACKGROUND ->
+                AppLog.i("CommManager: Key $keyCode bound action $name not run: Android blocks an app start from the background")
+            BoundActionPolicy.Outcome.RUN -> {
+                AppLog.i("CommManager: Key $keyCode runs bound action $name")
+                when (action) {
+                    is InputAction.Local -> _localActions.tryEmit(action.kind)
+                    is InputAction.LaunchApp -> AppLauncher.launch(context, action.target)
+                    is InputAction.AaKey, InputAction.None, InputAction.Ignore -> Unit
+                }
+            }
         }
     }
 
@@ -1663,14 +1718,14 @@ class CommManager(
 
         // close
         if (transport.isAssistantActive) {
-            sendKey(KeyEvent.KEYCODE_BACK, true, null, "assistant")
-            sendKey(KeyEvent.KEYCODE_BACK, false, null, "assistant")
+            sendKey(KeyEvent.KEYCODE_BACK, true, null, KeySource.ASSISTANT)
+            sendKey(KeyEvent.KEYCODE_BACK, false, null, KeySource.ASSISTANT)
             loseFocus() // otherwise button stays marked
 
         // open
         } else {
-            sendKey(KeyEvent.KEYCODE_SEARCH, false, null, "assistant") // up/down must be reversed
-            sendKey(KeyEvent.KEYCODE_SEARCH, true, null, "assistant")
+            sendKey(KeyEvent.KEYCODE_SEARCH, false, null, KeySource.ASSISTANT) // up/down must be reversed
+            sendKey(KeyEvent.KEYCODE_SEARCH, true, null, KeySource.ASSISTANT)
         }
     }
 
@@ -1953,6 +2008,7 @@ class CommManager(
         }
         settleSessionClaim(formed = false)
         keyStates.clear()
+        boundKeyStates.clear()
         btMediaLinkCached = null
         btMediaLinkCheckedAt = null
         // Counts frames over the whole session rather than reading lastFrameRenderedMs, which the
