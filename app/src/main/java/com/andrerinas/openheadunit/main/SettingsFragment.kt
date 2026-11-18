@@ -317,6 +317,7 @@ class SettingsFragment : Fragment() {
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
     private var pendingLockedGestures by pending::lockedGestures
     private var pendingRelockIdleSeconds by pending::relockIdleSeconds
+    private var pendingAllowEmbeddedProjection by pending::allowEmbeddedProjection
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -800,6 +801,7 @@ class SettingsFragment : Fragment() {
         }
         pendingLockedGestures?.let { if (it != settings.lockedGestures) settings.lockedGestures = it }
         pendingRelockIdleSeconds?.let { if (it != settings.relockIdleSeconds) settings.relockIdleSeconds = it }
+        pendingAllowEmbeddedProjection?.let { if (it != settings.allowEmbeddedProjection) settings.allowEmbeddedProjection = it }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
@@ -2608,6 +2610,19 @@ class SettingsFragment : Fragment() {
                 }
             }
         }
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "allowEmbeddedProjection",
+            nameResId = R.string.allow_embedded_projection,
+            descriptionResId = R.string.allow_embedded_projection_summary,
+            helpResId = R.string.allow_embedded_projection_help,
+            isChecked = pendingAllowEmbeddedProjection ?: settings.allowEmbeddedProjection,
+            onCheckedChanged = { isChecked ->
+                pendingAllowEmbeddedProjection = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
 
         if (!isCarLauncherActive) {
             val exitActions = arrayOf(

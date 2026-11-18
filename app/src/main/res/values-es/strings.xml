@@ -1478,6 +1478,9 @@
     <string name="relock_idle">Bloquear de nuevo por inactividad</string>
     <string name="relock_idle_summary">Bloquea esta unidad tras un tiempo sin uso. La vista bloqueada sigue en pantalla.</string>
     <string name="relock_idle_help">Una unidad desbloqueada permanece abierta mientras su pantalla esté encendida, y la proyección mantiene la pantalla encendida. Con un tiempo definido aquí, la unidad se bloquea sola cuando la proyección lleva ese tiempo sin tocarse y sin que se pulse ninguna tecla. La pantalla se oscurece un momento y luego vuelve a mostrar la vista bloqueada. Requiere el permiso para apagar la pantalla y solo cuenta mientras la proyección está en primer plano.</string>
+    <string name="allow_embedded_projection">Permitir que otras apps muestren la proyección</string>
+    <string name="allow_embedded_projection_summary">Desactivado: la proyección se abre solo en la pantalla de esta unidad.</string>
+    <string name="allow_embedded_projection_help">Otra app puede mostrar la proyección en su propia ventana o en otra pantalla. Está desactivado de forma predeterminada para que ninguna otra app pueda tomar el control de la imagen. Los launchers de pantalla dividida y algunas segundas pantallas lo necesitan activado. Actívalo solo si usas uno.</string>
     <string name="audio_stream_settings">Flujos de audio</string>
     <string name="audio_stream_settings_description">Elige el flujo del sistema en el que suena cada canal de Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envía el audio por tres canales: Multimedia, Guía y Sonidos del sistema. Cada uno llega a la unidad central en un flujo del sistema. El flujo que elijas determina qué tecla de volumen lo controla y, en muchas unidades, si el amplificador se activa para él. Usa el botón del altavoz para oír un tono de prueba en el flujo antes de guardar.</string>

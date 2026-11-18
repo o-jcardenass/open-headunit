@@ -1465,6 +1465,9 @@
     <string name="relock_idle">Blochează din nou la inactivitate</string>
     <string name="relock_idle_summary">Blochează unitatea după un timp fără utilizare. Vizualizarea blocată rămâne pe ecran.</string>
     <string name="relock_idle_help">O unitate deblocată rămâne deschisă cât timp ecranul este aprins, iar proiecția ține ecranul aprins. Cu un timp setat aici, unitatea se blochează singură după ce proiecția nu a fost atinsă și nicio tastă nu a fost apăsată atât timp. Ecranul se întunecă pentru o clipă, apoi afișează din nou vizualizarea blocată. Este necesară permisiunea de a stinge ecranul și contează doar cât timp proiecția este în prim-plan.</string>
+    <string name="allow_embedded_projection">Permite altor aplicații să afișeze proiecția</string>
+    <string name="allow_embedded_projection_summary">Oprit: proiecția se deschide doar pe ecranul acestei unități.</string>
+    <string name="allow_embedded_projection_help">O altă aplicație poate afișa proiecția în propria fereastră sau pe alt ecran. Opțiunea este dezactivată în mod prestabilit, ca nicio altă aplicație să nu poată prelua imaginea. Lansatoarele cu ecran împărțit și unele ecrane secundare au nevoie de ea. Activeaz-o doar dacă folosești așa ceva.</string>
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>

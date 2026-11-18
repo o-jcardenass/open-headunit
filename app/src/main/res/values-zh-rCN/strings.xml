@@ -1465,6 +1465,9 @@
     <string name="relock_idle">闲置时重新锁定</string>
     <string name="relock_idle_summary">一段时间未使用后锁定此设备。锁定视图保持显示。</string>
     <string name="relock_idle_help">已解锁的设备在屏幕亮着时会一直保持打开状态，而投屏画面会让屏幕保持常亮。在这里设置时间后，投屏画面在这段时间内没有被触摸、也没有按键操作时，设备会自行锁定。屏幕会短暂变暗，然后重新显示锁定视图。此功能需要关闭屏幕的权限，并且仅在投屏画面位于前台时计时。</string>
+    <string name="allow_embedded_projection">允许其他应用显示投屏内容</string>
+    <string name="allow_embedded_projection_summary">关闭：投屏内容只在本设备自己的屏幕上打开。</string>
+    <string name="allow_embedded_projection_help">其他应用可以在自己的窗口或其他屏幕上显示投屏内容。此选项默认关闭，以免其他应用接管画面。分屏启动器和部分副屏需要开启此选项。仅在使用此类功能时开启。</string>
     <string name="audio_stream_settings">音频流</string>
     <string name="audio_stream_settings_description">选择每个 Android Auto 通道使用哪个系统流播放。</string>
     <string name="audio_stream_settings_info">Android Auto 通过媒体、导航语音和系统提示音三个通道传送音频。每个通道都会以某个系统流交给车机，所选的流决定它跟随哪个音量键，在许多车机上还决定功放是否会为它取消静音。保存前，可点按喇叭按钮在该流上播放测试音。</string>

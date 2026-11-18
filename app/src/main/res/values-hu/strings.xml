@@ -1465,6 +1465,9 @@
     <string name="relock_idle">Újrazárolás tétlenség esetén</string>
     <string name="relock_idle_summary">Használat nélkül eltelt idő után zárolja az egységet. A zárolt nézet a képernyőn marad.</string>
     <string name="relock_idle_help">A feloldott egység addig marad nyitva, amíg a képernyő be van kapcsolva, a kivetítés pedig bekapcsolva tartja a képernyőt. Ha itt időt állít be, az egység magától zárol, amint a kivetítést ennyi ideig nem érintették meg, és gombot sem nyomtak meg. A képernyő egy pillanatra elsötétül, majd újra a zárolt nézetet mutatja. Ehhez szükség van a képernyő kikapcsolásának engedélyére, és csak akkor számít, amikor a kivetítés van előtérben.</string>
+    <string name="allow_embedded_projection">Más alkalmazások megjeleníthetik a vetítést</string>
+    <string name="allow_embedded_projection_summary">Ki: a vetítés csak ennek az egységnek a saját képernyőjén nyílik meg.</string>
+    <string name="allow_embedded_projection_help">Egy másik alkalmazás a saját ablakában vagy egy másik képernyőn is megjelenítheti a vetítést. Ez alapértelmezetten ki van kapcsolva, hogy más alkalmazás ne vehesse át a képet. Az osztott képernyős indítóknak és egyes második képernyőknek szükségük van rá. Csak akkor kapcsolja be, ha ilyet használ.</string>
     <string name="audio_stream_settings">Hangfolyamok</string>
     <string name="audio_stream_settings_description">Válassza ki, melyik rendszerfolyamon szóljon az egyes Android Auto-csatornák hangja.</string>
     <string name="audio_stream_settings_info">Az Android Auto három csatornán küldi a hangot: Média, Útmutatás és Rendszerhangok. Mindegyik egy rendszerfolyamon jut el a fejegységhez, és a választott folyam dönti el, melyik hangerőgombra reagál, illetve sok fejegységnél azt is, hogy az erősítő egyáltalán bekapcsol-e hozzá. A hangszóró gombbal mentés előtt meghallgathat egy tesztjelet az adott folyamon.</string>

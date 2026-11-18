@@ -1469,6 +1469,9 @@
     <string name="relock_idle">Znovu zamknout při nečinnosti</string>
     <string name="relock_idle_summary">Zamkne tuto jednotku po době bez použití. Zamčené zobrazení zůstane na obrazovce.</string>
     <string name="relock_idle_help">Odemčená jednotka zůstává otevřená, dokud svítí obrazovka, a projekce nechává obrazovku zapnutou. Je-li zde nastaven čas, jednotka se sama zamkne, jakmile se projekce po tuto dobu nikdo nedotkl a nestiskl žádnou klávesu. Obrazovka na okamžik ztmavne a pak znovu ukáže zamčené zobrazení. Je k tomu potřeba oprávnění vypínat obrazovku a počítá se to jen tehdy, když je projekce v popředí.</string>
+    <string name="allow_embedded_projection">Povolit jiným aplikacím zobrazit projekci</string>
+    <string name="allow_embedded_projection_summary">Vypnuto: projekce se otevře jen na displeji tohoto autorádia.</string>
+    <string name="allow_embedded_projection_help">Jiná aplikace může zobrazit projekci ve vlastním okně nebo na jiném displeji. Ve výchozím nastavení je to vypnuto, aby žádná jiná aplikace nemohla převzít obraz. Spouštěče s rozdělenou obrazovkou a některé druhé displeje to potřebují zapnuté. Zapněte to, jen pokud něco takového používáte.</string>
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>

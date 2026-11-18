@@ -300,6 +300,7 @@ object SettingsBackupManager {
         "locked-gestures" to ValueType.BOOLEAN,
         // Seconds; IdleRelockPolicy.normalize maps any other stored value to the nearest choice below.
         "relock-idle-seconds" to ValueType.INT,
+        "allow-embedded-projection" to ValueType.BOOLEAN,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
         "use-system-hotspot" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,

@@ -1495,6 +1495,9 @@
     <string name="relock_idle">Bei Inaktivität wieder sperren</string>
     <string name="relock_idle_summary">Sperrt dieses Gerät nach einer Zeit ohne Nutzung. Die gesperrte Ansicht bleibt sichtbar.</string>
     <string name="relock_idle_help">Ein entsperrtes Gerät bleibt offen, solange der Bildschirm an ist, und die Projektion hält den Bildschirm an. Ist hier eine Zeit eingestellt, sperrt sich das Gerät selbst, sobald die Projektion so lange nicht berührt und keine Taste gedrückt wurde. Der Bildschirm wird kurz dunkel und zeigt dann wieder die gesperrte Ansicht. Dafür ist die Berechtigung zum Ausschalten des Bildschirms nötig, und es zählt nur, solange die Projektion im Vordergrund ist.</string>
+    <string name="allow_embedded_projection">Andere Apps dürfen die Projektion anzeigen</string>
+    <string name="allow_embedded_projection_summary">Aus: Die Projektion öffnet sich nur auf dem eigenen Display dieses Geräts.</string>
+    <string name="allow_embedded_projection_help">Eine andere App kann die Projektion in ihrem eigenen Fenster oder auf einem anderen Display zeigen. Standardmäßig ist das aus, damit keine andere App das Bild übernehmen kann. Splitscreen-Launcher und manche Zweitdisplays brauchen diese Option. Schalte sie nur ein, wenn du so etwas nutzt.</string>
     <string name="audio_stream_settings">Audio-Streams</string>
     <string name="audio_stream_settings_description">Lege fest, über welchen Systemstream jeder Android-Auto-Kanal wiedergegeben wird.</string>
     <string name="audio_stream_settings_info">Android Auto sendet Audio über drei Kanäle: Medien, Ansagen und Systemtöne. Jeder Kanal erreicht die Headunit über einen Systemstream. Der gewählte Stream bestimmt, welcher Lautstärketaste der Kanal folgt und bei vielen Headunits, ob der Verstärker dafür überhaupt eingeschaltet wird. Mit der Lautsprechertaste kannst du vor dem Speichern einen Testton auf dem Stream abspielen.</string>
