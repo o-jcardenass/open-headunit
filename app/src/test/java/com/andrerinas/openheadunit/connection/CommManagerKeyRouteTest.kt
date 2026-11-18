@@ -79,12 +79,12 @@ class CommManagerKeyRouteTest {
         val r = Rig(mapOf(volumeUp to InputAction.Local(LocalAction.DIM_SCREEN)))
         val actions = MutableSharedFlow<LocalAction>(replay = 1)
         CommManager::class.java.getDeclaredField("_localActions").apply { isAccessible = true }.set(r.comm, actions)
-        LockedInputPolicy.engaged = true
+        LockedInputPolicy.update(this, true, claim = true)
         try {
             r.comm.sendKey(volumeUp, true, null, "carkey")
             r.comm.sendKey(volumeUp, false, null, "carkey")
         } finally {
-            LockedInputPolicy.engaged = false
+            LockedInputPolicy.release(this)
         }
         assertTrue(actions.replayCache.isEmpty())
         r.comm.sendKey(volumeUp, false, null, "carkey")

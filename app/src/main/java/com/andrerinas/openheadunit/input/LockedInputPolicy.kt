@@ -9,15 +9,16 @@ import android.view.KeyEvent
  * The answer is: nothing that can open anything on the phone. Android Auto treats the head unit
  * as trusted, so any touch or scroll that gets through could reach calls, messages or contacts,
  * and this app cannot see what a touch would land on. A key is different: it has one fixed
- * meaning. Two kinds are let through:
+ * meaning. Three kinds are let through:
  *  - Android Auto's navigation key, which this app sends itself when it locks, so the map is on
  *    screen instead of whatever was open before;
+ *  - the volume keys, which open nothing;
  *  - with "Gestures while locked" on, the media keys in [MEDIA_KEYCODES], which can only control
  *    playback, the same as the media controls of a phone's own lock screen.
  *
  * Kept free of Android calls so it can be unit tested (the key codes are compile-time constants).
  * [engaged] and [mediaKeys] are written by the projection activity on the main thread and read by
- * the transport when it sends, hence volatile.
+ * the transport when it sends, hence volatile; the activity that holds the input is its [owner].
  */
 object LockedInputPolicy {
 
@@ -33,9 +34,47 @@ object LockedInputPolicy {
         KeyEvent.KEYCODE_MEDIA_PREVIOUS
     )
 
+    /** The first Android version where Back can ask for the unlock ([supported]). */
+    private const val MIN_SDK = 26
+
     /** True while input to the phone is held back. */
     @Volatile
     var engaged: Boolean = false
+        private set
+
+    /** The screen that drives the hold; a relaunch claims it before the old one is destroyed. */
+    @Volatile
+    private var owner: Any? = null
+
+    /** The option needs `requestDismissKeyguard`, so Back can unlock only from API 26. */
+    fun supported(sdkInt: Int): Boolean = sdkInt >= MIN_SDK
+
+    /**
+     * Sets the hold for [by]; true when [engaged] flipped. [claim] (create, resume) makes [by] the
+     * owner; any other call from a screen that is not the owner changes nothing, so a replaced
+     * screen's late broadcast can neither take the hold back nor clear it.
+     */
+    fun update(by: Any, engage: Boolean, claim: Boolean = false): Boolean {
+        if (claim || owner == null) owner = by
+        else if (owner !== by) return false
+        val flipped = engaged != engage
+        engaged = engage
+        return flipped
+    }
+
+    /** Clears the hold only when [by] still owns it; a replaced screen's destroy keeps the new one's. */
+    fun release(by: Any): Boolean {
+        if (owner !== by) return false
+        owner = null
+        if (!engaged) return false
+        engaged = false
+        return true
+    }
+
+    enum class MapKey { SEND, OWE }
+
+    /** The map key goes out now when the transport runs; otherwise the activity owes it. */
+    fun mapKey(transportStarted: Boolean): MapKey = if (transportStarted) MapKey.SEND else MapKey.OWE
 
     /** The "Gestures while locked" setting, as the projection screen last read it. */
     @Volatile
@@ -70,6 +109,7 @@ object LockedInputPolicy {
      */
     fun allows(engaged: Boolean, mediaKeys: Boolean, keycode: Int?): Boolean =
         !engaged || keycode == KEYCODE_AA_NAVIGATION ||
+            keycode == KeyEvent.KEYCODE_VOLUME_UP || keycode == KeyEvent.KEYCODE_VOLUME_DOWN ||
             (mediaKeys && keycode != null && keycode in MEDIA_KEYCODES)
 
     /**

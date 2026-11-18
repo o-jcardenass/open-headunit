@@ -2523,87 +2523,89 @@ class SettingsFragment : Fragment() {
         ))
 
         // Map and directions over a locked unit; nothing a person at the unit does reaches the phone.
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "showOverLockScreen",
-            nameResId = R.string.show_over_lock_screen,
-            descriptionResId = R.string.show_over_lock_screen_summary,
-            helpResId = R.string.show_over_lock_screen_help,
-            isChecked = pendingShowOverLockScreen ?: settings.showOverLockScreen,
-            onCheckedChanged = { isChecked ->
-                pendingShowOverLockScreen = isChecked
-                checkChanges()
-                updateSettingsList()
-            }
-        ))
+        // All of these rows are hidden below Android 8: Back cannot ask for the unlock there.
+        if (com.andrerinas.openheadunit.input.LockedInputPolicy.supported(android.os.Build.VERSION.SDK_INT)) {
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "showOverLockScreen",
+                nameResId = R.string.show_over_lock_screen,
+                descriptionResId = R.string.show_over_lock_screen_summary,
+                helpResId = R.string.show_over_lock_screen_help,
+                isChecked = pendingShowOverLockScreen ?: settings.showOverLockScreen,
+                onCheckedChanged = { isChecked ->
+                    pendingShowOverLockScreen = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
 
-        // What a locked unit may still do. Only offered while the projection shows over the lock screen.
-        if (pendingShowOverLockScreen ?: settings.showOverLockScreen) {
             // The night overlay in place of the picture: no map, no saved places, no pop-ups.
-            items.add(SettingItem.ToggleSettingEntry(
-                stableId = "nightOverlayWhileLocked",
-                nameResId = R.string.night_overlay_while_locked,
-                descriptionResId = R.string.night_overlay_while_locked_summary,
-                helpResId = R.string.night_overlay_while_locked_help,
-                isChecked = pendingNightOverlayWhileLocked ?: settings.nightOverlayWhileLocked,
-                onCheckedChanged = { isChecked ->
-                    pendingNightOverlayWhileLocked = isChecked
-                    checkChanges()
-                    updateSettingsList()
-                }
-            ))
-
-            items.add(SettingItem.ToggleSettingEntry(
-                stableId = "lockedGestures",
-                nameResId = R.string.locked_gestures,
-                descriptionResId = R.string.locked_gestures_summary,
-                helpResId = R.string.locked_gestures_help,
-                isChecked = pendingLockedGestures ?: settings.lockedGestures,
-                onCheckedChanged = { isChecked ->
-                    pendingLockedGestures = isChecked
-                    checkChanges()
-                    updateSettingsList()
-                }
-            ))
-
-            // An unlocked unit stays open while the projection keeps the screen on; this locks it again.
-            val relockChoices = IdleRelockPolicy.CHOICES_SECONDS
-            val relockSeconds = IdleRelockPolicy.normalize(pendingRelockIdleSeconds ?: settings.relockIdleSeconds)
-            val relockLabels = relockChoices.map { relockIdleLabel(it) }.toTypedArray()
-            items.add(SettingItem.SettingEntry(
-                stableId = "relockIdle",
-                nameResId = R.string.relock_idle,
-                descriptionResId = R.string.relock_idle_summary,
-                helpResId = R.string.relock_idle_help,
-                value = relockIdleLabel(relockSeconds),
-                onClick = { _ ->
-                    MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-                        .setTitle(R.string.relock_idle)
-                        .setSingleChoiceItems(relockLabels, relockChoices.indexOf(relockSeconds)) { dialog, which ->
-                            pendingRelockIdleSeconds = relockChoices[which]
-                            checkChanges()
-                            dialog.dismiss()
-                            updateSettingsList()
-                        }
-                        .show()
-                }
-            ))
-
-            // Locking needs the same device admin grant as "Turn the screen off too".
-            if (relockSeconds > 0) {
-                val granted = ScreenPower.hasLockGrant(requireContext())
-                items.add(SettingItem.SettingEntry(
-                    stableId = "relockScreenGrant",
-                    nameResId = R.string.external_power_grant_label,
-                    value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
-                    onClick = { _ ->
-                        if (granted) confirmRemoveScreenOffGrant(this@SettingsFragment, "SettingsFragment") { updateSettingsList() }
-                        else requestScreenOffGrant(requireContext(), "SettingsFragment")
+            if (pendingShowOverLockScreen ?: settings.showOverLockScreen) {
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "nightOverlayWhileLocked",
+                    nameResId = R.string.night_overlay_while_locked,
+                    descriptionResId = R.string.night_overlay_while_locked_summary,
+                    helpResId = R.string.night_overlay_while_locked_help,
+                    isChecked = pendingNightOverlayWhileLocked ?: settings.nightOverlayWhileLocked,
+                    onCheckedChanged = { isChecked ->
+                        pendingNightOverlayWhileLocked = isChecked
+                        checkChanges()
+                        updateSettingsList()
                     }
                 ))
-                items.add(SettingItem.InfoBanner(
-                    stableId = "relockScreenGrantHint",
-                    textResId = R.string.external_power_grant_uninstall_hint
+
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "lockedGestures",
+                    nameResId = R.string.locked_gestures,
+                    descriptionResId = R.string.locked_gestures_summary,
+                    helpResId = R.string.locked_gestures_help,
+                    isChecked = pendingLockedGestures ?: settings.lockedGestures,
+                    onCheckedChanged = { isChecked ->
+                        pendingLockedGestures = isChecked
+                        checkChanges()
+                        updateSettingsList()
+                    }
                 ))
+
+                // An unlocked unit stays open while the projection keeps the screen on; this locks it again.
+                val relockChoices = IdleRelockPolicy.CHOICES_SECONDS
+                val relockSeconds = IdleRelockPolicy.normalize(pendingRelockIdleSeconds ?: settings.relockIdleSeconds)
+                val relockLabels = relockChoices.map { relockIdleLabel(it) }.toTypedArray()
+                items.add(SettingItem.SettingEntry(
+                    stableId = "relockIdle",
+                    nameResId = R.string.relock_idle,
+                    descriptionResId = R.string.relock_idle_summary,
+                    helpResId = R.string.relock_idle_help,
+                    value = relockIdleLabel(relockSeconds),
+                    onClick = { _ ->
+                        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                            .setTitle(R.string.relock_idle)
+                            .setSingleChoiceItems(relockLabels, relockChoices.indexOf(relockSeconds)) { dialog, which ->
+                                pendingRelockIdleSeconds = relockChoices[which]
+                                checkChanges()
+                                dialog.dismiss()
+                                updateSettingsList()
+                            }
+                            .show()
+                    }
+                ))
+
+                // Locking needs the same device admin grant as "Turn the screen off too".
+                if (relockSeconds > 0) {
+                    val granted = ScreenPower.hasLockGrant(requireContext())
+                    items.add(SettingItem.SettingEntry(
+                        stableId = "relockScreenGrant",
+                        nameResId = R.string.external_power_grant_label,
+                        value = getString(if (granted) R.string.external_power_grant_allowed else R.string.external_power_grant_missing),
+                        onClick = { _ ->
+                            if (granted) confirmRemoveScreenOffGrant(this@SettingsFragment, "SettingsFragment") { updateSettingsList() }
+                            else requestScreenOffGrant(requireContext(), "SettingsFragment")
+                        }
+                    ))
+                    items.add(SettingItem.InfoBanner(
+                        stableId = "relockScreenGrantHint",
+                        textResId = R.string.external_power_grant_uninstall_hint
+                    ))
+                }
             }
         }
 
