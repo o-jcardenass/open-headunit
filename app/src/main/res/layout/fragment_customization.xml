@@ -167,6 +167,7 @@
 
             <!-- System panel color: default, one color, or one for each theme -->
             <TextView
+                android:id="@+id/txt_bar_color_section_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"

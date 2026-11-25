@@ -114,9 +114,7 @@ object SystemUI {
                     }
                     // Keep FLAG_FULLSCREEN on API < 30 so system overlays (e.g. volume bar on
                     // Android 6 / PX5 head units) do not pull the status bar back down (#1257).
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                    }
+                    addFullscreenFlag(window)
                 }
                 Settings.FullscreenMode.STATUS_ONLY -> {
                     flags = flags or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -125,9 +123,7 @@ object SystemUI {
                     } else {
                         flags = flags or View.SYSTEM_UI_FLAG_LOW_PROFILE
                     }
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                    }
+                    addFullscreenFlag(window)
                 }
                 Settings.FullscreenMode.NONE -> {
                     // Reset flags for normal mode
@@ -146,6 +142,13 @@ object SystemUI {
                 window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
                 if (Build.VERSION.SDK_INT < 35) {
                     // Paints the bars and sets their icons to match the own color, when there is one.
+                    // Black under light icons is the look with no own color, and the one an own color
+                    // gives back: the theme's own colors can be light.
+                    applyBarColors(window, 0, mode)
+                    window.statusBarColor = Color.BLACK
+                    window.navigationBarColor = Color.BLACK
+                    controllerCompat.isAppearanceLightStatusBars = false
+                    controllerCompat.isAppearanceLightNavigationBars = false
                     val barColor = Settings(window.context).systemBarColorFor(isNightUi(window.context))
                     applyBarColors(window, barColor, mode)
                     if (barColor != 0) return
@@ -158,6 +161,14 @@ object SystemUI {
             }
             controllerCompat.isAppearanceLightStatusBars = false
             controllerCompat.isAppearanceLightNavigationBars = false
+        }
+    }
+
+    private fun addFullscreenFlag(window: Window) {
+        val adjust = window.attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
+        val resizes = adjust == WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        if (FullscreenFlagPolicy.adds(Build.VERSION.SDK_INT, resizes)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
     }
 

@@ -265,6 +265,11 @@ class CustomizationFragment : Fragment() {
         }
         rowBarColorLight?.setOnClickListener { showBarColorDialog(night = false) }
         rowBarColorNight?.setOnClickListener { showBarColorDialog(night = true) }
+        // No window has bar colors below Android 5, so the section would do nothing there.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            view.findViewById<View>(R.id.txt_bar_color_section_title)?.visibility = View.GONE
+            toggleGroupBarColorMode?.visibility = View.GONE
+        }
         switchAutoMonochromeNight = view.findViewById(R.id.switch_auto_monochrome_night)
         switchShowFavoriteApps = view.findViewById(R.id.switch_show_favorite_apps)
         switchShowWidgets = view.findViewById(R.id.switch_show_widgets)
@@ -857,7 +862,9 @@ class CustomizationFragment : Fragment() {
 
         switchAutoMonochromeNight?.isChecked = settings.autoMonochromeButtonsAtNight
 
-        val barMode = settings.systemBarColorMode
+        val barMode =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) SystemBarColorPolicy.Mode.DEFAULT
+            else settings.systemBarColorMode
         isInternalBarModeChange = true
         toggleGroupBarColorMode?.check(
             when (barMode) {
@@ -1091,9 +1098,11 @@ class CustomizationFragment : Fragment() {
         val saved = if (night) settings.systemBarColorNight else settings.systemBarColor
         var color = if (saved != 0) saved else Color.parseColor("#999999")
         var syncing = false
+        var changed = false
         var committed = false
 
         fun show(newColor: Int, skip: View?) {
+            changed = true
             color = 0xFF000000.toInt() or (newColor and 0xFFFFFF)
             syncing = true
             val channels = intArrayOf(Color.red(color), Color.green(color), Color.blue(color))
@@ -1136,12 +1145,15 @@ class CustomizationFragment : Fragment() {
         }
 
         show(color, null)
+        changed = false
         // The first show() only filled the dialog: nothing is previewed until the user changes it.
         if (saved == 0) host?.previewSystemBarColor(0)
 
         MaterialAlertDialogBuilder(ctx)
             .setView(view)
             .setPositiveButton(android.R.string.ok) { _, _ ->
+                // An OK with no change stores nothing, so "not set" stays not set.
+                if (!changed) return@setPositiveButton
                 committed = true
                 if (night) settings.systemBarColorNight = color else settings.systemBarColor = color
                 notifyMainActivityBackgroundChanged()
