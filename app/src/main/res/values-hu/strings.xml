@@ -1401,6 +1401,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">Az Android Auto fejegység-kiszolgálója a telefonon nem válaszol többé. A telefonon állítsa le, majd indítsa el újra az Android Auto fejlesztői beállításaiban.</string>
     <string name="connection_issue_banner_aa_projection_role">Az Android Auto ezen az eszközön nem rendelkezik az autós kivetítés szerepkörével, amelyet az Android 13 és újabb verziók megkövetelnek, ezért leáll, amikor az Önálló mód csatlakozik. Az Önálló mód csak ott működik, ahol az Android Auto ezzel a szereppel rendelkező rendszeralkalmazás.</string>
     <string name="connection_issue_banner_hands_free_held">Egy másik eszköz használja az egység kihangosító kapcsolatát, amelyre az Android Autónak szüksége van. Válassza le azt az eszközt, és az egység újra megpróbálja.</string>
+    <string name="connection_issue_banner_phone_refused_hands_free">A telefon elutasította az egység Bluetooth-kapcsolatát, amelyre az Android Autónak szüksége van. A telefon egyszerre két Bluetooth-os audioeszközt fogad, és az autó saját Bluetooth-kapcsolata, valamint a fülhallgató vagy a headset betölti ezt a kettőt. Válasszon le egyet, és az egység magától csatlakozik. Ha egy sincs csatlakoztatva, kapcsolja be a „Hívások” lehetőséget ehhez az egységhez a telefon Bluetooth-beállításaiban.</string>
     <string name="connection_issue_banner_dismiss">Elvetés</string>
     <string name="auto_connect_pill_cancel">Csatlakozás leállítása</string>
     <string name="connection_issue_remedy_hotspot_query">Hotspot neve és jelszava</string>

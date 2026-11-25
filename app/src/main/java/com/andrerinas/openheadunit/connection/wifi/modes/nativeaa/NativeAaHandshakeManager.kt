@@ -76,6 +76,7 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicStampedReference
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Manages the official Android Auto Wireless Bluetooth handshake.
@@ -505,6 +506,8 @@ class NativeAaHandshakeManager(
     @Volatile private var selectionCanceledAt = 0L
     /** Whether a poke aimed at one chosen phone owns the poke slot. */
     @Volatile private var manualPokeInFlight = false
+    /** Names the chosen wake that owns [manualPokeInFlight], so a replaced one cannot clear it. */
+    private val manualPokeToken = AtomicInteger()
     /** The phone the last connected poke was refused by, or null. Read by the chosen phone's wake loop. */
     @Volatile private var lastPokeRefusedMac: String? = null
     /** The phone that last raised the hands-free refusal record, so another phone's link does not clear it. */
@@ -519,6 +522,8 @@ class NativeAaHandshakeManager(
 
     /** The peer of the handshake in flight, learned if a wireless session forms; cleared when none can. */
     @Volatile private var phoneAwaitingSession: String? = null
+    /** When each phone last refused the hands-free link; gone once it takes the link. */
+    private val handsFreeRefusedAt = ConcurrentHashMap<String, Long>()
     /** When a target device is selected, only this MAC is allowed to proceed. */
     @Volatile var pendingSelectionTargetMac: String? = null
         private set
@@ -2003,6 +2008,8 @@ class NativeAaHandshakeManager(
                         write(step.writes)
 
                         if (step.establishedNow && keepAlive == null) {
+                            // Here, not after a hold: the phone opening Android Auto cancels the hold.
+                            noteHandsFreeLinkTaken(socket.remoteDevice.address)
                             // Warning, not info: this is the moment the cost lands, and a reporter
                             // whose calls stop being heard needs it in a log exported at the
                             // default level.
@@ -2216,6 +2223,9 @@ class NativeAaHandshakeManager(
             lastEscalationMs = lastEscalatedWakeAt,
             escalationsUsed = escalatedWakes,
             now = now,
+            cycleQuietLeftMs = BluetoothRadioCyclePolicy.quietLeftMs(
+                radioCycleQuietUntil[device.address] ?: 0L, now, chosenWake = false
+            ),
         )
         if (!escalate) return false
         escalatedWakes++
@@ -2744,6 +2754,10 @@ class NativeAaHandshakeManager(
                     pokesSinceLastAccept++
                     val refused = holdPoke(socket, device, profile, uuid, holdMs)
                     lastPokeRefusedMac = if (refused) device.address else null
+                    if (refused) {
+                        // A refusal is an answer: counted as silence it blames another device's Bluetooth.
+                        pokesSinceLastAccept = (pokesSinceLastAccept - 1).coerceAtLeast(0)
+                    }
                     return BluetoothWakePolicy.WakeOutcome.ANSWERED
                 } catch (e: CancellationException) {
                     // Rethrow instead of falling through to the next UUID: a cancelled poke (e.g.
@@ -2845,22 +2859,24 @@ class NativeAaHandshakeManager(
             }
         }
         val stage = reached.get()
-        if (stage == HfpSlcInitiator.Stage.ESTABLISHED) {
-            if (HandsFreeRefusalPolicy.retiresRefusal(device.address, handsFreeRefuserMac)) {
-                handsFreeRefuserMac = null
-                ConnectionIssues.clear(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
-            }
-            return false
-        }
+        if (stage == HfpSlcInitiator.Stage.ESTABLISHED) return false
         if (HandsFreeRefusalPolicy.refused(stage, linkAfterProbe)) {
             AppLog.w(
                 "NativeAA: ${device.name ?: "unnamed"} (${device.address}) took the hands-free " +
                     "connection and dropped its whole link at once, so it is refusing another Bluetooth " +
                     "audio device. Phones hold two at a time, and the car's own Bluetooth plus earbuds " +
-                    "or a headset fill them: disconnect one and this unit connects by itself."
+                    "or a headset fill them: disconnect one and this unit connects by itself. If none " +
+                    "is connected, check that Calls is on for this unit in the phone's Bluetooth settings."
             )
             handsFreeRefuserMac = device.address
-            ConnectionIssues.raiseOnce(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+            // Only the first refusal of a run moves the stamp: one that moved on every ask would put
+            // the banner back in front of a user who had just dismissed it.
+            val now = SystemClock.elapsedRealtime()
+            if (HandsFreeRefusalPolicy.opensRun(handsFreeRefusedAt.put(device.address, now), now)) {
+                ConnectionIssues.raise(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+            } else {
+                ConnectionIssues.raiseOnce(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+            }
             return true
         }
         HfpServiceRecordPolicy.standInRefusalReason(initiated = true, stage = stage)?.let { why ->
@@ -3198,9 +3214,10 @@ class NativeAaHandshakeManager(
                     // An escalated wake has just taken this phone's hands-free slot. The guard now
                     // reads no link to defer to, so without this the ordinary loop re-takes the slot
                     // every pass and the link never gets a window in which to come back.
-                    val cycleQuietUntil = radioCycleQuietUntil[device.address] ?: 0L
-                    if (cycleQuietUntil > SystemClock.elapsedRealtime()) {
-                        val leftMs = cycleQuietUntil - SystemClock.elapsedRealtime()
+                    val leftMs = BluetoothRadioCyclePolicy.quietLeftMs(
+                        radioCycleQuietUntil[device.address] ?: 0L, SystemClock.elapsedRealtime(), chosenWake = false
+                    )
+                    if (leftMs > 0) {
                         AppLog.i("NativeAA: leaving ${device.name ?: "unnamed"} (${device.address}) " +
                             "unpoked for another ${leftMs / 1000}s after cycling this unit's " +
                             "Bluetooth, so the phone can act on the connection it just saw.")
@@ -3352,6 +3369,7 @@ class NativeAaHandshakeManager(
             }
         }
         val adapter = BluetoothHelper.getBluetoothAdapter(context) ?: return
+        var token: Int? = null
         try {
             val device = adapter.getRemoteDevice(address)
             AppLog.i("NativeAA: Manual poke requested for ${device.name} ($address)")
@@ -3359,6 +3377,7 @@ class NativeAaHandshakeManager(
             // gesture the UI offers, and it means they want another attempt whatever we concluded.
             resetHandshakeBackoff()
             resetJoinRefusals()
+            handsFreeRefusedAt.remove(device.address)
 
             pokeJob?.cancel()
             // The manual job takes the slot the retry loop uses, so forget what the loop last poked
@@ -3367,6 +3386,8 @@ class NativeAaHandshakeManager(
             lastPokeTriggerCredentials = null
             clearRefusingPick()
             wakeLoopWaited = false
+            val ownToken = manualPokeToken.incrementAndGet()
+            token = ownToken
             manualPokeInFlight = true
             pokeJob = scope.launch(Dispatchers.IO + CoroutineName("NativeAa-ManualWakeup")) {
                 var handsOverToWakePlan = false
@@ -3374,6 +3395,7 @@ class NativeAaHandshakeManager(
                 var heldHandsFree = false
                 var refusalHandsOver = false
                 try {
+                    awaitRadioCycleEnd()
                     // Pre-flight: Ensure WiFi credentials (SSID/IP) are ready before connecting RFCOMM to phone.
                     if (credentials == null) {
                         AppLog.i("NativeAA: WiFi credentials not ready before manual poke. Requesting WiFi refresh...")
@@ -3419,6 +3441,18 @@ class NativeAaHandshakeManager(
                             reportHctNetworkReady()
                             break
                         }
+                        // A poke here takes back the link a cycle just returned, and the cycle's own
+                        // reading would then condemn this unit's radio for good.
+                        val quietLeftMs = BluetoothRadioCyclePolicy.quietLeftMs(
+                            radioCycleQuietUntil[device.address] ?: 0L, SystemClock.elapsedRealtime(), chosenWake = true
+                        )
+                        if (quietLeftMs > 0) {
+                            AppLog.i("NativeAA: leaving ${device.name ?: "unnamed"} (${device.address}) " +
+                                "unpoked for another ${quietLeftMs / 1000}s after cycling this unit's " +
+                                "Bluetooth, so the phone can act on the connection it just saw.")
+                            delay(minOf(quietLeftMs, POKE_RETRY_GAP_MS))
+                            continue
+                        }
                         // The escalation now fires on this path too, so its give-back has to hold
                         // here as well: re-poking inside the window is what it exists to prevent.
                         val probeLeftMs = (escalationProbeUntil[device.address] ?: 0L) - SystemClock.elapsedRealtime()
@@ -3437,9 +3471,8 @@ class NativeAaHandshakeManager(
                         // Read before the round: a handshake or a new pick that clears it meanwhile wins.
                         val roundStamp = refusingPick.stamp
                         outcome = pokeDevice(device, holdMs = 20000)
-                        if (firstRefusalAt == 0L && lastPokeRefusedMac.equals(device.address, ignoreCase = true)) {
-                            firstRefusalAt = SystemClock.elapsedRealtime()
-                        }
+                        val refused = lastPokeRefusedMac.equals(device.address, ignoreCase = true)
+                        if (firstRefusalAt == 0L && refused) firstRefusalAt = SystemClock.elapsedRealtime()
                         AppLog.i("NativeAA: Manual poke to ${device.name} finished.")
                         noteWakeOutcome(device.address, outcome)
                         // A cancelled job's blocking connect can return after a newer pick.
@@ -3462,7 +3495,7 @@ class NativeAaHandshakeManager(
                                 }
                             }
                         }
-                        if (outcome != BluetoothWakePolicy.WakeOutcome.ANSWERED) {
+                        if (refused || outcome != BluetoothWakePolicy.WakeOutcome.ANSWERED) {
                             ConnectionStageTracker.retreat(ConnectionStage.WAKING_PHONE, ConnectionStage.WAITING_FOR_PHONE)
                         }
                         if (NativeDriverSelectionPolicy.wakeRoundSpent(outcome)) roundsDialled++
@@ -3507,9 +3540,10 @@ class NativeAaHandshakeManager(
                     handsOverToWakePlan = (refusalHandsOver && selectionTargetSetAt == pickStamp && isActive) ||
                         (NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicitPick, fromPlan) && planCanStart())
                 } finally {
-                    manualPokeInFlight = false
+                    val ownsSlot = manualPokeToken.get() == ownToken
+                    releaseManualPoke(ownToken)
                     // Edge triggered: without this the loop waits for the next credential delivery.
-                    if (handsOverToWakePlan) {
+                    if (handsOverToWakePlan && ownsSlot) {
                         if (refusalHandsOver) {
                             AppLog.i("NativeAA: ${deviceLabel(device.address)} refuses the hands-free link, so the " +
                                 "wake plan wakes the other phones between the asks to it.")
@@ -3525,8 +3559,35 @@ class NativeAaHandshakeManager(
                 }
             }
         } catch (e: Exception) {
-            manualPokeInFlight = false
+            token?.let { releaseManualPoke(it) }
             AppLog.e("NativeAA: Manual poke error", e)
+        }
+    }
+
+    /** A taken link ends that phone's refusal, so the wake plan asks it at the ordinary gap again. */
+    private fun noteHandsFreeLinkTaken(mac: String) {
+        handsFreeRefusedAt.remove(mac)
+        planRefusals.remove(mac.uppercase())
+        if (HandsFreeRefusalPolicy.retiresRefusal(mac, handsFreeRefuserMac)) {
+            handsFreeRefuserMac = null
+            ConnectionIssues.clear(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+        }
+    }
+
+    private fun releaseManualPoke(token: Int) {
+        if (manualPokeToken.get() == token) manualPokeInFlight = false
+    }
+
+    /** A pick made during a radio cycle has no radio to wake with until the cycle ends. */
+    private suspend fun awaitRadioCycleEnd() {
+        if (!radioCycleInProgress) return
+        AppLog.i("NativeAA: this unit's Bluetooth is down for a radio cycle, so the chosen phone's wake waits for it.")
+        while (radioCycleInProgress) delay(POKE_READY_POLL_MS)
+        // The reopen loop can be one whole delay behind the radio.
+        var waitedMs = 0L
+        while (!isActive() && isRunning && waitedMs < AaListenerRecoveryPolicy.REOPEN_DELAY_MS + POKE_READY_WAIT_MS) {
+            delay(POKE_READY_POLL_MS)
+            waitedMs += POKE_READY_POLL_MS
         }
     }
 
@@ -5160,6 +5221,7 @@ class NativeAaHandshakeManager(
         deadLinkFailures.clear()
         deadLinkSince.clear()
         deadLinkBlockedLoggedFor = null
+        handsFreeRefusedAt.clear()
         if (pokeJob?.isActive == true) {
             AppLog.i("NativeAA: session is up — cancelling the poke retry loop")
         }
@@ -5255,6 +5317,7 @@ class NativeAaHandshakeManager(
         // The escalated-wake budget is per arming, so it comes back with the next start(). The
         // damage verdict is not: it is a measurement of this unit and outlives every arming.
         handsFreeStandDownSince.clear()
+        handsFreeRefusedAt.clear()
         escalatedWakes = 0
         lastEscalatedWakeAt = 0L
         escalationSpentLoggedFor = null

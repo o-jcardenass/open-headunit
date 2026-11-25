@@ -1398,6 +1398,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">휴대전화의 Android Auto 헤드유닛 서버가 응답하지 않습니다. 휴대전화의 Android Auto 개발자 설정에서 서버를 중지했다가 다시 시작하세요.</string>
     <string name="connection_issue_banner_aa_projection_role">이 기기의 Android Auto에는 Android 13 이상에서 필요한 차량 프로젝션 역할이 없어 단독 모드가 연결되면 중지됩니다. 단독 모드는 Android Auto가 이 역할을 가진 시스템 앱일 때만 작동합니다.</string>
     <string name="connection_issue_banner_hands_free_held">Android Auto에 필요한 이 기기의 핸즈프리 연결을 다른 기기가 사용하고 있습니다. 해당 기기의 연결을 끊으면 이 기기가 Android Auto 연결을 다시 시도합니다.</string>
+    <string name="connection_issue_banner_phone_refused_hands_free">휴대전화가 Android Auto에 필요한 이 기기의 블루투스 연결을 거부했습니다. 휴대전화는 블루투스 오디오 기기를 한 번에 2대 연결할 수 있으며, 차량 자체의 블루투스와 이어폰 또는 헤드셋이 이를 채웁니다. 하나의 연결을 끊으면 이 기기가 자동으로 연결됩니다. 연결된 기기가 없으면 휴대전화의 블루투스 설정에서 이 기기의 \"전화\"를 사용 설정하세요.</string>
     <string name="connection_issue_banner_dismiss">닫기</string>
     <string name="auto_connect_pill_cancel">연결 중지</string>
     <string name="connection_issue_remedy_hotspot_query">핫스팟 이름 및 비밀번호</string>

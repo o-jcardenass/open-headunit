@@ -213,4 +213,12 @@ class HandsFreeRefusalPolicyTest {
         // A record from an earlier run names no phone, and any link here retires it as before.
         assertTrue(HandsFreeRefusalPolicy.retiresRefusal("5C:51:4F:0A:11:22", null))
     }
+
+    @Test
+    fun `only the first refusal of a run opens it, and a long silence starts another`() {
+        assertTrue(HandsFreeRefusalPolicy.opensRun(null, nowMs = 1_000L))
+        assertFalse(HandsFreeRefusalPolicy.opensRun(1_000L, 1_000L + HandsFreeRefusalPolicy.SLOW_RETRY_GAP_MS))
+        assertFalse(HandsFreeRefusalPolicy.opensRun(1_000L, 1_000L + HandsFreeRefusalPolicy.PATIENCE_MS))
+        assertTrue(HandsFreeRefusalPolicy.opensRun(1_000L, 1_001L + HandsFreeRefusalPolicy.PATIENCE_MS))
+    }
 }

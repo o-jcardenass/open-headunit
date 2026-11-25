@@ -1414,6 +1414,7 @@
     <string name="connection_issue_banner_headunit_server_deaf">El servidor de unidad principal de Android Auto en tu teléfono dejó de responder. En el teléfono, deténlo y vuelve a iniciarlo en las opciones para desarrolladores de Android Auto.</string>
     <string name="connection_issue_banner_aa_projection_role">Android Auto no tiene en este dispositivo el rol de proyección en el auto que requiere Android 13 o posterior, por lo que se detiene cuando se conecta el modo autónomo. El modo autónomo solo funciona donde Android Auto es una app del sistema con este rol.</string>
     <string name="connection_issue_banner_hands_free_held">Otro dispositivo está usando la conexión de manos libres de esta unidad, que Android Auto necesita. Desconéctalo y la unidad volverá a intentarlo.</string>
+    <string name="connection_issue_banner_phone_refused_hands_free">Tu teléfono rechazó la conexión Bluetooth de esta unidad, que Android Auto necesita. Los teléfonos admiten dos dispositivos de audio Bluetooth a la vez, y el Bluetooth del propio auto más unos audífonos o un headset los ocupan. Desconecta uno y esta unidad se conectará sola. Si no hay ninguno conectado, activa Llamadas para esta unidad en la configuración de Bluetooth del teléfono.</string>
     <string name="connection_issue_banner_dismiss">Descartar</string>
     <string name="auto_connect_pill_cancel">Dejar de conectar</string>
     <string name="connection_issue_remedy_hotspot_query">Nombre y contraseña del punto de acceso</string>

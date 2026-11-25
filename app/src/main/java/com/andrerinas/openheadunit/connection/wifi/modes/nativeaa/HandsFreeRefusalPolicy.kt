@@ -51,6 +51,13 @@ object HandsFreeRefusalPolicy {
         refuserMac == null || refuserMac.equals(linkedMac, ignoreCase = true)
 
     /**
+     * Whether a refusal opens a new run of them: none is on record, or [PATIENCE_MS] of silence passed.
+     * Only that one brings a dismissed banner back.
+     */
+    fun opensRun(lastRefusalAtMs: Long?, nowMs: Long): Boolean =
+        lastRefusalAtMs == null || nowMs - lastRefusalAtMs > PATIENCE_MS
+
+    /**
      * Whether a chosen phone's wake keeps going past its ordinary rounds because it refused.
      *
      * The refusal decides, not the last round: on the Fold the ask after a refusal failed to connect
