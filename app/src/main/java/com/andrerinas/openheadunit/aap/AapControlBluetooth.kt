@@ -34,7 +34,8 @@ internal class AapControlBluetooth(
             // A permission can be revoked between the check and a Bluetooth Binder call.
             GalBluetoothPairing.Result(Common.MessageStatus.STATUS_BLUETOOTH_UNAVAILABLE)
         }
-    }
+    },
+    private val transport: () -> String = { "unknown" }
 ) : AapControl {
     @Volatile private var advertisedAddress: String? = null
     @Volatile private var generation = 0L
@@ -75,7 +76,11 @@ internal class AapControlBluetooth(
                                 // Includes Android 12+ BLUETOOTH_CONNECT denial and vendor failures.
                                 GalBluetoothPairing.Result(Common.MessageStatus.STATUS_BLUETOOTH_UNAVAILABLE)
                             }
-                            if (generation == owner && !worker.isShutdown) {
+                            val sent = generation == owner && !worker.isShutdown
+                            AppLog.i("AapControlBluetooth: 0x8001 phone=${request.phoneAddress} " +
+                                "method=${request.pairingMethod} transport=${transport()} status=${result.status} " +
+                                "alreadyPaired=${result.alreadyPaired} advertised=$address sent=$sent")
+                            if (sent) {
                                 send(AapMessage(Channel.ID_BTH, 0x8002,
                                     Bluetooth.BluetoothPairingResponse.newBuilder().setStatus(result.status)
                                         .setAlreadyPaired(result.alreadyPaired).build())) {
