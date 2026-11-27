@@ -143,7 +143,7 @@ class AapTransport(
     private val micRecorder: MicRecorder = MicRecorder(context)
     internal val bluetoothControl = AapControlBluetooth(context, send = { reply, current ->
         sendIfCurrent({ if (current()) reply else null })
-    })
+    }, transport = { if (isWireless) "wireless" else "usb" })
     internal val sensorSubscriptions = GalSensorSubscriptions<SensorEvent>()
     private val droppedSensorEvents = HashMap<Int, Int>(4)
     private var lastSensorDropLogMs = 0L

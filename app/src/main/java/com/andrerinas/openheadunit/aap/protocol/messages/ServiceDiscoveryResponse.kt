@@ -334,9 +334,11 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             }
 
             // Bluetooth Service
+            val usbSession = App.provide(context).commManager.isUsbSession
             val btAnnounce = BluetoothAnnouncePolicy.decide(
-                settings.bluetoothAnnounceMode, settings.bluetoothAddress,
-                App.provide(context).commManager.isUsbSession)
+                settings.bluetoothAnnounceMode, settings.bluetoothAddress, usbSession)
+            AppLog.i("ServiceDiscoveryResponse: bt announce carAddress=${btAnnounce.carAddress} " +
+                "mode=${btAnnounce.mode.name.lowercase()} transport=${if (usbSession) "usb" else "wireless"}")
             if (btAnnounce.carAddress != null) {
                 val bluetooth = Control.Service.newBuilder().also { service ->
                     service.id = Channel.ID_BTH
