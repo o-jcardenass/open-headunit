@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import com.andrerinas.openheadunit.utils.AppLog
 import org.junit.Assert.*
@@ -23,8 +24,7 @@ class TlsWriteDiagnosticTest {
                     .thenAnswer { throw IOException("link gone") }
                 else `when`(connection.sendBlocking(bytes, 8, 250)).thenReturn(result)
                 val transport = mock(AapTransport::class.java, CALLS_REAL_METHODS)
-                AapTransport::class.java.getDeclaredField("connection").apply { isAccessible = true }
-                    .set(transport, connection)
+                AapTransport::class.java.setField(transport, "connection", connection)
                 val write = AapTransport::class.java.getDeclaredMethod("writeTlsFrame",
                     ByteArray::class.java, Int::class.javaPrimitiveType).apply { isAccessible = true }
                 assertEquals(result ?: -1, write.invoke(transport, bytes, 8))

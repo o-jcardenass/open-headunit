@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.Handler
 import android.os.Message
 import android.view.KeyEvent
@@ -45,8 +46,7 @@ class AapTransportKeySendTest {
             }
         }
 
-        fun set(name: String, value: Any?) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun set(name: String, value: Any?) = AapTransport::class.java.setField(transport, name, value)
     }
 
     @Test fun unknownCodeSendsNothing() {

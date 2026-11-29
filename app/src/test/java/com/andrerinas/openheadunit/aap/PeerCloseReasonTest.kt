@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
@@ -16,11 +17,9 @@ class PeerCloseReasonTest {
 
     private class StopAtCallback : RuntimeException()
     private fun transport(): AapTransport = mock(AapTransport::class.java, CALLS_REAL_METHODS).also {
-        AapTransport::class.java.getDeclaredField("tlsWriter").apply { isAccessible = true }
-            .set(it, AapTlsWriter(mock(AapSsl::class.java)) { _, length -> length })
-        AapTransport::class.java.getDeclaredField("quitLock").apply { isAccessible = true }.set(it, Any())
-        fun set(name: String, value: Any) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(it, value)
+        AapTransport::class.java.setField(it, "tlsWriter", AapTlsWriter(mock(AapSsl::class.java)) { _, length -> length })
+        AapTransport::class.java.setField(it, "quitLock", Any())
+        fun set(name: String, value: Any) = AapTransport::class.java.setField(it, name, value)
         set("lifecycleLock", Any())
         set("presentationSession", AaPresentationSession())
         set("terminated", java.util.concurrent.CountDownLatch(1))
@@ -95,7 +94,7 @@ class PeerCloseReasonTest {
         `when`(engine.unwrap(org.mockito.kotlin.any<java.nio.ByteBuffer>(), org.mockito.kotlin.any<java.nio.ByteBuffer>()))
             .thenThrow(javax.net.ssl.SSLException("not a TLS record"))
         fun field(name: String, value: Any) {
-            AapSslContext::class.java.getDeclaredField(name).apply { isAccessible = true }.set(ssl, value)
+            AapSslContext::class.java.setField(ssl, name, value)
         }
         field("sslEngine", engine)
         field("rxBuffer", java.nio.ByteBuffer.allocate(4096))

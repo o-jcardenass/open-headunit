@@ -1,8 +1,8 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
-import com.andrerinas.openheadunit.connection.usb.UsbRecoveryDevice
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
@@ -12,14 +12,9 @@ class RetiredHandshakeTest {
     private fun handshake(connection: ProjectionConnection,
                           owner: AaPresentationSession = AaPresentationSession()): AapTransport {
         val transport = mock(AapTransport::class.java, CALLS_REAL_METHODS)
-        AapTransport::class.java.getDeclaredField("displaySettings")
-            .apply { isAccessible = true }.set(transport, GalDisplaySettings(false, false, false))
-        AapTransport::class.java.getDeclaredField("presentationSession")
-            .apply { isAccessible = true }.set(transport, owner)
-        val method = AapTransport::class.java.getDeclaredMethod("handshake",
-            ProjectionConnection::class.java, UsbRecoveryDevice::class.java)
-            .apply { isAccessible = true }
-        assertEquals(false, method.invoke(transport, connection, null))
+        AapTransport::class.java.setField(transport, "displaySettings", GalDisplaySettings(false, false, false))
+        AapTransport::class.java.setField(transport, "presentationSession", owner)
+        assertEquals(false, transport.runHandshake(connection))
         return transport
     }
 

@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.SystemClock
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,7 +21,7 @@ class MicrophoneWriteFailureTest {
                 }
                 var calls = 0
                 val writer = AapTlsWriter(ssl) { _, length -> calls++; length - 1 }
-                AapTransport::class.java.getDeclaredField("tlsWriter").apply { isAccessible = true }.set(transport, writer)
+                AapTransport::class.java.setField(transport, "tlsWriter", writer)
                 // Keep the production DATA framing and failure dispatch, replacing Android teardown.
                 doAnswer { writer.retire(); null }.whenever(transport).quit(false)
                 if (ready) assertTrue(writer.activate())
