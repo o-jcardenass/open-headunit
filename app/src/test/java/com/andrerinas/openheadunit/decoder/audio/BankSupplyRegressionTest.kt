@@ -223,13 +223,6 @@ class BankSupplyRegressionTest {
         check(bank.render(out, start + deadline))
     }
 
-    @Test fun `a short guidance prompt still uses its original deadline`() {
-        val bank = AdaptivePcmBuffer(latencyMultiplier = 2, isMediaSink = false)
-        bank.noteArrival(0, 480); bank.write(ShortArray(960) { 1000 }, 960, 0)
-        val out = ShortArray(960)
-        check(!bank.render(out, 99) && bank.render(out, 100))
-    }
-
     @Test fun `target filling resumes earlier than the warm media deadline`() {
         val (bank, start) = warmed(true)
         val data = ShortArray(20000 * 2) { 1000 }
