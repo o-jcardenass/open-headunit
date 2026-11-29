@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.CommManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.*
@@ -19,8 +20,7 @@ class SettingsRestartWakeTest {
             val flow = MutableStateFlow<CommManager.ConnectionState>(state)
             `when`(comm.connectionState).thenReturn(flow)
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
-            NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
-                .apply { isAccessible = true }.set(native, comm)
+            NativeAaHandshakeManager::class.java.setField(native, "commManager", comm)
             assertFalse(native.wakesPhone())
             native.noteSessionEnded(true)
             now = 199L
@@ -43,8 +43,7 @@ class SettingsRestartWakeTest {
             )
             `when`(comm.connectionState).thenReturn(MutableStateFlow(saved))
             val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
-            NativeAaHandshakeManager::class.java.getDeclaredField("commManager")
-                .apply { isAccessible = true }.set(native, comm)
+            NativeAaHandshakeManager::class.java.setField(native, "commManager", comm)
             saved.releaseSettingsWake()
             native.noteSessionEnded(true)
             assertTrue(native.wakesPhone())
@@ -58,8 +57,7 @@ class SettingsRestartWakeTest {
             for (manual in listOf(false, true)) {
                 val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
                 val job = kotlinx.coroutines.Job()
-                fun set(name: String, value: Any?) = NativeAaHandshakeManager::class.java.getDeclaredField(name)
-                    .apply { isAccessible = true }.set(native, value)
+                fun set(name: String, value: Any?) = NativeAaHandshakeManager::class.java.setField(native, name, value)
                 set("pokeJob", job)
                 set("manualPokeInFlight", manual)
                 native.noteSessionEnded(false)
@@ -80,8 +78,7 @@ class SettingsRestartWakeTest {
         doNothing().`when`(launcher).triggerWifiDirectRefresh(anyBoolean())
         val native = mock(NativeAaHandshakeManager::class.java, CALLS_REAL_METHODS)
         val handshake = kotlinx.coroutines.Job()
-        NativeAaHandshakeManager::class.java.getDeclaredField("activeHandshakeJob")
-            .apply { isAccessible = true }.set(native, handshake)
+        NativeAaHandshakeManager::class.java.setField(native, "activeHandshakeJob", handshake)
         com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative::class.java
             .getDeclaredField("handshakeManager").apply { isAccessible = true }.set(launcher, native)
         launcher.refreshAfterWake()

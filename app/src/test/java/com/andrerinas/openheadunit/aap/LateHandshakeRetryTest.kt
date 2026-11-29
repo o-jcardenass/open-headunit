@@ -1,4 +1,5 @@
 package com.andrerinas.openheadunit.aap
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.CommManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,8 +11,8 @@ class LateHandshakeRetryTest {
   val manager=mock(CommManager::class.java, CALLS_REAL_METHODS)
   val ended=CommManager.ConnectionState.Disconnected()
   val flow=MutableStateFlow<CommManager.ConnectionState>(ended)
-  CommManager::class.java.getDeclaredField("_connectionState").apply{isAccessible=true}.set(manager,flow)
-  CommManager::class.java.getDeclaredField("connectionState").apply{isAccessible=true}.set(manager,flow)
+  CommManager::class.java.setField(manager, "_connectionState", flow)
+  CommManager::class.java.setField(manager, "connectionState", flow)
   val resume=CompletableDeferred<Unit>()
   var retried=0
   val retry=AutomaticReconnect(this,{flow.value},{false},{resume.await()})
@@ -38,7 +39,7 @@ class LateHandshakeRetryTest {
    }
    val cleanupScope = CoroutineScope(SupervisorJob() + queued)
    fun field(name: String, value: Any?) {
-    CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+    CommManager::class.java.setField(manager, name, value)
    }
    field("transportLifecycleLock", Any())
    field("_connectionState", flow)

@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
 import com.andrerinas.openheadunit.App
@@ -17,8 +19,7 @@ class WirelessSettingsCommandTest {
         val service = mock(AapService::class.java, CALLS_REAL_METHODS)
         // Mockito bypasses the Service constructor. Preserve the real lazy-owner state so
         // settings cleanup exercises releaseParkedHct without creating an OEM connection.
-        AapService::class.java.getDeclaredField("hctWppOwnerDelegate").apply { isAccessible = true }
-            .set(service, lazy<com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctWppOwner> {
+        AapService::class.java.setField(service, "hctWppOwnerDelegate", lazy<com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctWppOwner> {
                 error("Settings cleanup must not initialize an unused HCT owner")
             })
         return service
@@ -32,20 +33,18 @@ class WirelessSettingsCommandTest {
                 val app = mock(App::class.java)
                 val component = mock(AppComponent::class.java)
                 doReturn(app).`when`(service).applicationContext
-                App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }
-                    .set(app, lazyOf(component))
+                installComponent(app, component)
                 val comm = mock(CommManager::class.java, CALLS_REAL_METHODS)
                 `when`(component.commManager).thenReturn(comm)
                 val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART)
                 val state = MutableStateFlow<CommManager.ConnectionState>(saved)
                 for ((name, value) in listOf("_connectionState" to state, "transportLifecycleLock" to Any())) {
-                    CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(comm, value)
+                    CommManager::class.java.setField(comm, name, value)
                 }
                 val retry = Job()
                 saved.trackSettingsLaunch(retry)
                 val wireless = mock(WifiLauncherManager::class.java)
-                AapService::class.java.getDeclaredField("wifiLauncherManager").apply { isAccessible = true }
-                    .set(service, wireless)
+                AapService::class.java.setField(service, "wifiLauncherManager", wireless)
                 service.stopWirelessForCommand(fromSettings = fromSave)
                 assertSame(saved, state.value)
                 assertEquals(fromSave, saved.acceptsSettingsRestart(state.value))
@@ -63,19 +62,18 @@ class WirelessSettingsCommandTest {
             val app = mock(App::class.java)
             val component = mock(AppComponent::class.java)
             doReturn(app).`when`(service).applicationContext
-            App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }
-                .set(app, lazyOf(component))
+            installComponent(app, component)
             val comm = mock(CommManager::class.java, CALLS_REAL_METHODS)
             `when`(component.commManager).thenReturn(comm)
             val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART)
             val state = MutableStateFlow<CommManager.ConnectionState>(saved)
             for ((name, value) in listOf("_connectionState" to state, "transportLifecycleLock" to Any())) {
-                CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(comm, value)
+                CommManager::class.java.setField(comm, name, value)
             }
             val manager = mock(WifiLauncherManager::class.java, CALLS_REAL_METHODS)
             val shared = com.andrerinas.openheadunit.connection.wifi.WifiLauncherSharedServices(service)
-            WifiLauncherManager::class.java.getDeclaredField("sharedServices").apply { isAccessible = true }.set(manager, shared)
-            AapService::class.java.getDeclaredField("wifiLauncherManager").apply { isAccessible = true }.set(service, manager)
+            WifiLauncherManager::class.java.setField(manager, "sharedServices", shared)
+            AapService::class.java.setField(service, "wifiLauncherManager", manager)
             val instance = AapService::class.java.getDeclaredField("instance").apply { isAccessible = true }
             val previous = instance.get(null)
             val serverField = shared.javaClass.getDeclaredField("wirelessServer").apply { isAccessible = true }

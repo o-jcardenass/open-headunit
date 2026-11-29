@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscovery
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDiscoveryPolicy
@@ -32,7 +33,7 @@ class NativeAaDiscoveryResumeTest {
     @After fun restore() { ZbtDiscovery.beginArming(); AppLog.LOGGER = logger; clock.close() }
 
     private fun set(manager: NativeAaHandshakeManager, field: String, value: Any?) {
-        NativeAaHandshakeManager::class.java.getDeclaredField(field).apply { isAccessible = true }.set(manager, value)
+        NativeAaHandshakeManager::class.java.setField(manager, field, value)
     }
 
     @Test fun pickedPhoneSurvivesDiscoveryAndWakesAfterAndroidFallback() {

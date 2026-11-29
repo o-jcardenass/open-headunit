@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
@@ -27,8 +29,7 @@ class UsbReconnectOwnershipTest {
             val manager = mock(CommManager::class.java, CALLS_REAL_METHODS)
             val ended = ConnectionState.Disconnected()
             val states = MutableStateFlow<ConnectionState>(ended)
-            fun set(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(manager, value)
+            fun set(name: String, value: Any?) = CommManager::class.java.setField(manager, name, value)
             set("transportLifecycleLock", Any())
             set("_connectionState", states)
             set("usbRecoveryOwner", Any())
@@ -122,9 +123,8 @@ class UsbReconnectOwnershipTest {
         `when`(manager.connectionState).thenReturn(MutableStateFlow<ConnectionState>(ended))
         `when`(component.commManager).thenReturn(manager)
         doReturn(app).`when`(service).applicationContext
-        com.andrerinas.openheadunit.App::class.java.getDeclaredField("component\$delegate")
-            .apply { isAccessible = true }.set(app, lazyOf(component))
-        AapService::class.java.getDeclaredField("serviceScope").apply { isAccessible = true }.set(service, scope)
+        installComponent(app, component)
+        AapService::class.java.setField(service, "serviceScope", scope)
         service.userExitedAA = true
         val factory = AapService::class.java.getDeclaredMethod("reconnectTimer").apply { isAccessible = true }
         val retry = factory.invoke(service) as AutomaticReconnect

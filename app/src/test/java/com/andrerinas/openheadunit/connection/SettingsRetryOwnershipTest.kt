@@ -1,8 +1,8 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
-import kotlin.coroutines.CoroutineContext
 
 class SettingsRetryOwnershipTest {
     private fun save() = CommManager.ConnectionState.Disconnected(
@@ -52,10 +51,6 @@ class SettingsRetryOwnershipTest {
         assertTrue(later.holdsSettingsWake(1))
     }
 
-    private object Never : CoroutineDispatcher() {
-        override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
-    }
-
     /** A USB attempt of [save], open at [state]; returns the state after one ordinary end. */
     private fun endAt(state: CommManager.ConnectionState, save: CommManager.ConnectionState.Disconnected?,
         isUserExit: Boolean = false, explicit: CommManager.ConnectionState.Disconnected? = null,
@@ -65,13 +60,12 @@ class SettingsRetryOwnershipTest {
         try {
             val manager = mock(CommManager::class.java, CALLS_REAL_METHODS)
             val states = MutableStateFlow(state)
-            fun field(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(manager, value)
+            fun field(name: String, value: Any?) = CommManager::class.java.setField(manager, name, value)
             field("transportLifecycleLock", Any())
             field("_connectionState", states)
             field("connectionState", states)
             field("usbRecoveryOwner", Any())
-            field("_scope", CoroutineScope(SupervisorJob() + Never))
+            field("_scope", CoroutineScope(SupervisorJob() + NeverDispatcher))
             field("settings", mock(Settings::class.java))
             field("physicalConnectionReached", true)
             field("usbSaveOwner", save)

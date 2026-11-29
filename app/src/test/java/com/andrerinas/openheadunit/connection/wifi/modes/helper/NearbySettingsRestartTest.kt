@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.helper
 
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.android.gms.nearby.Nearby
@@ -15,15 +16,14 @@ class NearbySettingsRestartTest {
     @Test fun `fallback preserves a pending endpoint and its bandwidth upgrade`() {
         for (connecting in listOf(false, true)) {
             val manager = mock(NearbyManager::class.java, CALLS_REAL_METHODS)
-            NearbyManager::class.java.getDeclaredField("attempts").apply { isAccessible = true }.set(manager, NearbyAttemptGuard())
-            NearbyManager::class.java.getDeclaredField("isConnecting").apply { isAccessible = true }.set(manager, connecting)
-            NearbyManager::class.java.getDeclaredField("activeEndpointId").apply { isAccessible = true }
-                .set(manager, if (connecting) null else "joining-phone")
+            NearbyManager::class.java.setField(manager, "attempts", NearbyAttemptGuard())
+            NearbyManager::class.java.setField(manager, "isConnecting", connecting)
+            NearbyManager::class.java.setField(manager, "activeEndpointId", if (connecting) null else "joining-phone")
             manager.resumeDiscoveryIfIdle()
             verify(manager, never()).start()
         }
         val idle = mock(NearbyManager::class.java, CALLS_REAL_METHODS)
-        NearbyManager::class.java.getDeclaredField("attempts").apply { isAccessible = true }.set(idle, NearbyAttemptGuard())
+        NearbyManager::class.java.setField(idle, "attempts", NearbyAttemptGuard())
         doNothing().`when`(idle).start()
         idle.resumeDiscoveryIfIdle()
         verify(idle).start()
@@ -44,7 +44,7 @@ class NearbySettingsRestartTest {
         mockStatic(Nearby::class.java).use { nearby ->
             nearby.`when`<ConnectionsClient> { Nearby.getConnectionsClient(context) }.thenReturn(client)
             val manager = NearbyManager(context, scope) { _, _ -> }
-            fun set(name: String, value: Any?) = NearbyManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+            fun set(name: String, value: Any?) = NearbyManager::class.java.setField(manager, name, value)
             val old = NearbySocket()
             set("activeEndpointId", "old-id")
             set("activeNearbySocket", old)
@@ -86,7 +86,7 @@ class NearbySettingsRestartTest {
         mockStatic(Nearby::class.java).use { nearby ->
             nearby.`when`<ConnectionsClient> { Nearby.getConnectionsClient(context) }.thenReturn(client)
             val manager = NearbyManager(context, scope) { _, _ -> }
-            fun set(name: String, value: Any?) = NearbyManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+            fun set(name: String, value: Any?) = NearbyManager::class.java.setField(manager, name, value)
 
             manager.restartForSettings(untilMs = 200L)
             val callback = org.mockito.ArgumentCaptor.forClass(EndpointDiscoveryCallback::class.java)

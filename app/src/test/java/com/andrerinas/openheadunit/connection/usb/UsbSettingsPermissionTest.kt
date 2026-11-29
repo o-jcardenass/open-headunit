@@ -1,5 +1,8 @@
 package com.andrerinas.openheadunit.connection.usb
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
+import com.andrerinas.openheadunit.getField
 import android.hardware.usb.UsbDevice
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
@@ -23,13 +26,12 @@ class UsbSettingsPermissionTest {
             val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART, settingsRestartUntilMs = if (outcome == "expired") 0 else Long.MAX_VALUE)
             val current = if (outcome == "overtaken") CommManager.ConnectionState.Disconnected() else saved
             val states = MutableStateFlow<CommManager.ConnectionState>(current)
-            fun set(name: String, value: Any) = CommManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(comm, value)
+            fun set(name: String, value: Any) = CommManager::class.java.setField(comm, name, value)
             set("_connectionState", states)
             set("connectionState", states)
             set("transportLifecycleLock", Any())
             `when`(service.applicationContext).thenReturn(app)
-            App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+            installComponent(app, component)
             `when`(component.commManager).thenReturn(comm)
             val manager = spy(UsbLauncherManager(service))
             doNothing().`when`(manager).checkAlreadyConnected(true, false, null)
@@ -44,8 +46,7 @@ class UsbSettingsPermissionTest {
             // A system dialog can outlive Save or an intervening connection. Only explicit
             // cancellation must discard the grant; the other cases use ordinary admission.
             @Suppress("UNCHECKED_CAST")
-            val owners = UsbLauncherManager::class.java.getDeclaredField("permissionOwners")
-                .apply { isAccessible = true }.get(manager) as MutableMap<String, CommManager.ConnectionState.Disconnected>
+            val owners = UsbLauncherManager::class.java.getField(manager, "permissionOwners") as MutableMap<String, CommManager.ConnectionState.Disconnected>
             owners[device.deviceName] = saved
             if (outcome == "cancelled") comm.cancelPendingSettingsRestart()
             ConnectionArbiter.reset()

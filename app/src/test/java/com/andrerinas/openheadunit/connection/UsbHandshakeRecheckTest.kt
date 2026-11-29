@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
 import android.os.SystemClock
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
@@ -10,20 +12,14 @@ import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy.Tier
 import com.andrerinas.openheadunit.connection.usb.UsbLauncherManager
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.*
-import kotlin.coroutines.CoroutineContext
 
 class UsbHandshakeRecheckTest {
-    private object Never : CoroutineDispatcher() {
-        override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
-    }
-
     private var manager: CommManager? = null
 
     @Test fun usbScanWaitsForEveryPreHandshakeStageAndReturnsAfterFailure() {
@@ -147,17 +143,15 @@ class UsbHandshakeRecheckTest {
                 val service = mock(AapService::class.java)
                 val manager = mock(CommManager::class.java, CALLS_REAL_METHODS)
                 val states = MutableStateFlow(state)
-                fun field(name: String, value: Any) = CommManager::class.java.getDeclaredField(name)
-                    .apply { isAccessible = true }.set(manager, value)
+                fun field(name: String, value: Any) = CommManager::class.java.setField(manager, name, value)
                 field("transportLifecycleLock", Any())
                 field("_connectionState", states)
                 field("connectionState", states)
                 field("usbRecoveryOwner", Any())
-                field("_scope", CoroutineScope(SupervisorJob() + Never))
+                field("_scope", CoroutineScope(SupervisorJob() + NeverDispatcher))
                 field("settings", mock(Settings::class.java))
                 this@UsbHandshakeRecheckTest.manager = manager
-                App::class.java.getDeclaredField("component\$delegate")
-                    .apply { isAccessible = true }.set(app, lazyOf(component))
+                installComponent(app, component)
                 `when`(service.applicationContext).thenReturn(app)
                 `when`(component.commManager).thenReturn(manager)
                 `when`(component.settings).thenReturn(mock(Settings::class.java))

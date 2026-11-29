@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.NearbySocket
@@ -12,7 +13,7 @@ import java.net.Socket
 
 class ScanControlConnectionTest {
     private fun set(manager: CommManager, name: String, value: Any?) =
-        CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+        CommManager::class.java.setField(manager, name, value)
 
     private fun manager(socket: Socket): CommManager = mock(CommManager::class.java, CALLS_REAL_METHODS).also {
         set(it, "transportLifecycleLock", Any())

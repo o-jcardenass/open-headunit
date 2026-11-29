@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.*
@@ -11,7 +12,7 @@ class SettingsRestartFailureTest {
         mock(CommManager::class.java, CALLS_REAL_METHODS).also { manager ->
             for ((name, value) in listOf("_connectionState" to flow, "connectionState" to flow,
                 "transportLifecycleLock" to Any())) {
-                CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+                CommManager::class.java.setField(manager, name, value)
             }
         }
 

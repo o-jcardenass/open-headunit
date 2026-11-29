@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.usb
 
+import com.andrerinas.openheadunit.installComponent
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
 import com.andrerinas.openheadunit.aap.AapService
@@ -21,7 +22,7 @@ class UsbSettingsRetryLoopTest {
                 val component = mock(AppComponent::class.java)
                 val comm = mock(CommManager::class.java)
                 `when`(service.applicationContext).thenReturn(app)
-                App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }.set(app, lazyOf(component))
+                installComponent(app, component)
                 `when`(component.commManager).thenReturn(comm)
                 val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART, settingsRestartUntilMs = if (scenario == "expired") 0 else Long.MAX_VALUE)
                 val states = MutableStateFlow<CommManager.ConnectionState>(saved)

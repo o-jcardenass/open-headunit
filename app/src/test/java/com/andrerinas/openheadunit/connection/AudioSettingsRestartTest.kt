@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.aap.AapAudio
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
@@ -10,7 +11,7 @@ import org.mockito.Mockito.*
 
 class AudioSettingsRestartTest {
     private fun field(manager: CommManager, name: String, value: Any?) {
-        CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+        CommManager::class.java.setField(manager, name, value)
     }
 
     @Test fun `quick audio restart ignores unapplied session settings`() {
