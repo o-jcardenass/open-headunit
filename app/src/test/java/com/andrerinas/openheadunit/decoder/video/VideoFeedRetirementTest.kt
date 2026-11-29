@@ -1,9 +1,8 @@
 package com.andrerinas.openheadunit.decoder.video
 
-import android.content.Context
-import android.content.SharedPreferences
+import com.andrerinas.openheadunit.setField
+import com.andrerinas.openheadunit.getField
 import android.media.MediaCodec
-import com.andrerinas.openheadunit.utils.Settings
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.ArgumentMatchers.*
@@ -20,18 +19,10 @@ class VideoFeedRetirementTest {
         val failure = AtomicReference<Throwable?>()
         val workers = mutableListOf<Thread>()
         init {
-            val context = mock(Context::class.java)
-            val preferences = mock(SharedPreferences::class.java)
-            `when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(preferences)
-            `when`(preferences.getInt(anyString(), anyInt())).thenAnswer { it.arguments[1] }
-            decoder = VideoDecoder(Settings(context), elapsedRealtime = {
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
-            })
+            decoder = newVideoDecoder(clock = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime()) })
         }
-        fun set(name: String, value: Any?) = VideoDecoder::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(decoder, value)
-        fun get(name: String): Any? = VideoDecoder::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.get(decoder)
+        fun set(name: String, value: Any?) = VideoDecoder::class.java.setField(decoder, name, value)
+        fun get(name: String): Any? = VideoDecoder::class.java.getField(decoder, name)
         fun prepare(bytes: ByteArray): Any = VideoDecoder::class.java.getDeclaredMethod(
             "prepareFrame", ByteArray::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType
         ).apply { isAccessible = true }.invoke(decoder, bytes, 0, bytes.size)
@@ -72,19 +63,6 @@ class VideoFeedRetirementTest {
             for (worker in workers) join(worker)
             decoder.awaitRetirementForTest()
         }
-    }
-    private class NativePause {
-        val entered = CountDownLatch(1)
-        val resume = CountDownLatch(1)
-        fun block() {
-            entered.countDown()
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-            while (resume.count != 0L && System.nanoTime() < deadline) {
-                try { resume.await(100, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) {}
-            }
-            check(resume.count == 0L)
-        }
-        fun await() = assertTrue(entered.await(3, TimeUnit.SECONDS))
     }
     private val idr = byteArrayOf(0, 0, 1, 0x65, 0x42)
 
