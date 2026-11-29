@@ -1,10 +1,10 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.Handler
 import com.andrerinas.openheadunit.aap.protocol.messages.Messages
 import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
-import com.andrerinas.openheadunit.connection.usb.UsbRecoveryDevice
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.Mockito.CALLS_REAL_METHODS
@@ -13,7 +13,7 @@ import org.mockito.kotlin.*
 
 class ApplicationSendReadinessTest {
     private fun field(transport: AapTransport, name: String, value: Any) {
-        AapTransport::class.java.getDeclaredField(name).apply { isAccessible = true }.set(transport, value)
+        AapTransport::class.java.setField(transport, name, value)
     }
 
     @Test fun `application admission follows the complete AuthComplete write`() {
@@ -74,10 +74,7 @@ class ApplicationSendReadinessTest {
                     }
                     else it.getArgument<Int>(1)
                 }
-                val handshake = AapTransport::class.java.getDeclaredMethod("handshake",
-                    ProjectionConnection::class.java, UsbRecoveryDevice::class.java)
-                    .apply { isAccessible = true }
-                val success = handshake.invoke(transport, connection, null) as Boolean
+                val success = transport.runHandshake(connection)
                 // Failed status writes must reach the admission boundary too; an earlier
                 // version/TLS failure would otherwise satisfy their expected false result.
                 assertEquals(versionResponse.size, responsePosition)

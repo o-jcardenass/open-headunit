@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.SystemClock
 import android.content.Context
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
@@ -7,7 +8,6 @@ import com.andrerinas.openheadunit.connection.projection.StandardUsbProjectionCo
 import com.andrerinas.openheadunit.connection.projection.LibusbProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.AbstractUsbProjectionConnection
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
-import com.andrerinas.openheadunit.connection.usb.UsbRecoveryDevice
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.Socket
@@ -153,8 +153,7 @@ class VersionHandshakeFramingTest {
     private fun transport(ssl: AapSsl, compatibility: Boolean = true,
                           owner: AaPresentationSession = AaPresentationSession()): AapTransport {
         val transport = mock(AapTransport::class.java, CALLS_REAL_METHODS)
-        fun field(name: String, value: Any) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun field(name: String, value: Any) = AapTransport::class.java.setField(transport, name, value)
         field("ssl", ssl)
         field("galCompatibilityMode", compatibility)
         field("lifecycleLock", Any())
@@ -166,11 +165,8 @@ class VersionHandshakeFramingTest {
     }
 
     private fun run(transport: AapTransport, connection: ProjectionConnection) {
-        val method = AapTransport::class.java.getDeclaredMethod("handshake",
-            ProjectionConnection::class.java, UsbRecoveryDevice::class.java)
-            .apply { isAccessible = true }
         // A mock TLS engine returns false after we prove it was reached (or not reached).
-        assertEquals(false, method.invoke(transport, connection, null))
+        assertEquals(false, transport.runHandshake(connection))
     }
 
     private fun reply(version: GalVersion, status: Int = 0) = response.copyOf().also {

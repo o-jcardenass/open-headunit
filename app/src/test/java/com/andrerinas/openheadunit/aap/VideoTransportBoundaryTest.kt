@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.getField
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import android.content.SharedPreferences
 import com.andrerinas.openheadunit.aap.protocol.Channel
@@ -65,8 +67,7 @@ class VideoTransportBoundaryTest {
         val transport = mock<AapTransport>(defaultAnswer = org.mockito.Mockito.CALLS_REAL_METHODS)
         val video = mock<AapVideo>()
         val jobs = mutableListOf<Runnable>()
-        fun field(name: String, value: Any) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun field(name: String, value: Any) = AapTransport::class.java.setField(transport, name, value)
         field("aapVideo", video)
         installLane(transport, video, jobs)
         whenever(video.isPayload(any())).thenReturn(true)
@@ -260,8 +261,7 @@ class VideoTransportBoundaryTest {
         video.recordAnnouncedCodec(VideoDecoder.CodecType.H264)
         val transport = mock<AapTransport>(defaultAnswer = org.mockito.Mockito.CALLS_REAL_METHODS)
         val jobs = mutableListOf<Runnable>()
-        fun field(name: String, value: Any) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun field(name: String, value: Any) = AapTransport::class.java.setField(transport, name, value)
         field("aapVideo", video)
         installLane(transport, video, jobs)
         val sessions = galTestSessions()
@@ -436,11 +436,9 @@ class VideoTransportBoundaryTest {
                 null
             }.whenever(decoder).decode(any<ByteArray>(), any(), any(), any(), any(), anyOrNull(), any())
             video.recordAnnouncedCodec(VideoDecoder.CodecType.H264)
-            fun field(name: String, value: Any) = AapTransport::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(transport, value)
+            fun field(name: String, value: Any) = AapTransport::class.java.setField(transport, name, value)
             field("aapVideo", video)
-            backlog = VideoLane::class.java.getDeclaredField("backlog")
-                .apply { isAccessible = true }.get(installLane(transport, video, jobs)) as AtomicInteger
+            backlog = VideoLane::class.java.getField(installLane(transport, video, jobs), "backlog") as AtomicInteger
             field("mediaSessions", sessions)
             if (startInitially) start(101)
             doNothing().whenever(transport).sendMediaAck(any(), any())
@@ -494,7 +492,7 @@ class VideoTransportBoundaryTest {
         val lane = VideoLane(Channel.ID_VID, video, "test", { transport.mediaSessions.current(it) },
             { channel, id -> transport.sendMediaAck(channel, id) }, { worker })
         lane.start()
-        AapTransport::class.java.getDeclaredField("videoLane").apply { isAccessible = true }.set(transport, lane)
+        AapTransport::class.java.setField(transport, "videoLane", lane)
         return lane
     }
 

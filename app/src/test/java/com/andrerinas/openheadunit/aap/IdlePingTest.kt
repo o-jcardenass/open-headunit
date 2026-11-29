@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import android.os.Handler
 import android.os.Message
@@ -82,8 +83,7 @@ class IdlePingTest {
             }
         }
 
-        fun set(name: String, value: Any?) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun set(name: String, value: Any?) = AapTransport::class.java.setField(transport, name, value)
 
         fun receive(channel: Int = Channel.ID_CTR) = transport.noteMessageReceived(channel, 8)
         fun fireNext() {

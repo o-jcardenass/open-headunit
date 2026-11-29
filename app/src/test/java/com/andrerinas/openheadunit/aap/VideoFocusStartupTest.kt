@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import android.os.Handler
 import android.os.Message
 import com.andrerinas.openheadunit.aap.protocol.Channel
@@ -45,8 +46,7 @@ class VideoFocusStartupTest {
                 message
             }
         }
-        fun set(name: String, value: Any?) = AapTransport::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(transport, value)
+        fun set(name: String, value: Any?) = AapTransport::class.java.setField(transport, name, value)
         fun focus(gain: Boolean) = transport.send(VideoFocusEvent(gain, unsolicited = true))
         fun setup(): Boolean = transport.sendVideoSetupResponse(AapMessage(Channel.ID_VID,
             Media.MsgType.MEDIA_MESSAGE_CONFIG_VALUE, Media.Config.newBuilder()
