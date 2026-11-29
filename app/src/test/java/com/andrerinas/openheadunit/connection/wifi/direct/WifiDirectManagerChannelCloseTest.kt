@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.wifi.direct
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
@@ -165,12 +167,10 @@ class WifiDirectManagerChannelCloseTest {
             val wifi = mock(WifiManager::class.java)
             `when`(wifi.isWifiEnabled).thenReturn(true)
             `when`(app.getSystemService(Context.WIFI_SERVICE)).thenReturn(wifi)
-            App::class.java.getDeclaredField("component\$delegate").apply { isAccessible = true }
-                .set(app, lazyOf(component))
+            installComponent(app, component)
             `when`(component.settings).thenReturn(settings)
             owner = WifiDirectManager(context)
-            WifiDirectManager::class.java.getDeclaredField("isReceiverRegistered").apply { isAccessible = true }
-                .set(owner, true)
+            WifiDirectManager::class.java.setField(owner, "isReceiverRegistered", true)
         }
 
         fun answerDeviceInfo() {

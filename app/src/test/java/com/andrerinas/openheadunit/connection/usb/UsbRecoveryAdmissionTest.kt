@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.usb
 
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import android.content.SharedPreferences
 import android.hardware.usb.UsbDevice
@@ -91,8 +92,7 @@ class UsbRecoveryAdmissionTest {
             }.`when`(manager).disconnect(any(), any(), any(), any(), any(), anyOrNull(), anyOrNull())
             return handle
         }
-        fun set(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(manager, value)
+        fun set(name: String, value: Any?) = CommManager::class.java.setField(manager, name, value)
     }
 
 

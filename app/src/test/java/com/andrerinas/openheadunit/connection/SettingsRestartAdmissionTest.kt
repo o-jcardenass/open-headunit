@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import kotlinx.coroutines.*
@@ -12,7 +13,7 @@ import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 
 class SettingsRestartAdmissionTest {
     private fun set(manager: CommManager, name: String, value: Any?) =
-        CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+        CommManager::class.java.setField(manager, name, value)
 
     @Test fun `obsolete Save cannot claim or consume a socket after dispatch to IO`() = runBlocking {
         val manager = mock(CommManager::class.java, CALLS_REAL_METHODS)

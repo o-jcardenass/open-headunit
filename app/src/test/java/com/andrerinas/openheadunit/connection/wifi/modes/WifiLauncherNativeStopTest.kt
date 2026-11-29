@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes
 
+import com.andrerinas.openheadunit.setField
 import android.app.Application
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherManager
@@ -31,7 +32,7 @@ class WifiLauncherNativeStopTest {
     }
 
     private fun set(type: Class<*>, field: String, target: Any, value: Any) =
-        type.getDeclaredField(field).apply { isAccessible = true }.set(target, value)
+        type.setField(target, field, value)
 
     @Test
     fun `a before-hotspot-disable stop stops the provider`() = stopsTheProvider(WifiLauncherStopSequence.BEFORE_HOTSPOT_DISABLE)

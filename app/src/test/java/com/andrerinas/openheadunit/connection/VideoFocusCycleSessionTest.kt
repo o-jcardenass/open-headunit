@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,7 @@ import org.mockito.kotlin.whenever
 
 class VideoFocusCycleSessionTest {
     private fun set(target: Any, name: String, value: Any?) {
-        target.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(target, value)
+        target.javaClass.setField(target, name, value)
     }
 
     @Test fun delayedGainCannotEnterReplacementTransportOrItsHandshake() {

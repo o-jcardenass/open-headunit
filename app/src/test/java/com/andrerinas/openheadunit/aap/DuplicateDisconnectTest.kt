@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
 import com.andrerinas.openheadunit.utils.Settings
@@ -21,7 +22,7 @@ class DuplicateDisconnectTest {
     }
 
     private fun field(manager: CommManager, name: String, value: Any) {
-        CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(manager, value)
+        CommManager::class.java.setField(manager, name, value)
     }
 
     @Test fun linkLossAndTransportQuitDeliverOneEndAndPreservePlaybackSnapshot() = runBlocking {

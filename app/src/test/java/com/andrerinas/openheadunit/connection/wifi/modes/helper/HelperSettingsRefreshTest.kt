@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.helper
 
+import com.andrerinas.openheadunit.setField
 import android.net.wifi.p2p.WifiP2pGroup
 import android.net.wifi.p2p.WifiP2pManager
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
@@ -12,8 +13,7 @@ class HelperSettingsRefreshTest {
             val manager = mock(WifiDirectManager::class.java, CALLS_REAL_METHODS)
             val platform = mock(WifiP2pManager::class.java)
             val channel = mock(WifiP2pManager.Channel::class.java)
-            fun set(name: String, value: Any) = WifiDirectManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(manager, value)
+            fun set(name: String, value: Any) = WifiDirectManager::class.java.setField(manager, name, value)
             set("manager", platform); set("channel", channel); set("isGroupCreatingOrCreated", creating)
             doNothing().`when`(manager).makeVisible()
             doAnswer {

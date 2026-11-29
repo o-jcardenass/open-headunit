@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.helper
 
+import com.andrerinas.openheadunit.setField
+import com.andrerinas.openheadunit.getField
 import android.content.Context
 import com.andrerinas.openheadunit.connection.*
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy.Tier
@@ -19,10 +21,8 @@ import java.io.ByteArrayOutputStream
 import java.net.Socket
 
 class NearbyHandoffLifecycleTest {
-    private fun field(target: Any, name: String, value: Any?) = target.javaClass.getDeclaredField(name)
-        .apply { isAccessible = true }.set(target, value)
-    private fun get(target: Any, name: String): Any? = target.javaClass.getDeclaredField(name)
-        .apply { isAccessible = true }.get(target)
+    private fun field(target: Any, name: String, value: Any?) = target.javaClass.setField(target, name, value)
+    private fun get(target: Any, name: String): Any? = target.javaClass.getField(target, name)
 
     @Test fun `same-owner claim replacement rejects handoff and retires Nearby without touching new session`() = runBlocking<Unit> {
         val clock = ConnectionArbiter.clock

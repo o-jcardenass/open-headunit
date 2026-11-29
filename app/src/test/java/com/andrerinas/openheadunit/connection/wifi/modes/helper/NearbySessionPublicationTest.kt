@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.helper
 
+import com.andrerinas.openheadunit.setField
+import com.andrerinas.openheadunit.getField
 import android.content.Context
 import com.andrerinas.openheadunit.connection.*
 import com.andrerinas.openheadunit.connection.projection.SocketProjectionConnection
@@ -28,10 +30,8 @@ class NearbySessionPublicationTest {
                 override fun dispatch(context: CoroutineContext, block: Runnable) { queued.add(block) }
             }
             val scope = CoroutineScope(SupervisorJob() + dispatcher)
-            fun set(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.set(manager, value)
-            fun get(name: String) = CommManager::class.java.getDeclaredField(name)
-                .apply { isAccessible = true }.get(manager)
+            fun set(name: String, value: Any?) = CommManager::class.java.setField(manager, name, value)
+            fun get(name: String) = CommManager::class.java.getField(manager, name)
             set("transportLifecycleLock", Any())
             set("_connectionState", flow)
             set("context", mock(Context::class.java))

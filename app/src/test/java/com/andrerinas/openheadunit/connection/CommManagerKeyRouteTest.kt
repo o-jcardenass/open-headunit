@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import android.view.KeyEvent
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.input.InputAction
@@ -47,8 +48,7 @@ class CommManagerKeyRouteTest {
             set("keyLearning", { learning })
         }
 
-        private fun set(name: String, value: Any?) = CommManager::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(comm, value)
+        private fun set(name: String, value: Any?) = CommManager::class.java.setField(comm, name, value)
     }
 
     @Test fun unmappedVolumeSendsNothingFromEveryRoute() {
@@ -68,7 +68,7 @@ class CommManagerKeyRouteTest {
     @Test fun aLockedUnitDoesNotRunAVolumeKeysLocalAction() {
         val r = Rig(mapOf(volumeUp to InputAction.Local(LocalAction.DIM_SCREEN)))
         val actions = MutableSharedFlow<LocalAction>(replay = 1)
-        CommManager::class.java.getDeclaredField("_localActions").apply { isAccessible = true }.set(r.comm, actions)
+        CommManager::class.java.setField(r.comm, "_localActions", actions)
         LockedInputPolicy.engaged = true
         try {
             r.comm.sendKey(volumeUp, true, null, "carkey")

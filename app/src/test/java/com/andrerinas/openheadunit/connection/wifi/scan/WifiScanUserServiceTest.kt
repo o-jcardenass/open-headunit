@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.scan
 
+import com.andrerinas.openheadunit.setField
 import android.os.IBinder
 import org.junit.Assert.*
 import org.junit.Test
@@ -11,10 +12,7 @@ class WifiScanUserServiceTest {
         `when`(it.isBinderAlive).thenReturn(alive)
     }
     private fun set(service: WifiScanUserService, name: String, value: Any) {
-        WifiScanUserService::class.java.getDeclaredField(name).also {
-            it.isAccessible = true
-            it.set(service, value)
-        }
+        WifiScanUserService::class.java.setField(service, name, value)
     }
     private fun service(owner: IBinder, lease: ScanControlLease, mode: Int = ScanControlPolicy.AUTOJOIN,
                         original: Int = 1): WifiScanUserService {

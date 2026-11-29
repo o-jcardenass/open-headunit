@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.usb
 
+import com.andrerinas.openheadunit.installComponent
+import com.andrerinas.openheadunit.setField
 import com.andrerinas.openheadunit.connection.CommManager
 import org.mockito.kotlin.any as anyValue
 import org.mockito.kotlin.anyOrNull
@@ -13,7 +15,7 @@ class UsbSettingsRestartTest {
 
     @Test fun `Save waiting for retirement cannot lift a later USB cancellation`() {
         val manager = mock(UsbLauncherManager::class.java, CALLS_REAL_METHODS)
-        UsbLauncherManager::class.java.getDeclaredField("cancelledByUser").apply { isAccessible = true }.set(manager, true)
+        UsbLauncherManager::class.java.setField(manager, "cancelledByUser", true)
         val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART, settingsRestartUntilMs = Long.MAX_VALUE)
         manager.restartForSettings(saved)
         verify(manager, never()).checkAlreadyConnected(anyBoolean(), anyBoolean(), anyOrNull(), anyBoolean(), anyValue())
@@ -65,15 +67,14 @@ class UsbSettingsRestartTest {
                 val saved = CommManager.ConnectionState.Disconnected(reason = CommManager.DisconnectReason.SETTINGS_RESTART, settingsRestartUntilMs = Long.MAX_VALUE)
                 val states = kotlinx.coroutines.flow.MutableStateFlow<CommManager.ConnectionState>(saved)
                 fun field(name: String, value: Any) {
-                    CommManager::class.java.getDeclaredField(name).apply { isAccessible = true }.set(comm, value)
+                    CommManager::class.java.setField(comm, name, value)
                 }
                 field("_connectionState", states)
                 field("connectionState", states)
                 field("transportLifecycleLock", Any())
                 `when`(service.serviceScope).thenReturn(scope)
                 `when`(service.applicationContext).thenReturn(app)
-                com.andrerinas.openheadunit.App::class.java.getDeclaredField("component\$delegate")
-                    .apply { isAccessible = true }.set(app, lazyOf(component))
+                installComponent(app, component)
                 `when`(component.commManager).thenReturn(comm)
                 val launcher = UsbLauncherManager(service)
                 org.junit.Assert.assertTrue(launcher.beginAttempt(

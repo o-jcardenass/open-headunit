@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.connection
 
+import com.andrerinas.openheadunit.setField
 import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
@@ -39,8 +40,7 @@ class InternalFailureRecoveryTest {
             field("context", context)
             field("settings", settings)
         }
-        fun field(name: String, value: Any) = CommManager::class.java.getDeclaredField(name)
-            .apply { isAccessible = true }.set(manager, value)
+        fun field(name: String, value: Any) = CommManager::class.java.setField(manager, name, value)
         fun assertRecoverable() {
             val ended = states.value as ConnectionState.Disconnected
             assertFalse("Internal failures must not latch user exit", ended.isUserExit)
