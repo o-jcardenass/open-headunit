@@ -1,7 +1,6 @@
 package com.andrerinas.openheadunit.decoder.video
 
-import android.content.Context
-import android.content.SharedPreferences
+import com.andrerinas.openheadunit.setField
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
@@ -42,24 +41,14 @@ class VideoCodecSessionTest {
         private var scriptedQueue: Any? = null
 
         init {
-            val context = mock(Context::class.java)
-            val preferences = mock(SharedPreferences::class.java)
-            `when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(preferences)
-            `when`(preferences.getInt(anyString(), anyInt())).thenAnswer { it.arguments[1] }
-            `when`(preferences.getString(anyString(), anyString())).thenAnswer { it.arguments[1] }
-            `when`(preferences.getString(eq("video-codec"), anyString())).thenReturn(preference.settingsValue)
-            `when`(preferences.getBoolean(eq("force-software-decoding"), anyBoolean())).thenReturn(forceSoftware)
-            `when`(preferences.getBoolean(eq("debug-video-low-latency"), anyBoolean())).thenReturn(lowLatency)
-            `when`(preferences.getInt(eq("software-video-decoder"), anyInt()))
-                .thenReturn(Settings.SoftwareVideoDecoder.BUNDLED_FFMPEG.value)
-            // Host JVMs have neither Android scheduling nor FFmpeg JNI. Replace only these
-            // platform boundaries; startup, retirement, replay and worker loops remain real.
-            decoder = VideoDecoder(
-                Settings(context),
-                elapsedRealtime = { 1_000L },
-                setThreadPriority = {},
-                bundledDecoderAvailable = { true },
-            )
+            decoder = newVideoDecoder(clock = { 1_000L }, hostBoundaries = true) { preferences ->
+                `when`(preferences.getString(anyString(), anyString())).thenAnswer { it.arguments[1] }
+                `when`(preferences.getString(eq("video-codec"), anyString())).thenReturn(preference.settingsValue)
+                `when`(preferences.getBoolean(eq("force-software-decoding"), anyBoolean())).thenReturn(forceSoftware)
+                `when`(preferences.getBoolean(eq("debug-video-low-latency"), anyBoolean())).thenReturn(lowLatency)
+                `when`(preferences.getInt(eq("software-video-decoder"), anyInt()))
+                    .thenReturn(Settings.SoftwareVideoDecoder.BUNDLED_FFMPEG.value)
+            }
             decoder.onDecoderError = { errors.add(it) }
             decoder.setSurface(surface)
             clearInvocations(surface)
@@ -88,7 +77,7 @@ class VideoCodecSessionTest {
         }
 
         private fun setOwner(name: String, value: Any) {
-            VideoDecoder::class.java.getDeclaredField(name).apply { isAccessible = true }.set(decoder, value)
+            VideoDecoder::class.java.setField(decoder, name, value)
         }
 
 

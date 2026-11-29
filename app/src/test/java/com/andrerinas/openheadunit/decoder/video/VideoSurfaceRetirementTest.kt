@@ -1,15 +1,10 @@
 package com.andrerinas.openheadunit.decoder.video
 
-import android.content.Context
-import android.content.SharedPreferences
 import android.view.Surface
-import com.andrerinas.openheadunit.utils.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.ArgumentMatchers.anyInt
-import org.mockito.ArgumentMatchers.anyString
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 
@@ -21,13 +16,7 @@ internal fun VideoDecoder.awaitRetirementForTest() {
 
 /** Exercise the real decoder's ownership operations while the platform Surface is still valid. */
 class VideoSurfaceRetirementTest {
-    private fun decoder(): VideoDecoder {
-        val context = mock(Context::class.java)
-        val preferences = mock(SharedPreferences::class.java)
-        `when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(preferences)
-        `when`(preferences.getInt(anyString(), anyInt())).thenAnswer { it.arguments[1] }
-        return VideoDecoder(Settings(context))
-    }
+    private fun decoder(): VideoDecoder = newVideoDecoder()
 
     private fun surface(): Surface = mock(Surface::class.java).also {
         `when`(it.isValid).thenReturn(true)

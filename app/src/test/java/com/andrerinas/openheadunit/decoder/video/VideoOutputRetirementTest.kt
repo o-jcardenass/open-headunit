@@ -1,7 +1,7 @@
 package com.andrerinas.openheadunit.decoder.video
 
-import android.content.Context
-import android.content.SharedPreferences
+import com.andrerinas.openheadunit.setField
+import com.andrerinas.openheadunit.getField
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.SystemClock
@@ -30,17 +30,13 @@ class VideoOutputRetirementTest {
         val failure = AtomicReference<Throwable?>()
         lateinit var worker: Thread
         init {
-            val context = mock(Context::class.java)
-            val preferences = mock(SharedPreferences::class.java)
-            `when`(context.getSharedPreferences(anyString(), anyInt())).thenReturn(preferences)
-            `when`(preferences.getInt(anyString(), anyInt())).thenAnswer { it.arguments[1] }
-            decoder = VideoDecoder(Settings(context), elapsedRealtime = clock)
+            decoder = newVideoDecoder(clock = clock)
         }
         fun set(name: String, value: Any?) {
-            VideoDecoder::class.java.getDeclaredField(name).apply { isAccessible = true }.set(decoder, value)
+            VideoDecoder::class.java.setField(decoder, name, value)
         }
         fun get(name: String): Any? =
-            VideoDecoder::class.java.getDeclaredField(name).apply { isAccessible = true }.get(decoder)
+            VideoDecoder::class.java.getField(decoder, name)
         fun start(targetCodec: MediaCodec = codec) {
             val loop = VideoDecoder::class.java.getDeclaredMethod("outputThreadLoop").apply { isAccessible = true }
             worker = Thread {
@@ -67,20 +63,6 @@ class VideoOutputRetirementTest {
             assertFalse("retired output worker must exit", worker.isAlive)
             failure.get()?.let { throw AssertionError("output worker failed", it) }
         }
-    }
-
-    private class NativePause {
-        val entered = CountDownLatch(1)
-        val resume = CountDownLatch(1)
-        fun block() {
-            entered.countDown()
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-            while (resume.count != 0L && System.nanoTime() < deadline) {
-                try { resume.await(100, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) {}
-            }
-            check(resume.count == 0L) { "native pause was never released" }
-        }
-        fun await() = assertTrue("worker did not reach native pause", entered.await(3, TimeUnit.SECONDS))
     }
 
     @Test fun `playback sample counts completed output and retires with its owner`() {
