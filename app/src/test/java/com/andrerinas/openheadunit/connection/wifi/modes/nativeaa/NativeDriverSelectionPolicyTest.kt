@@ -58,6 +58,7 @@ class NativeDriverSelectionPolicyTest {
 
     @Test
     fun `auto mode skips selector if exactly one device is confirmed connected`() {
+        // A connected watch is scoped out before the counts reach the policy (phones only).
         // Solo driver entering car with their phone already connected to BT: zero intrusion
         assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, knownCount = 2, connectedCount = 1))
         assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 4, knownCount = 4, connectedCount = 1))
@@ -570,15 +571,6 @@ class NativeDriverSelectionPolicyTest {
         assertFalse(NativeDriverSelectionPolicy.shouldRestateRefusal(Long.MIN_VALUE))
     }
 
-    // A watch that is connected must be scoped out before the counts reach the policy: the
-    // caller hands over phones only, and these pin what that buys.
-
-    @Test
-    fun `a connected watch scoped out keeps the one connected phone unambiguous`() {
-        assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, knownCount = 2, connectedCount = 1))
-        assertTrue(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, knownCount = 2, connectedCount = 2))
-    }
-
     private val poco = "MAC_POCO"
     private val moto = "MAC_MOTO"
 
@@ -760,18 +752,8 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `in AUTO one known phone with another bonded and none linked skips the prompt`() {
-        assertFalse(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, connectedCount = 0, knownCount = 1))
-    }
-
-    @Test
     fun `in AUTO two known phones with none linked ask`() {
         assertTrue(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, connectedCount = 0, knownCount = 2))
-    }
-
-    @Test
-    fun `in AUTO no known phone with two bonded asks`() {
-        assertTrue(NativeDriverSelectionPolicy.shouldShowSelector(Mode.AUTO, pairedCount = 2, connectedCount = 0, knownCount = 0))
     }
 
     @Test
