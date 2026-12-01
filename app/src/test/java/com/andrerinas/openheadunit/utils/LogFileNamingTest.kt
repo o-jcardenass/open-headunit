@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.utils
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -25,6 +26,14 @@ class LogFileNamingTest {
     }
 
     @Test
+    fun capturePartsKeepTheFirstFilesNameAndPrefix() {
+        assertEquals(
+            "OHU_Log_20261201_101500_123_part2.txt",
+            LogFilesHelper.partFileName("OHU_Log_20261201_101500_123.txt", 2)
+        )
+    }
+
+    @Test
     fun rotationCountsCapturesWrittenUnderTheOldPrefix() {
         val dir = tempFolder.newFolder("logs")
         val legacy = (0 until 6).map { "HUR_Log_legacy_$it.txt" }
@@ -38,7 +47,7 @@ class LogFileNamingTest {
             }
         }
 
-        LogFilesHelper.rotateLogs(dir)
+        LogFilesHelper.rotateLogs(dir, maxFiles = 10)
 
         val remaining = dir.listFiles()!!.map { it.name }
         assertFalse("oldest capture survived: legacy names are outside rotation", remaining.contains(legacy[0]))

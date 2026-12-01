@@ -62,22 +62,15 @@ object LogExporter {
     private const val RING_BUFFER_TIMEOUT_MS = 10_000L
 
     /**
-     * Ceiling for one capture, counting every segment it keeps. Sits under [LogFilesHelper]'s 50 MB
-     * budget for the whole directory, so a single runaway capture cannot consume it.
+     * Bytes per part. A capture closes its file at this bound and goes on in a new `_partN` file.
+     * Every part stays on disk; [LogFilesHelper.rotateLogs] runs at each roll, so the folder budget
+     * drops the oldest files and not the capture's newest lines.
      */
-    private const val MAX_CAPTURE_BYTES = 16L * 1024 * 1024
+    private const val SEGMENT_BYTES = 8L * 1024 * 1024
 
-    /**
-     * Bytes per segment. A capture rolls at this bound and keeps the two newest segments, so what
-     * survives is the last 8-16 MB rather than the first 16.
-     *
-     * The capture used to stop dead at [MAX_CAPTURE_BYTES], which at VERBOSE is reached in minutes -
-     * and the fault a reporter is driving to capture is at the end of the drive, not the start. One
-     * reporter hit exactly that ("Verbose not record after 10 minutes"), which is why every log on
-     * two open issues is INFO and why sub-second frame pacing has never been measured on that
-     * hardware.
-     */
-    private const val SEGMENT_BYTES = MAX_CAPTURE_BYTES / 2
+    /** Number of the part [captureFile] holds. Part 1 is [captureFirstFile] and carries no suffix. */
+    @Volatile private var capturePart = 1
+    @Volatile private var captureFirstFile: File? = null
 
     val isCapturing: Boolean get() = captureProcess != null
 
@@ -116,6 +109,8 @@ object LogExporter {
         val file = LogFilesHelper.createTimestampedLogFile(logDir)
         captureFile = file
         capturePreviousFile = null
+        capturePart = 1
+        captureFirstFile = file
         captureVerbosity = verbosity
         captureRestarts = 0
 
@@ -268,10 +263,8 @@ object LogExporter {
             captureProcess = process
             captureThread = Thread {
                 try {
-                    // Not copyTo(): at VERBOSE the filter is the whole system, and rotateLogs only
-                    // runs when a capture starts, so an unattended capture would grow until the disk
-                    // did. Count what we write and roll to a new segment at SEGMENT_BYTES, keeping
-                    // the two newest - so the bound is on disk, not on how long a capture lasts.
+                    // Not copyTo(): count what we write and roll to a new part at SEGMENT_BYTES, so no
+                    // one file grows past what a share or a text editor can take.
                     var segment = file
                     var out = FileOutputStream(segment, true)
                     var written = segment.length()
@@ -289,10 +282,9 @@ object LogExporter {
                             out.flush()
                             out.close()
 
-                            val next = LogFilesHelper.createTimestampedLogFile(logDir)
-                            // Two segments at a time. The one before the previous is older than the
-                            // retained tail and nothing reads it again.
-                            capturePreviousFile?.delete()
+                            capturePart++
+                            val next = LogFilesHelper.createPartFile(captureFirstFile ?: file, capturePart)
+                            LogFilesHelper.rotateLogs(logDir)
                             capturePreviousFile = segment
                             captureFile = next
                             segment = next
