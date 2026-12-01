@@ -19,8 +19,10 @@ object LogFilesHelper {
      */
     val LEGACY_LOG_FILE_PREFIXES = listOf("HUR_Log_")
     private const val LOG_FILE_SUFFIX = ".txt"
-    const val DEFAULT_MAX_LOG_FILES = 10
-    const val DEFAULT_MAX_TOTAL_SIZE = 50L * 1024 * 1024 // 50 MB
+    // A capture keeps every 8 MB part, so the budget sets how long a drive it holds: 200 MB is
+    // about 75 min at Debug.
+    const val DEFAULT_MAX_LOG_FILES = 30
+    const val DEFAULT_MAX_TOTAL_SIZE = 200L * 1024 * 1024
 
     fun resolveLogDirectory(
         context: Context,
@@ -101,6 +103,16 @@ object LogFilesHelper {
         }
         return candidate
     }
+
+    /** The file for part [part] of the capture that began in [first]: `OHU_Log_<start>_part<N>.txt`. */
+    fun createPartFile(first: File, part: Int): File {
+        val dir = first.parentFile ?: File(".")
+        ensureDirectory(dir)
+        return File(dir, partFileName(first.name, part))
+    }
+
+    internal fun partFileName(firstName: String, part: Int): String =
+        firstName.removeSuffix(LOG_FILE_SUFFIX) + "_part$part" + LOG_FILE_SUFFIX
 
     fun ensureDirectory(logDir: File) {
         if (!logDir.exists()) logDir.mkdirs()
