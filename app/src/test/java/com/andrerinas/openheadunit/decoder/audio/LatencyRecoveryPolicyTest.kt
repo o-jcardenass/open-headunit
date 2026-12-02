@@ -66,6 +66,34 @@ class LatencyRecoveryPolicyTest {
         assertEquals(0, tick(policy, 5010, target, 1024, 22752 - removed, slack))
     }
 
+    @Test fun `a backlog half a second above target drains at three percent`() {
+        val policy = LatencyRecoveryPolicy(48000, maxBudgetFrames = 144000)
+        val target = 96000
+        var depth = 140000
+        var removed = 0
+        val gaps = mutableListOf<Long>()
+        var last = -1L
+        for (now in 0L..10_000L step 10) {
+            val frames = tick(policy, now, target, 1024, depth, slack = 6240)
+            if (frames > 0) { if (last >= 0) gaps += now - last; last = now }
+            removed += frames; depth -= frames
+        }
+        assertTrue(gaps.isNotEmpty())
+        assertTrue(gaps.first() in 30L..40L)
+        assertTrue(removed > 10_000)
+        assertTrue(depth >= target + 6240)
+    }
+
+    @Test fun `a backlog under half a second keeps the one percent ceiling`() {
+        val policy = LatencyRecoveryPolicy(48000, maxBudgetFrames = 144000)
+        var last = -1L
+        for (now in 0L..3_000L step 10) {
+            val frames = tick(policy, now, 96000, 1024, 110000, slack = 6240)
+            if (frames > 0) { if (last >= 0) assertTrue(now - last >= 100); last = now }
+        }
+        assertTrue(last >= 0)
+    }
+
     @Test fun `isolated decoder peaks do not authorize catch-up`() {
         val policy = LatencyRecoveryPolicy(48000)
         for (now in 0L..5000L step 10) {
