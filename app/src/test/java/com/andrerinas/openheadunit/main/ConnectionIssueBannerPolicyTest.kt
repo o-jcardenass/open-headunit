@@ -157,14 +157,18 @@ class ConnectionIssueBannerPolicyTest {
     }
 
     @Test
-    fun `outside Native AA only the head unit server condition is relevant`() {
-        // Every other condition is raised on a Native AA branch. This one is keyed on the endpoint
-        // dialled rather than the mode, and every mode can dial Android Auto's own server.
+    fun `outside Native AA only the head unit server, USB and unit Bluetooth conditions are relevant`() {
+        // The rest are raised on a Native AA branch. The unit's Bluetooth retry loop costs any
+        // wireless mode its airtime, so it is keyed to wireless rather than to a mode.
         for (mode in listOf(0, 1, 2)) {
             for (transport in NativeTransport.values()) {
                 assertEquals(
                     "mode=$mode transport=$transport",
-                    setOf(ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING, ConnectionIssue.STALE_USB_ACCESSORY),
+                    setOf(
+                        ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING,
+                        ConnectionIssue.STALE_USB_ACCESSORY,
+                        ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP
+                    ),
                     ConnectionIssueBannerPolicy.relevantNow(
                         mode = mode, transport = transport, wirelessSelected = true
                     )

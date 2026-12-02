@@ -1462,6 +1462,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_home_wifi_rejoined
                 ConnectionIssue.STALE_USB_ACCESSORY ->
                     R.string.connection_issue_banner_stale_usb_accessory
+                ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP ->
+                    R.string.connection_issue_banner_unit_bluetooth_retry_loop
             }
         )
         banner.setOnClickListener { openRemedyFor(issue) }
@@ -1536,6 +1538,8 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> return
             // The remedy is on the phone, and this unit is already applying the one it has.
             ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> return
+            // The remedy is in the unit's own Bluetooth app, which no setting here reaches.
+            ConnectionIssue.UNIT_BLUETOOTH_RETRY_LOOP -> return
             // The remedy is a WiFi restart: done here when root or local ADB allows, else the panel.
             ConnectionIssue.WIFI_DIRECT_STACK_STUCK -> {
                 restartWifiFromBanner()
