@@ -20,6 +20,7 @@ internal class LatencyRecoveryPolicy(private val sampleRate: Int, private val ma
     // observed batching slack across two existing render windows, not for the session.
     private var renderSlack = 0
     private var previousRenderSlack = 0
+    private var lastDepth = 0
 
     fun observe(nowMs: Long, target: Int, packetFrames: Int, slack: Int, depth: Int,
                 inputFrames: Long, canRecover: Boolean = true) {
@@ -67,6 +68,7 @@ internal class LatencyRecoveryPolicy(private val sampleRate: Int, private val ma
 
     /** A proposal only; settle it after the ring actually consumes these extra frames. */
     fun correction(nowMs: Long, depth: Int): Int {
+        lastDepth = depth
         if (nowMs < nextCorrection) return 0
         // A lower target is not proof that this depth contains dispensable PCM.
         // Repay target debt only above the current target plus recent renderer slack;
@@ -85,10 +87,11 @@ internal class LatencyRecoveryPolicy(private val sampleRate: Int, private val ma
         if (minimumDepth != Int.MAX_VALUE) minimumDepth = (minimumDepth - frames).coerceAtLeast(0)
         maximumDepth = (maximumDepth - frames).coerceAtLeast(0)
         // A better waveform match can consume less than the 1ms proposal. Scale the wait
-        // to actual consumption so repeated small matches still repay backlog. The rate
-        // keeps the same long-run 1% catch-up ceiling; render cadence may make it slower.
+        // to actual consumption so repeated small matches still repay backlog. The ceiling is 1%,
+        // or 3% while half a second or more above target: a burst after a long stall sits there.
+        val waitPerFrame = if (lastDepth - previousTarget >= sampleRate / 2) 33_000L else 100_000L
         nextCorrection = nowMs + maxOf(1L,
-            (maxOf(frames, pacingFrames) * 100_000L + sampleRate - 1) / sampleRate)
+            (maxOf(frames, pacingFrames) * waitPerFrame + sampleRate - 1) / sampleRate)
     }
 
     // Keep a render cycle plus 5ms beyond the expected trough of the packet sawtooth.
@@ -96,7 +99,7 @@ internal class LatencyRecoveryPolicy(private val sampleRate: Int, private val ma
 
     fun reset() {
         previousTarget = 0; previousPacket = 0; budget = 0
-        debt = 0; nextCorrection = 0L; lastObservation = -1L
+        debt = 0; nextCorrection = 0L; lastObservation = -1L; lastDepth = 0
         resetWindow()
     }
 
