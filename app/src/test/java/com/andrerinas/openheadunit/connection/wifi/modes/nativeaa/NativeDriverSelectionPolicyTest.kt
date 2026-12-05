@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.Admission
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.AlwaysAdmission
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.DriverPresence
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.HereBy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy.HoldStep
@@ -245,6 +247,128 @@ class NativeDriverSelectionPolicyTest {
             SwitchGate.ACCEPT,
             NativeDriverSelectionPolicy.switchGate("cc:dd", null, 0L, "AA:BB", 0L, chosenWakeActive = false, chosenExplicit = true, chosenWakeUnanswered = false, handshakePeerMac = null)
         )
+    }
+
+    private val phoneA = "AA:AA:AA:AA:AA:01"
+    private val phoneB = "BB:BB:BB:BB:BB:02"
+
+    @Test
+    fun `ALWAYS holds the phone a switch left after 60 s with no pick`() {
+        // The switch window (60 s) has ended, and switchGate would let this phone in.
+        assertEquals(
+            SwitchGate.ACCEPT,
+            NativeDriverSelectionPolicy.switchGate(
+                phoneA, null, 0L, phoneA, NativeDriverSelectionPolicy.SWITCH_AWAY_REFUSAL_MS + 1_000L,
+                chosenWakeActive = false, chosenExplicit = false, chosenWakeUnanswered = false, handshakePeerMac = null)
+        )
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA, null, null))
+    }
+
+    @Test
+    fun `ALWAYS holds every phone while nothing is picked`() {
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA, null, null))
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneB, null, null))
+    }
+
+    @Test
+    fun `ALWAYS admits only the pick`() {
+        assertEquals(Admission.ADMIT, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA, phoneA, null))
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneB, phoneA, null))
+    }
+
+    @Test
+    fun `ALWAYS admits the last session's phone after a link loss and holds the other`() {
+        assertEquals(Admission.ADMIT, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA, null, phoneA))
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneB, null, phoneA))
+    }
+
+    @Test
+    fun `ALWAYS holds an unreadable address`() {
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, "", phoneA, phoneA))
+        assertEquals(Admission.HOLD, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, null, phoneA, phoneA))
+    }
+
+    @Test
+    fun `AUTO and DISABLED ask the old gate`() {
+        for (mode in listOf(Mode.AUTO, Mode.DISABLED)) {
+            assertEquals(Admission.ASK_GATE, NativeDriverSelectionPolicy.admission(mode, phoneA, null, null))
+            assertEquals(Admission.ASK_GATE, NativeDriverSelectionPolicy.admission(mode, "", phoneB, null))
+        }
+    }
+
+    @Test
+    fun `a pick of another phone stops the old pick's handshake only in ALWAYS`() {
+        assertTrue(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = false))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA.lowercase(), phoneA, sessionClaimed = false))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, phoneA, phoneB, sessionClaimed = true))
+        assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(Mode.ALWAYS, null, phoneB, sessionClaimed = false))
+        for (mode in listOf(Mode.AUTO, Mode.DISABLED)) {
+            assertFalse(NativeDriverSelectionPolicy.stopsHandshakeOnPick(mode, phoneA, phoneB, sessionClaimed = false))
+        }
+    }
+
+    @Test
+    fun `a lower-case address matches the bonded MAC`() {
+        assertEquals(Admission.ADMIT, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA.lowercase(), phoneA, null))
+        assertEquals(Admission.ADMIT, NativeDriverSelectionPolicy.admission(Mode.ALWAYS, phoneA, null, phoneA.lowercase()))
+    }
+
+    @Test
+    fun `the return window admits the lost phone at 59 s`() {
+        val t = 100_000L
+        val lost = AlwaysAdmission().sessionUp(phoneA).linkLost(t)
+        assertEquals(phoneA, lost.returnMacAt(t + 59_000L))
+    }
+
+    @Test
+    fun `the return window is shut at 61 s`() {
+        val t = 100_000L
+        val lost = AlwaysAdmission().sessionUp(phoneA).linkLost(t)
+        assertNull(lost.returnMacAt(t + 61_000L))
+        assertNull(AlwaysAdmission().sessionUp(phoneA).returnMacAt(t))
+    }
+
+    @Test
+    fun `a user end leaves no return window`() {
+        val t = 100_000L
+        val ended = AlwaysAdmission().sessionUp(phoneA).linkLost(t).userEnded()
+        assertNull(ended.returnMacAt(t + 1_000L))
+        assertNull(AlwaysAdmission().sessionUp(phoneA).userEnded().linkLost(t).returnMacAt(t + 1_000L))
+    }
+
+    @Test
+    fun `a second link loss in one drive gets its own window`() {
+        val t1 = 100_000L
+        val t2 = 400_000L
+        val back = AlwaysAdmission().sessionUp(phoneA).linkLost(t1)
+            .admitted(Mode.ALWAYS, phoneA)
+        // The return session has no pick, so sessionUp takes the admitted phone.
+        val second = back.sessionUp(null ?: back.admittedMac).linkLost(t2)
+        assertEquals(phoneA, second.returnMacAt(t2 + 59_000L))
+    }
+
+    @Test
+    fun `chosenCleared drops the admitted client IP`() {
+        val state = AlwaysAdmission(handoffIp = "10.0.0.2", admittedMac = phoneA, admittedClientIp = "10.0.0.2", returnMac = phoneB)
+        val cleared = state.chosenCleared()
+        assertNull(cleared.admittedClientIp)
+        assertNull(cleared.handoffIp)
+        assertNull(cleared.admittedMac)
+        assertEquals(phoneB, cleared.returnMac)
+    }
+
+    @Test
+    fun `admitted writes nothing outside ALWAYS`() {
+        val state = AlwaysAdmission()
+        assertEquals(state, state.admitted(Mode.AUTO, phoneA))
+        assertEquals(state, state.admitted(Mode.DISABLED, phoneA))
+        assertEquals(phoneA, state.admitted(Mode.ALWAYS, phoneA).admittedMac)
+    }
+
+    @Test
+    fun `a pick change clears the return window`() {
+        val lost = AlwaysAdmission().sessionUp(phoneA).linkLost(100_000L)
+        assertNull(lost.pickChanged().returnMacAt(101_000L))
     }
 
     @Test

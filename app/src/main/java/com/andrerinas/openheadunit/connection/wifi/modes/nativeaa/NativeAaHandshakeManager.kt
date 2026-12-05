@@ -513,12 +513,72 @@ class NativeAaHandshakeManager(
     private val listDialSeenAt = ConcurrentHashMap<String, Long>()
     /** The Phones list hold. Written only by compareAndSet, so a dial that read it before a clear cannot write it back. */
     private val listHold = AtomicReference(NativeDriverSelectionPolicy.ListHoldState())
+    /** "Always" admission: the return window and the admitted phone. Moves through [updateAdmission]. */
+    private val alwaysAdmission = AtomicReference(NativeDriverSelectionPolicy.AlwaysAdmission())
+    /** RFCOMM sockets of held phones, one per MAC: the phone times out and re-dials, which closes the older one. */
+    private val heldLinks = ConcurrentHashMap<String, BluetoothSocket>()
     /** Phones of the plan that refused the hands-free link, so the loop asks them at the slow gap too. */
     private val planRefusals = ConcurrentHashMap<String, HandsFreeRefusalPolicy.RefusingPick>()
 
+    private fun updateAdmission(change: (NativeDriverSelectionPolicy.AlwaysAdmission) -> NativeDriverSelectionPolicy.AlwaysAdmission) {
+        synchronized(alwaysAdmission) { alwaysAdmission.set(change(alwaysAdmission.get())) }
+    }
+
+    /** Decides [remote] and applies [onAdmit] under one lock, so a pick cannot land between the two. */
+    private fun admitAtomically(
+        remote: String?,
+        now: Long,
+        onAdmit: (NativeDriverSelectionPolicy.AlwaysAdmission) -> NativeDriverSelectionPolicy.AlwaysAdmission
+    ): NativeDriverSelectionPolicy.Admission {
+        var verdict = NativeDriverSelectionPolicy.Admission.ASK_GATE
+        updateAdmission { state ->
+            verdict = admissionFor(remote, now)
+            if (verdict == NativeDriverSelectionPolicy.Admission.ADMIT) onAdmit(state) else state
+        }
+        return verdict
+    }
+
+    /** What the "Always" gate says about [remote]; the return phone counts only while its window is live. */
+    private fun admissionFor(remote: String?, now: Long): NativeDriverSelectionPolicy.Admission =
+        NativeDriverSelectionPolicy.admission(
+            settings.nativeDriverSelectionMode, remote, pendingSelectionTargetMac, alwaysAdmission.get().returnMacAt(now)
+        )
+
+    /** Keeps a held phone's socket open and silent; the phone's own timeout makes it dial again. */
+    private fun parkHeldPhone(remote: String, socket: BluetoothSocket) {
+        heldLinks.put(remote.uppercase(), socket)?.let { closePhoneSocket(it) }
+    }
+
+    private fun closeHeldLinks(mac: String? = null) {
+        if (mac != null) {
+            heldLinks.remove(mac.uppercase())?.let { closePhoneSocket(it) }
+        } else {
+            heldLinks.keys.toList().forEach { key -> heldLinks.remove(key)?.let { closePhoneSocket(it) } }
+        }
+    }
+
+    /** Stops the handshake in flight when "Always" moved the pick off its phone. Idempotent. */
+    private fun stopHandshakeOfOldPick(pickMac: String) {
+        val link = activeHandshakeLink ?: return
+        val claimed = commManager.isConnected ||
+            commManager.connectionState.value is CommManager.ConnectionState.Connecting
+        if (!NativeDriverSelectionPolicy.stopsHandshakeOnPick(settings.nativeDriverSelectionMode, link.peerAddress, pickMac, claimed)) return
+        if (activeHandshakeLink !== link) return
+        AppLog.i("NativeAA: the driver picked another phone, so the handshake in flight is stopped")
+        val job = activeHandshakeJob
+        // Ownership goes first, as in a supersede, so the old finally cannot write the new pick's state.
+        activeHandshakeLink = null
+        activeHandshakeJob = null
+        handshakeStartedAt = 0L
+        handoffSettlingSince = 0L
+        if (phoneAwaitingSession.equals(link.peerAddress, ignoreCase = true)) phoneAwaitingSession = null
+        job?.cancel()
+        closePhoneLink(link)
+    }
+
     /** Forgets the chosen driver and everything its wake learned. */
     private fun clearChosenDriver() {
-        pendingSelectionTargetMac = null
+        updateAdmission { pendingSelectionTargetMac = null; it.chosenCleared() }
         selectionTargetSetAt = 0L
         chosenExplicit = false
         chosenFromPlan = false
@@ -596,7 +656,10 @@ class NativeAaHandshakeManager(
         clearSelectionPrompt()
         isSelectionCanceled = false
         selectionCanceledAt = 0L
-        pendingSelectionTargetMac = mac
+        // Reset and set under the admission lock: a 5299 tick in between would keep the old pick's state.
+        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged() }
+        closeHeldLinks(mac)
+        stopHandshakeOfOldPick(mac)
         selectionTargetSetAt = SystemClock.elapsedRealtime()
         chosenExplicit = explicit
         chosenFromPlan = fromPlan
@@ -629,6 +692,7 @@ class NativeAaHandshakeManager(
         AppLog.i("NativeAA: a driver switch is starting, so $previousMac is not let straight back in.")
         switchedAwayFromMac = previousMac
         driverSwitchStartedAt = SystemClock.elapsedRealtime()
+        updateAdmission { it.userEnded() }
         clearChosenDriver()
         clearGateRefusals()
         clearListHold()
@@ -682,6 +746,7 @@ class NativeAaHandshakeManager(
         clearGateRefusals()
         clearListHold()
         planRefusals.clear()
+        updateAdmission { it.userEnded() }
     }
 
     /** Forgets the dials and the hold of the Phones list, so the next arming starts clean. */
@@ -745,6 +810,7 @@ class NativeAaHandshakeManager(
         clearSelectionPrompt()
         isSelectionCanceled = true
         selectionCanceledAt = SystemClock.elapsedRealtime()
+        updateAdmission { it.userEnded() }
         clearChosenDriver()
         clearDriverSwitch()
         clearGateRefusals()
@@ -760,6 +826,17 @@ class NativeAaHandshakeManager(
         // Recorded before any refusal, so a higher phone the prompt turns away still counts as here.
         if (remoteAddress.isNotEmpty() && settings.nativePhonesList.any { it.equals(remoteAddress, ignoreCase = true) }) {
             listDialSeenAt[remoteAddress.uppercase()] = now
+        }
+        // In "Always" nothing below runs: only the pick or the return phone gets in.
+        when (admitAtomically(remoteAddress, now) { it.admitted(settings.nativeDriverSelectionMode, remoteAddress) }) {
+            NativeDriverSelectionPolicy.Admission.HOLD -> return refuseAtGate(
+                remoteAddress, "NativeAA: holding $remoteAddress: the driver has not picked it"
+            )
+            NativeDriverSelectionPolicy.Admission.ADMIT -> {
+                clearGateRefusals(logSummary = true)
+                return true
+            }
+            NativeDriverSelectionPolicy.Admission.ASK_GATE -> Unit
         }
         if (isSelectionCanceled) {
             if (now - selectionCanceledAt < NativeDriverSelectionPolicy.CANCEL_REFUSAL_MS) {
@@ -1387,6 +1464,12 @@ class NativeAaHandshakeManager(
                                 AppLog.i("NativeAA: Connection accepted (secondary radio '$serviceName' [$radioName]) from ${socket.remoteDevice.name} ($remoteAddress)")
                             }
                         }
+                        if (admissionFor(remoteAddress, SystemClock.elapsedRealtime()) == NativeDriverSelectionPolicy.Admission.HOLD) {
+                            // Held, not closed: a close restarts the phone's WPP at once.
+                            refuseAtGate(remoteAddress, "NativeAA: holding $remoteAddress: the driver has not picked it")
+                            parkHeldPhone(remoteAddress, socket)
+                            continue
+                        }
                         if (!shouldAcceptHandshake(remoteAddress)) {
                             closePhoneSocket(socket)
                             continue
@@ -1553,6 +1636,8 @@ class NativeAaHandshakeManager(
     fun noteSessionEnded(wakePhone: Boolean) {
         wakeStoodDown = !wakePhone
         sessionEndedAt = SystemClock.elapsedRealtime()
+        // A link loss opens the return window; a deliberate end shuts it.
+        updateAdmission { if (wakePhone) it.linkLost(sessionEndedAt) else it.userEnded() }
         phoneAwaitingSession = null
         if (!wakePhone) {
             // Automatic workers recheck wakesPhone after waits and before each poke.
@@ -4900,6 +4985,7 @@ class NativeAaHandshakeManager(
     fun onSessionEstablished() {
         // A phone is projecting, so the switch is over and the choice has been honoured. Left
         // standing, the stamps would refuse the next session's phone on the way in.
+        updateAdmission { it.sessionUp(pendingSelectionTargetMac ?: it.admittedMac) }
         clearChosenDriver()
         clearDriverSwitch()
         clearGateRefusals(logSummary = true)
@@ -4917,6 +5003,7 @@ class NativeAaHandshakeManager(
     }
 
     fun stop() {
+        closeHeldLinks()
         hctStageOwner = null
         isRunning = false
         notStartedReason = "the wireless mode was stopped"

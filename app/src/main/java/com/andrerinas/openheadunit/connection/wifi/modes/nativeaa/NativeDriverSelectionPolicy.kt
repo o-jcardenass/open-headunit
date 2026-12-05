@@ -423,6 +423,52 @@ object NativeDriverSelectionPolicy {
         }
     }
 
+    /** What the accept gate does with a phone: let it in, hold it, or ask the older gates. */
+    enum class Admission { ADMIT, HOLD, ASK_GATE }
+
+    /**
+     * In "Always" only the picked phone, or the last session's phone inside its return window,
+     * gets in. Every other phone is held, never refused. Other modes ask the older gates.
+     */
+    fun admission(mode: Mode, remoteMac: String?, pickMac: String?, returnMac: String?): Admission = when {
+        mode != Mode.ALWAYS -> Admission.ASK_GATE
+        remoteMac.isNullOrEmpty() -> Admission.HOLD
+        remoteMac.equals(pickMac, ignoreCase = true) -> Admission.ADMIT
+        remoteMac.equals(returnMac, ignoreCase = true) -> Admission.ADMIT
+        else -> Admission.HOLD
+    }
+
+    /**
+     * In "Always", a pick of another phone stops the handshake in flight, so the old pick cannot
+     * dial 5288 with credentials it already holds. A session that already claimed 5288 is past the gate.
+     */
+    fun stopsHandshakeOnPick(mode: Mode, handshakePeerMac: String?, pickMac: String, sessionClaimed: Boolean): Boolean =
+        mode == Mode.ALWAYS && !sessionClaimed && !handshakePeerMac.isNullOrEmpty() &&
+            !handshakePeerMac.equals(pickMac, ignoreCase = true)
+
+    /** How long after a link loss the lost session's phone is let straight back in. */
+    const val RETURN_WINDOW_MS = 60_000L
+
+    /** "Always" admission state, one immutable value. Only ALWAYS writes it. */
+    data class AlwaysAdmission(
+        val handoffIp: String? = null,
+        val admittedMac: String? = null,
+        val admittedClientIp: String? = null,
+        val returnMac: String? = null,
+        val returnIp: String? = null,
+        val lostAtMs: Long = 0L,
+    ) {
+        fun pickChanged() = AlwaysAdmission()
+        fun chosenCleared() = copy(handoffIp = null, admittedMac = null, admittedClientIp = null)
+        fun admitted(mode: Mode, mac: String) = if (mode == Mode.ALWAYS) copy(admittedMac = mac) else this
+        // Called with pick ?: admittedMac, so a phone back through its window gets the next window too.
+        fun sessionUp(mac: String?) = AlwaysAdmission(returnMac = mac, returnIp = admittedClientIp)
+        fun linkLost(nowMs: Long) = if (returnMac == null) this else copy(lostAtMs = nowMs)
+        fun userEnded() = AlwaysAdmission()
+        fun returnMacAt(nowMs: Long): String? =
+            returnMac?.takeIf { lostAtMs != 0L && nowMs - lostAtMs < RETURN_WINDOW_MS }
+    }
+
     /**
      * Whether a wake attempt on this phone may claim the full screen straight away.
      *
