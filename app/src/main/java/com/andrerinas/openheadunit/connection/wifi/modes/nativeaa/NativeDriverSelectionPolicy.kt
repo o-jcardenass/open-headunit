@@ -460,6 +460,7 @@ object NativeDriverSelectionPolicy {
     ) {
         fun pickChanged() = AlwaysAdmission()
         fun chosenCleared() = copy(handoffIp = null, admittedMac = null, admittedClientIp = null)
+        fun tcpAdmitted(mode: Mode, ip: String?) = if (mode == Mode.ALWAYS) copy(handoffIp = ip) else this
         fun admitted(mode: Mode, mac: String) = if (mode == Mode.ALWAYS) copy(admittedMac = mac) else this
         // Called with pick ?: admittedMac, so a phone back through its window gets the next window too.
         fun sessionUp(mac: String?) = AlwaysAdmission(returnMac = mac, returnIp = admittedClientIp)

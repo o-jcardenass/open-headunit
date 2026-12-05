@@ -366,6 +366,14 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
+    fun `tcpAdmitted writes the handoff IP only in ALWAYS`() {
+        val state = AlwaysAdmission()
+        assertEquals("10.0.0.2", state.tcpAdmitted(Mode.ALWAYS, "10.0.0.2").handoffIp)
+        assertEquals(state, state.tcpAdmitted(Mode.AUTO, "10.0.0.2"))
+        assertEquals(state, state.tcpAdmitted(Mode.DISABLED, "10.0.0.2"))
+    }
+
+    @Test
     fun `a pick change clears the return window`() {
         val lost = AlwaysAdmission().sessionUp(phoneA).linkLost(100_000L)
         assertNull(lost.pickChanged().returnMacAt(101_000L))

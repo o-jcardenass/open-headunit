@@ -4237,6 +4237,8 @@ class NativeAaHandshakeManager(
                             )
                         }
                     }
+                    // Only a gated (TCP) session emits it; the RFCOMM session is built ungated.
+                    WppAction.AwaitPick -> {}
                     WppAction.ResumePoke -> ifOwner(link) {
                         // Clear the settling stamp first: triggerPoke() refuses to start while a
                         // handoff is settling, which is the whole point of that guard.
@@ -4897,6 +4899,17 @@ class NativeAaHandshakeManager(
 
             override fun noteEndpointAdvertised(credentials: NativeNetworkCredentials) =
                 recordAdvertisedEndpoint(launcher.strategy, credentials)
+
+            override fun gatesOnPick(): Boolean = settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS
+
+            // Asked on Type 5 and on each tick of a held exchange, so a pick made later gets in.
+            override fun admitsPhone(btAddress: String?, peerIp: String?): Boolean {
+                val mode = settings.nativeDriverSelectionMode
+                val verdict = admitAtomically(btAddress, SystemClock.elapsedRealtime()) { state ->
+                    btAddress?.let { state.tcpAdmitted(mode, peerIp).admitted(mode, it) } ?: state
+                }
+                return verdict != NativeDriverSelectionPolicy.Admission.HOLD
+            }
         })
         wppTcpServer = server
         server.start()
