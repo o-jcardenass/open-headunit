@@ -528,12 +528,17 @@ class NativeAaHandshakeManager(
     private fun admitAtomically(
         remote: String?,
         now: Long,
+        onHold: (NativeDriverSelectionPolicy.AlwaysAdmission) -> NativeDriverSelectionPolicy.AlwaysAdmission = { it },
         onAdmit: (NativeDriverSelectionPolicy.AlwaysAdmission) -> NativeDriverSelectionPolicy.AlwaysAdmission
     ): NativeDriverSelectionPolicy.Admission {
         var verdict = NativeDriverSelectionPolicy.Admission.ASK_GATE
         updateAdmission { state ->
             verdict = admissionFor(remote, now)
-            if (verdict == NativeDriverSelectionPolicy.Admission.ADMIT) onAdmit(state) else state
+            when (verdict) {
+                NativeDriverSelectionPolicy.Admission.ADMIT -> onAdmit(state)
+                NativeDriverSelectionPolicy.Admission.HOLD -> onHold(state)
+                NativeDriverSelectionPolicy.Admission.ASK_GATE -> state
+            }
         }
         return verdict
     }
@@ -543,6 +548,39 @@ class NativeAaHandshakeManager(
         NativeDriverSelectionPolicy.admission(
             settings.nativeDriverSelectionMode, remote, pendingSelectionTargetMac, alwaysAdmission.get().returnMacAt(now)
         )
+
+    /** Whether a client on 5288 may claim the connection; the loopback client of Self Mode always may. */
+    fun admitsAapClient(peer: java.net.InetAddress): Boolean {
+        val mode = settings.nativeDriverSelectionMode
+        val ip = peer.hostAddress.orEmpty()
+        val loopback = peer.isLoopbackAddress
+        val now = SystemClock.elapsedRealtime()
+        val handoffPeer = handoffPeerAddress() ?: phoneAwaitingSession
+        var admitted = false
+        updateAdmission { state ->
+            // Only the pick's (or the return phone's) handoff opens 5288, not one the pick moved away from.
+            val outstanding = NativeDriverSelectionPolicy.handoffIsAdmitted(
+                mode, handoffPeer, pendingSelectionTargetMac, state.returnMacAt(now)
+            )
+            admitted = NativeDriverSelectionPolicy.admitsProjectionClient(
+                mode, ip, loopback, outstanding, state.handoffIp, state.returnIpAt(now), state.otherPhones.values
+            )
+            if (admitted) state.clientAdmitted(mode, ip, loopback, now) else state
+        }
+        return admitted
+    }
+
+    /** Drops the IPs kept for held phones; the last session's phone and an old TCP pick stay listed. */
+    private fun noteHandoffEnded() {
+        updateAdmission { state ->
+            val next = state.handoffEnded()
+            val dropped = state.otherPhones.size - next.otherPhones.size
+            if (dropped > 0) {
+                AppLog.i("NativeAA: the handoff is over, so $dropped IPs kept for held phones are dropped (${next.otherPhones.size} kept)")
+            }
+            next
+        }
+    }
 
     /** Keeps a held phone's socket open and silent; the phone's own timeout makes it dial again. */
     private fun parkHeldPhone(remote: String, socket: BluetoothSocket) {
@@ -657,7 +695,7 @@ class NativeAaHandshakeManager(
         isSelectionCanceled = false
         selectionCanceledAt = 0L
         // Reset and set under the admission lock: a 5299 tick in between would keep the old pick's state.
-        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged() }
+        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged(mac) }
         closeHeldLinks(mac)
         stopHandshakeOfOldPick(mac)
         selectionTargetSetAt = SystemClock.elapsedRealtime()
@@ -746,7 +784,8 @@ class NativeAaHandshakeManager(
         clearGateRefusals()
         clearListHold()
         planRefusals.clear()
-        updateAdmission { it.userEnded() }
+        // A restart can renumber the group, so no IP survives it.
+        updateAdmission { NativeDriverSelectionPolicy.AlwaysAdmission() }
     }
 
     /** Forgets the dials and the hold of the Phones list, so the next arming starts clean. */
@@ -1030,6 +1069,13 @@ class NativeAaHandshakeManager(
      *  that's about to be torn down. */
     fun invalidateCredentials() {
         credentialStore.withdraw()
+        // Said before every teardown of our network, which renumbers its phones.
+        updateAdmission { state ->
+            if (state.otherPhones.isNotEmpty()) {
+                AppLog.i("NativeAA: the network is going away, so the ${state.otherPhones.size} IPs kept for other phones are dropped")
+            }
+            state.groupLost()
+        }
     }
 
     // isRunning alone isn't enough once closeAaListeners() can close the AA_UUID listener while
@@ -3928,6 +3974,8 @@ class NativeAaHandshakeManager(
             // the old coroutine cannot mistake the close for a phone-side drop and act on it.
             previousJob?.cancel()
             try { previousLink.close() } catch (_: Exception) {}
+            // A re-dial ends the earlier handoff as failed.
+            noteHandoffEnded()
         }
         // Whether this handshake put anything on the wire at all, and whether the phone answered
         // any of it. Together with abortedLocally they decide, once in the fenced finally below,
@@ -4623,6 +4671,7 @@ class NativeAaHandshakeManager(
                 activeHandshakeJob = null
                 handshakeStartedAt = 0L
                 handoffSettlingSince = 0L
+                noteHandoffEnded()
                 // Held through Connecting: SSL comes after the link closes on the held-channel path.
                 val sessionUp = commManager.isConnected ||
                     commManager.connectionState.value is CommManager.ConnectionState.Connecting
@@ -4905,7 +4954,10 @@ class NativeAaHandshakeManager(
             // Asked on Type 5 and on each tick of a held exchange, so a pick made later gets in.
             override fun admitsPhone(btAddress: String?, peerIp: String?): Boolean {
                 val mode = settings.nativeDriverSelectionMode
-                val verdict = admitAtomically(btAddress, SystemClock.elapsedRealtime()) { state ->
+                // A held phone's IP is kept, so it cannot dial 5288 during another phone's RFCOMM handoff.
+                val verdict = admitAtomically(
+                    btAddress, SystemClock.elapsedRealtime(), onHold = { it.held(mode, btAddress, peerIp) }
+                ) { state ->
                     btAddress?.let { state.tcpAdmitted(mode, peerIp).admitted(mode, it) } ?: state
                 }
                 return verdict != NativeDriverSelectionPolicy.Admission.HOLD
