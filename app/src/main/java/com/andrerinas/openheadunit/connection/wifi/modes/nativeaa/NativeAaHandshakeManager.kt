@@ -597,12 +597,12 @@ class NativeAaHandshakeManager(
         }
     }
 
-    /** Stops the handshake in flight when "Always" moved the pick off its phone. Idempotent. */
-    private fun stopHandshakeOfOldPick(pickMac: String) {
+    /** Stops the handshake in flight when a hand pick moved the pick off its phone. Idempotent. */
+    private fun stopHandshakeOfOldPick(pickMac: String, handPick: Boolean) {
         val link = activeHandshakeLink ?: return
         val claimed = commManager.isConnected ||
             commManager.connectionState.value is CommManager.ConnectionState.Connecting
-        if (!NativeDriverSelectionPolicy.stopsHandshakeOnPick(settings.nativeDriverSelectionMode, link.peerAddress, pickMac, claimed)) return
+        if (!NativeDriverSelectionPolicy.stopsHandshakeOnPick(settings.nativeDriverSelectionMode, link.peerAddress, pickMac, claimed, handPick)) return
         if (activeHandshakeLink !== link) return
         AppLog.i("NativeAA: the driver picked another phone, so the handshake in flight is stopped")
         val job = activeHandshakeJob
@@ -697,9 +697,11 @@ class NativeAaHandshakeManager(
         isSelectionCanceled = false
         selectionCanceledAt = 0L
         // Reset and set under the admission lock: a 5299 tick in between would keep the old pick's state.
-        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged(mac) }
+        val mode = settings.nativeDriverSelectionMode
+        val handPick = NativeDriverSelectionPolicy.handPick(mode, explicit, fromPlan)
+        updateAdmission { pendingSelectionTargetMac = mac; it.pickChanged(mac, handPick, mode == NativeDriverSelectionPolicy.Mode.AUTO) }
         closeHeldLinks(mac)
-        stopHandshakeOfOldPick(mac)
+        stopHandshakeOfOldPick(mac, handPick)
         selectionTargetSetAt = SystemClock.elapsedRealtime()
         chosenExplicit = explicit
         chosenFromPlan = fromPlan

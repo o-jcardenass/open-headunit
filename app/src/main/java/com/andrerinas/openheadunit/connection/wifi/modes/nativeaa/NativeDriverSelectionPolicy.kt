@@ -439,11 +439,20 @@ object NativeDriverSelectionPolicy {
     }
 
     /**
-     * In "Always", a pick of another phone stops the handshake in flight, so the old pick cannot
+     * Whether a pick is the driver's own choice. ALWAYS counts every pick; AUTO only a hand pick in the
+     * picker, so a countdown, WiFi-button or plan pick cannot end a nearly-up session.
+     */
+    fun handPick(mode: Mode, explicit: Boolean, fromPlan: Boolean): Boolean =
+        mode == Mode.ALWAYS || (mode == Mode.AUTO && explicit && !fromPlan)
+
+    /**
+     * A [handPick] of another phone stops the handshake in flight, so the old pick cannot
      * dial 5288 with credentials it already holds. A session that already claimed 5288 is past the gate.
      */
-    fun stopsHandshakeOnPick(mode: Mode, handshakePeerMac: String?, pickMac: String, sessionClaimed: Boolean): Boolean =
-        mode == Mode.ALWAYS && !sessionClaimed && !handshakePeerMac.isNullOrEmpty() &&
+    fun stopsHandshakeOnPick(
+        mode: Mode, handshakePeerMac: String?, pickMac: String, sessionClaimed: Boolean, handPick: Boolean
+    ): Boolean =
+        mode != Mode.DISABLED && handPick && !sessionClaimed && !handshakePeerMac.isNullOrEmpty() &&
             !handshakePeerMac.equals(pickMac, ignoreCase = true)
 
     /** Whether the admission state records this mode's routes: ALWAYS and AUTO write it, DISABLED never. */
@@ -491,9 +500,12 @@ object NativeDriverSelectionPolicy {
             )
         }
         // An old pick admitted over TCP holds credentials: list its IP so it cannot claim the new pick's handoff.
-        fun pickChanged(mac: String): AlwaysAdmission {
-            val tcpPick = admittedMac?.let { m -> handoffIp?.let { ip -> mapOf(m.uppercase() to ip) } }.orEmpty()
-            return listingSessionPhone(withSessionPhone() + tcpPick - mac.uppercase())
+        fun pickChanged(mac: String, listsOldPick: Boolean, keepsAdmitted: Boolean = false): AlwaysAdmission {
+            val tcpPick = if (!listsOldPick) emptyMap() else
+                admittedMac?.let { m -> handoffIp?.let { ip -> mapOf(m.uppercase() to ip) } }.orEmpty()
+            val next = listingSessionPhone(withSessionPhone() + tcpPick - mac.uppercase())
+            // AUTO: a phone the gate let in can still form the session, so a pick keeps its name and 5288 IP.
+            return if (keepsAdmitted) next.copy(admittedMac = admittedMac, admittedClientIp = admittedClientIp) else next
         }
         fun chosenCleared() = copy(handoffIp = null, admittedMac = null, admittedClientIp = null)
         fun tcpAdmitted(mode: Mode, ip: String?) = if (gatesEveryRoute(mode)) copy(handoffIp = ip) else this
