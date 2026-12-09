@@ -477,15 +477,32 @@ class NativeDriverSelectionPolicyTest {
     }
 
     @Test
-    fun `AUTO admits every 5288 client`() {
-        for (mode in listOf(Mode.AUTO, Mode.DISABLED)) {
-            assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(mode, ipB, false, false, ipA, null))
-        }
+    fun `DISABLED admits every 5288 client`() {
+        assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.DISABLED, ipB, false, false, ipA, null))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.DISABLED, ipA, false, null, null, phoneA))
     }
 
     @Test
-    fun `ALWAYS admits a loopback client`() {
-        assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, "127.0.0.1", true, false, null, null))
+    fun `AUTO asks the gate only about a 5288 client it knows`() {
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, phoneA))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, null))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, null, ""))
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, ipA, null, phoneA))
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, ipB, null, phoneA))
+    }
+
+    @Test
+    fun `AUTO lets the phone of the RFCOMM handoff in flight through`() {
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, phoneA.lowercase(), phoneA))
+        assertEquals(phoneA, NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, null, phoneB, phoneA))
+    }
+
+    @Test
+    fun `a loopback client is admitted first in every mode`() {
+        for (mode in Mode.entries) {
+            assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(mode, "127.0.0.1", true, false, null, null))
+        }
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, "127.0.0.1", true, null, null, phoneA))
     }
 
     @Test
@@ -495,6 +512,15 @@ class NativeDriverSelectionPolicyTest {
         assertNull(switched.handoffIp)
         assertTrue(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipB, false, true, switched.handoffIp, null, switched.otherPhones.values))
         assertFalse(NativeDriverSelectionPolicy.admitsProjectionClient(Mode.ALWAYS, ipA, false, false, switched.handoffIp, null, switched.otherPhones.values))
+        // AUTO: the left phone's IP is listed, so its gate decides; an unlisted IP gets in.
+        val autoSwitched = AlwaysAdmission().clientAdmitted(Mode.AUTO, ipA, false, 0L).admitted(Mode.AUTO, phoneA)
+            .sessionUp(phoneA).switchedFrom()
+        assertEquals(phoneA, autoSwitched.phoneAt(ipA))
+        assertEquals(
+            phoneA,
+            NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipA, false, autoSwitched.handoffIp, null, autoSwitched.phoneAt(ipA))
+        )
+        assertNull(NativeDriverSelectionPolicy.autoClientPhone(Mode.AUTO, ipB, false, autoSwitched.handoffIp, null, autoSwitched.phoneAt(ipB)))
     }
 
     @Test

@@ -558,6 +558,14 @@ class NativeAaHandshakeManager(
         val loopback = peer.isLoopbackAddress
         val now = SystemClock.elapsedRealtime()
         val handoffPeer = handoffPeerAddress() ?: phoneAwaitingSession
+        if (mode == NativeDriverSelectionPolicy.Mode.AUTO) {
+            // Only a phone with a listed IP is asked; an unknown IP gets in, so a unit with no driver is never left with no session.
+            val state = alwaysAdmission.get()
+            val phone = NativeDriverSelectionPolicy.autoClientPhone(mode, ip, loopback, state.handoffIp, handoffPeer, state.phoneAt(ip))
+            if (phone != null && !autoGateAdmitsKnown(phone, ip, now, countsAsDial = true)) return false
+            updateAdmission { it.clientAdmitted(mode, ip, loopback, now) }
+            return true
+        }
         var admitted = false
         updateAdmission { state ->
             // Only the pick's (or the return phone's) handoff opens 5288, not one the pick moved away from.
@@ -964,7 +972,8 @@ class NativeAaHandshakeManager(
     private fun holdForHigherPhone(remoteAddress: String, now: Long, countsAsDial: Boolean): Boolean {
         val list = settings.nativePhonesList
         // An external module's phones are bonded to the module, so their links are unreadable here.
-        if (moduleCarrier != null || list.isEmpty() || remoteAddress.isEmpty()) return false
+        // A phone with no MAC has no place in the list, so it waits for no listed phone (itself included).
+        if (moduleCarrier != null || list.isEmpty() || remoteAddress.isEmpty() || remoteAddress == NativeDriverSelectionPolicy.UNNAMED_PHONE) return false
         val adapter = BluetoothHelper.getBluetoothAdapter(context)
         val linked = HashSet<String>()
         // An unpaired phone can neither dial nor be woken, so nobody waits for it; an unreadable bond rules nothing out.
@@ -5007,23 +5016,34 @@ class NativeAaHandshakeManager(
         server.start()
     }
 
+    /** The AUTO gate for a phone known by MAC or as [NativeDriverSelectionPolicy.UNNAMED_PHONE]; the unnamed left phone is refused first. */
+    private fun autoGateAdmitsKnown(known: String?, ip: String?, now: Long, countsAsDial: Boolean): Boolean {
+        val switchAge = if (switchedAwayFromMac != null) now - driverSwitchStartedAt else null
+        // The IP's listing counts too: the unnamed left phone may send its address on the re-dial.
+        val listed = alwaysAdmission.get().phoneAt(ip)
+        if (NativeDriverSelectionPolicy.unnamedLeftRefused(known, switchAge) || NativeDriverSelectionPolicy.unnamedLeftRefused(listed, switchAge)) {
+            if (countsAsDial) refuseAtGate(ip.orEmpty(), "NativeAA: $ip is the phone this switch moved away from, so it is not let back in yet.")
+            return false
+        }
+        // Asked as UNNAMED, not empty: an empty address skips the pick's lock and the Phones list hold.
+        return autoGateAdmits(known?.takeIf { it.isNotEmpty() } ?: NativeDriverSelectionPolicy.UNNAMED_PHONE, now, countsAsDial)
+    }
+
     /** AUTO's 5299 verdict: the timed gate RFCOMM asks. A phone with no address is known by its IP, if listed. */
     private fun admitsAutoTcpPhone(btAddress: String?, peerIp: String?, firstAsk: Boolean): Boolean {
         val mode = NativeDriverSelectionPolicy.Mode.AUTO
         val now = SystemClock.elapsedRealtime()
         val known = btAddress?.takeIf { it.isNotEmpty() } ?: alwaysAdmission.get().phoneAt(peerIp)
         if (firstAsk && known != null) noteDial(known, now)
-        val switchAge = if (switchedAwayFromMac != null) now - driverSwitchStartedAt else null
         val mac = known?.takeUnless { it == NativeDriverSelectionPolicy.UNNAMED_PHONE }
-        val admit = if (NativeDriverSelectionPolicy.unnamedLeftRefused(known, switchAge)) {
-            if (firstAsk) refuseAtGate(
-                peerIp.orEmpty(), "NativeAA: $peerIp is the phone this switch moved away from, so it is not let back in yet."
-            )
-            false
-        } else {
-            autoGateAdmits(mac.orEmpty(), now, countsAsDial = firstAsk)
+        val pick = pendingSelectionTargetMac
+        val gate = autoGateAdmitsKnown(known, peerIp, now, countsAsDial = firstAsk)
+        var admit = false
+        updateAdmission {
+            // A pick since the verdict reset this state: hold now, and the next tick asks under the new pick.
+            admit = gate && pendingSelectionTargetMac == pick
+            if (admit) it.tcpAdmitted(mode, peerIp).admitted(mode, mac) else it.held(mode, mac, peerIp)
         }
-        updateAdmission { if (admit) it.tcpAdmitted(mode, peerIp).admitted(mode, mac) else it.held(mode, mac, peerIp) }
         return admit
     }
 

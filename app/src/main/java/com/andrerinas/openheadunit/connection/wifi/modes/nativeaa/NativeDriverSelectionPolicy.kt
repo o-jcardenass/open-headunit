@@ -564,6 +564,18 @@ object NativeDriverSelectionPolicy {
         else -> returnIp != null && clientIp == returnIp
     }
 
+    /** In AUTO, the phone whose gate decides a 5288 client; null admits it, as before. */
+    fun autoClientPhone(
+        mode: Mode, clientIp: String, clientIsLoopback: Boolean, handoffIp: String?,
+        handoffPeerMac: String?, knownMac: String?
+    ): String? = when {
+        clientIsLoopback || mode != Mode.AUTO -> null
+        clientIp == handoffIp -> null
+        knownMac.isNullOrEmpty() -> null
+        knownMac.equals(handoffPeerMac, ignoreCase = true) -> null
+        else -> knownMac
+    }
+
     /**
      * Whether a wake attempt on this phone may claim the full screen straight away.
      *
