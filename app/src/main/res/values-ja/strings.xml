@@ -583,6 +583,9 @@
     <string name="failed_export_in_silent_logs">ログをエクスポートできません: サイレントログレベルが選択されています</string>
     <string name="switching_to_android_auto">Android Autoに切り替え中…</string>
     <string name="switch_failed">切り替えに失敗しました</string>
+    <string name="usb_list_iphone_face">このデバイスは iPhone（CarPlay モード）として認識されています。ワイヤレスアダプターの場合は、アダプターからすべての iPhone の接続を解除し、Android スマートフォンでアダプターのペア設定を解除してから、もう一度ペア設定してください。</string>
+    <string name="usb_list_iphone_face_native_carplay">このデバイスは iPhone（CarPlay モード）として認識されています。ネイティブ CarPlay は、接続したときに開始され、このリストからは開始されません。Android Auto 用のワイヤレスアダプターの場合は、アダプターからすべての iPhone の接続を解除し、Android スマートフォンでアダプターのペア設定を解除してから、もう一度ペア設定してください。</string>
+    <string name="usb_list_apple_device">このデバイスは Apple デバイスとして認識されています。Android Auto には対応していません。ワイヤレスアダプターの場合は、アダプターからすべての iPhone の接続を解除し、Android スマートフォンでアダプターのペア設定を解除してから、もう一度ペア設定してください。</string>
     <string name="requesting_usb_permission">USBの権限を要求しています…</string>
     <string name="enter_ip_address">IPアドレスを入力</string>
     <string name="switching_usb_accessory_mode">USBデバイスをアクセサリモードに切り替え中 %s</string>

@@ -550,6 +550,9 @@
     <string name="failed_export_in_silent_logs">无法导出日志：已选择“静默”日志级别</string>
     <string name="switching_to_android_auto">正在切换到 Android Auto…</string>
     <string name="switch_failed">切换失败</string>
+    <string name="usb_list_iphone_face">此设备显示为 iPhone（CarPlay 模式）。如果这是无线适配器，请断开所有 iPhone 与它的连接，然后在 Android 手机上取消保存该适配器，并重新配对。</string>
+    <string name="usb_list_iphone_face_native_carplay">此设备显示为 iPhone（CarPlay 模式）。原生 CarPlay 会在插入设备时启动，而不是从此列表启动。如果这是用于 Android Auto 的无线适配器，请断开所有 iPhone 与它的连接，然后在 Android 手机上取消保存该适配器，并重新配对。</string>
+    <string name="usb_list_apple_device">此设备显示为 Apple 设备。不支持 Android Auto。如果这是无线适配器，请断开所有 iPhone 与它的连接，然后在 Android 手机上取消保存该适配器，并重新配对。</string>
     <string name="requesting_usb_permission">正在请求 USB 权限…</string>
     <string name="enter_ip_address">输入 IP 地址</string>
     <string name="switching_usb_accessory_mode">正在将 USB 设备切换到配件模式 %s</string>

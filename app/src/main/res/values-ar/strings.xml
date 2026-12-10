@@ -551,6 +551,9 @@
     <string name="failed_export_in_silent_logs">تعذر تصدير السجلات: تم تحديد مستوى التسجيل الصامت</string>
     <string name="switching_to_android_auto">جارٍ التبديل إلى Android Auto…</string>
     <string name="switch_failed">فشل التبديل</string>
+    <string name="usb_list_iphone_face">يظهر هذا الجهاز على أنه iPhone (وضع CarPlay). إذا كان هذا محولًا لاسلكيًا، فافصل أي جهاز iPhone عنه، ثم ألغِ إقران المحول وأعد إقرانه على هاتف Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">يظهر هذا الجهاز على أنه iPhone (وضع CarPlay). يبدأ CarPlay الأصلي عند توصيل الجهاز، وليس من هذه القائمة. إذا كان هذا محولًا لاسلكيًا لـ Android Auto، فافصل أي جهاز iPhone عنه، ثم ألغِ إقران المحول وأعد إقرانه على هاتف Android.</string>
+    <string name="usb_list_apple_device">يظهر هذا الجهاز على أنه جهاز Apple. وهو لا يدعم Android Auto. إذا كان هذا محولًا لاسلكيًا، فافصل أي جهاز iPhone عنه، ثم ألغِ إقران المحول وأعد إقرانه على هاتف Android.</string>
     <string name="requesting_usb_permission">جارٍ طلب إذن USB…</string>
     <string name="enter_ip_address">أدخل عنوان IP</string>
     <string name="switching_usb_accessory_mode">جارٍ تبديل جهاز USB إلى وضع الملحق %s</string>

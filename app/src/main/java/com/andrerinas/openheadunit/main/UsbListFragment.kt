@@ -28,10 +28,13 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.usb.UsbAccessoryMode
+import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.usb.UsbBlacklistPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbPermissionAsks
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceDiagnostics
+import com.andrerinas.openheadunit.connection.usb.UsbDeviceIdentityPolicy
+import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.connection.usb.UsbManifestFilter
 import com.andrerinas.openheadunit.utils.DisplayTargets
 import com.andrerinas.openheadunit.utils.Settings
@@ -226,6 +229,19 @@ class UsbListFragment : Fragment() {
                 if (mSettings.isUsbDeviceBlacklisted(device.wrappedDevice)) {
                     // The row already says "Blacklisted" and the button used to connect anyway.
                     ToastUtils.showToast(mContext, R.string.blacklisted, Toast.LENGTH_SHORT, force = true)
+                    return
+                }
+                // Apple refuses AOA on every face, so explain the row instead of a switch that fails.
+                val hint = UsbDeviceIdentityPolicy.appleTapHint(
+                    UsbDeviceCompat.describe(device.wrappedDevice), CarPlayNativeWiring.enabled(mContext))
+                if (hint != null) {
+                    AppLog.i("UsbListFragment: no AOA switch for ${mSettings.formatUsbVidPidDisplay(device.vendorId, device.productId)}: ${UsbDeviceCompat.matchReason(device.wrappedDevice)}, hint $hint")
+                    val res = when (hint) {
+                        UsbDeviceIdentityPolicy.AppleTapHint.IPHONE_FACE -> R.string.usb_list_iphone_face
+                        UsbDeviceIdentityPolicy.AppleTapHint.IPHONE_FACE_NATIVE_CARPLAY -> R.string.usb_list_iphone_face_native_carplay
+                        UsbDeviceIdentityPolicy.AppleTapHint.APPLE_DEVICE -> R.string.usb_list_apple_device
+                    }
+                    ToastUtils.showToast(mContext, res, Toast.LENGTH_LONG, force = true)
                     return
                 }
                 AapService.instance?.liftUsbCancel("a USB device was chosen from the list")

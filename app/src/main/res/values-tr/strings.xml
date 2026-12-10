@@ -574,6 +574,9 @@
     <string name="failed_export_in_silent_logs">Günlükler dışa aktarılamıyor: Sessiz günlükleme seviyesi seçildi</string>
     <string name="switching_to_android_auto">Android Auto\'ya geçiliyor…</string>
     <string name="switch_failed">Geçiş başarısız</string>
+    <string name="usb_list_iphone_face">Bu cihaz kendini iPhone olarak tanıtıyor (CarPlay modu). Kablosuz adaptörse tüm iPhone cihazlarının bağlantısını kesin, ardından adaptörü Android telefonunuzda unutup yeniden eşleyin.</string>
+    <string name="usb_list_iphone_face_native_carplay">Bu cihaz kendini iPhone olarak tanıtıyor (CarPlay modu). Yerel CarPlay, cihaz takıldığında başlar; bu listeden başlamaz. Android Auto için kablosuz adaptörse tüm iPhone cihazlarının bağlantısını kesin, ardından adaptörü Android telefonunuzda unutup yeniden eşleyin.</string>
+    <string name="usb_list_apple_device">Bu cihaz kendini Apple cihazı olarak tanıtıyor. Android Auto desteği sunmuyor. Kablosuz adaptörse tüm iPhone cihazlarının bağlantısını kesin, ardından adaptörü Android telefonunuzda unutup yeniden eşleyin.</string>
     <string name="requesting_usb_permission">USB izni isteniyor…</string>
     <string name="enter_ip_address">IP adresini girin</string>
     <string name="switching_usb_accessory_mode">USB cihazı aksesuar moduna (%s) geçiriliyor</string>

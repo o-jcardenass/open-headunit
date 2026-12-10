@@ -649,6 +649,9 @@
     <string name="failed_export_in_silent_logs">로그를 내보낼 수 없습니다. 로그 수준이 Silent(기록 안 함)로 설정되어 있습니다.</string>
     <string name="switching_to_android_auto">Android Auto로 전환 중…</string>
     <string name="switch_failed">전환 실패</string>
+    <string name="usb_list_iphone_face">이 기기는 iPhone(CarPlay 모드)으로 표시됩니다. 무선 어댑터라면 어댑터에서 모든 iPhone의 연결을 끊은 다음, Android 휴대전화에서 어댑터를 삭제하고 다시 페어링하세요.</string>
+    <string name="usb_list_iphone_face_native_carplay">이 기기는 iPhone(CarPlay 모드)으로 표시됩니다. 기본 CarPlay는 기기를 연결할 때 시작되며, 이 목록에서는 시작되지 않습니다. Android Auto용 무선 어댑터라면 어댑터에서 모든 iPhone의 연결을 끊은 다음, Android 휴대전화에서 어댑터를 삭제하고 다시 페어링하세요.</string>
+    <string name="usb_list_apple_device">이 기기는 Apple 기기로 표시됩니다. Android Auto를 지원하지 않습니다. 무선 어댑터라면 어댑터에서 모든 iPhone의 연결을 끊은 다음, Android 휴대전화에서 어댑터를 삭제하고 다시 페어링하세요.</string>
     <string name="requesting_usb_permission">USB 권한 요청 중…</string>
     <string name="enter_ip_address">IP 주소 입력</string>
     <string name="switching_usb_accessory_mode">USB 기기를 액세서리 모드로 전환 중: %s</string>

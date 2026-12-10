@@ -550,6 +550,9 @@
     <string name="failed_export_in_silent_logs">無法匯出記錄：已選取「靜音」記錄等級</string>
     <string name="switching_to_android_auto">正在切換至 Android Auto…</string>
     <string name="switch_failed">切換失敗</string>
+    <string name="usb_list_iphone_face">此裝置顯示為 iPhone（CarPlay 模式）。如果這是無線轉接器，請中斷所有 iPhone 與它的連線，然後在 Android 手機上清除該轉接器，再重新配對。</string>
+    <string name="usb_list_iphone_face_native_carplay">此裝置顯示為 iPhone（CarPlay 模式）。原生 CarPlay 會在插入裝置時啟動，而非從此清單啟動。如果這是用於 Android Auto 的無線轉接器，請中斷所有 iPhone 與它的連線，然後在 Android 手機上清除該轉接器，再重新配對。</string>
+    <string name="usb_list_apple_device">此裝置顯示為 Apple 裝置。不支援 Android Auto。如果這是無線轉接器，請中斷所有 iPhone 與它的連線，然後在 Android 手機上清除該轉接器，再重新配對。</string>
     <string name="requesting_usb_permission">正在要求 USB 權限…</string>
     <string name="enter_ip_address">輸入 IP 位址</string>
     <string name="switching_usb_accessory_mode">正在將 USB 裝置切換至配件模式 %s</string>

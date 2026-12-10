@@ -550,6 +550,9 @@
     <string name="failed_export_in_silent_logs">Logs exporteren lukt niet: logniveau Stil is geselecteerd</string>
     <string name="switching_to_android_auto">Overschakelen naar Android Auto…</string>
     <string name="switch_failed">Overschakelen mislukt</string>
+    <string name="usb_list_iphone_face">Dit apparaat meldt zich als iPhone (CarPlay-modus). Als het een draadloze adapter is, verbreek dan de verbinding met alle iPhones. Vergeet de adapter daarna en koppel hem opnieuw op je Android-telefoon.</string>
+    <string name="usb_list_iphone_face_native_carplay">Dit apparaat meldt zich als iPhone (CarPlay-modus). Native CarPlay start zodra je het aansluit, niet vanuit deze lijst. Als het een draadloze adapter voor Android Auto is, verbreek dan de verbinding met alle iPhones. Vergeet de adapter daarna en koppel hem opnieuw op je Android-telefoon.</string>
+    <string name="usb_list_apple_device">Dit apparaat meldt zich als Apple-apparaat. Het ondersteunt Android Auto niet. Als het een draadloze adapter is, verbreek dan de verbinding met alle iPhones. Vergeet de adapter daarna en koppel hem opnieuw op je Android-telefoon.</string>
     <string name="requesting_usb_permission">USB-toestemming aanvragen…</string>
     <string name="enter_ip_address">Voer IP-adres in</string>
     <string name="switching_usb_accessory_mode">USB-apparaat overschakelen naar accessoiremodus %s</string>
