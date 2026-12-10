@@ -582,6 +582,9 @@
     <string name="failed_export_in_silent_logs">Impossibile esportare i log: livello di log Silenzioso selezionato</string>
     <string name="switching_to_android_auto">Passaggio ad Android Auto…</string>
     <string name="switch_failed">Passaggio non riuscito</string>
+    <string name="usb_list_iphone_face">Questo dispositivo si presenta come un iPhone (modalità CarPlay). Se è un adattatore wireless, scollega da esso tutti gli iPhone, poi elimina l\'adattatore e associalo di nuovo sul tuo telefono Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Questo dispositivo si presenta come un iPhone (modalità CarPlay). CarPlay nativo si avvia quando lo colleghi, non da questo elenco. Se è un adattatore wireless per Android Auto, scollega da esso tutti gli iPhone, poi elimina l\'adattatore e associalo di nuovo sul tuo telefono Android.</string>
+    <string name="usb_list_apple_device">Questo dispositivo si presenta come un dispositivo Apple. Non supporta Android Auto. Se è un adattatore wireless, scollega da esso tutti gli iPhone, poi elimina l\'adattatore e associalo di nuovo sul tuo telefono Android.</string>
     <string name="requesting_usb_permission">Richiesta del permesso USB…</string>
     <string name="enter_ip_address">Inserisci indirizzo IP</string>
     <string name="switching_usb_accessory_mode">Passaggio del dispositivo USB alla modalità accessorio %s</string>

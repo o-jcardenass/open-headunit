@@ -1074,6 +1074,9 @@
     <string name="failed_export_in_silent_logs">Log tidak dapat diekspor karena level log disetel ke Senyap (Silent)</string>
     <string name="switching_to_android_auto">Beralih ke Android Auto…</string>
     <string name="switch_failed">Pengalihan gagal</string>
+    <string name="usb_list_iphone_face">Perangkat ini mengenali dirinya sebagai iPhone (mode CarPlay). Jika ini adaptor nirkabel, putuskan sambungan semua iPhone dari adaptor, lalu lupakan adaptor dan pasangkan lagi di ponsel Android Anda.</string>
+    <string name="usb_list_iphone_face_native_carplay">Perangkat ini mengenali dirinya sebagai iPhone (mode CarPlay). CarPlay asli dimulai saat perangkat dicolokkan, bukan dari daftar ini. Jika ini adaptor nirkabel untuk Android Auto, putuskan sambungan semua iPhone dari adaptor, lalu lupakan adaptor dan pasangkan lagi di ponsel Android Anda.</string>
+    <string name="usb_list_apple_device">Perangkat ini mengenali dirinya sebagai perangkat Apple. Perangkat ini tidak mendukung Android Auto. Jika ini adaptor nirkabel, putuskan sambungan semua iPhone dari adaptor, lalu lupakan adaptor dan pasangkan lagi di ponsel Android Anda.</string>
     <string name="requesting_usb_permission">Meminta Izin USB…</string>
     <string name="enter_ip_address">Masukkan Alamat IP</string>
     <string name="switching_usb_accessory_mode">Mengalihkan perangkat USB ke mode aksesori %s</string>

@@ -550,6 +550,9 @@
     <string name="failed_export_in_silent_logs">A naplók exportálása nem sikerült: Csendes naplózási szint kiválasztva</string>
     <string name="switching_to_android_auto">Váltás Android Autóra…</string>
     <string name="switch_failed">Sikertelen váltás</string>
+    <string name="usb_list_iphone_face">Ez az eszköz iPhone-ként jelentkezik (CarPlay mód). Ha ez egy vezeték nélküli adapter, válassza le róla az összes iPhone-t, majd felejtse el az adaptert, és párosítsa újra Android-telefonján.</string>
+    <string name="usb_list_iphone_face_native_carplay">Ez az eszköz iPhone-ként jelentkezik (CarPlay mód). A natív CarPlay az eszköz csatlakoztatásakor indul, nem ebből a listából. Ha ez egy vezeték nélküli adapter Android Autóhoz, válassza le róla az összes iPhone-t, majd felejtse el az adaptert, és párosítsa újra Android-telefonján.</string>
+    <string name="usb_list_apple_device">Ez az eszköz Apple-eszközként jelentkezik. Nem támogatja az Android Autót. Ha ez egy vezeték nélküli adapter, válassza le róla az összes iPhone-t, majd felejtse el az adaptert, és párosítsa újra Android-telefonján.</string>
     <string name="requesting_usb_permission">USB-hozzáférés kérése…</string>
     <string name="enter_ip_address">Adja meg az IP-címet</string>
     <string name="switching_usb_accessory_mode">Az USB-eszköz átváltása kiegészítő módba: %s</string>

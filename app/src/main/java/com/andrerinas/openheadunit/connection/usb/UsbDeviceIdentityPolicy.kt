@@ -150,6 +150,17 @@ object UsbDeviceIdentityPolicy {
             triple(device.deviceClass, device.deviceSubclass, device.deviceProtocol), triples)
     }
 
+    /** What a tap on an Apple row tells the user, in place of an AOA switch that Apple always refuses. */
+    enum class AppleTapHint { IPHONE_FACE, IPHONE_FACE_NATIVE_CARPLAY, APPLE_DEVICE }
+
+    /** Null for a non-Apple row, which keeps its switch. The iPhone-face branch is the same test [evaluate] uses. */
+    fun appleTapHint(device: Device, nativeCarPlayOn: Boolean): AppleTapHint? = when {
+        device.vendorId != APPLE_VID -> null
+        !isIphoneFace(device) -> AppleTapHint.APPLE_DEVICE
+        nativeCarPlayOn -> AppleTapHint.IPHONE_FACE_NATIVE_CARPLAY
+        else -> AppleTapHint.IPHONE_FACE
+    }
+
     private fun triple(a: Int, b: Int, c: Int) = String.format(Locale.US, "%02X/%02X/%02X", a, b, c)
 
     /**

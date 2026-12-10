@@ -577,6 +577,9 @@
     <string name="failed_export_in_silent_logs">Jurnalele nu se pot exporta: este selectat nivelul de jurnalizare Silențios</string>
     <string name="switching_to_android_auto">Se trece la Android Auto…</string>
     <string name="switch_failed">Trecerea a eșuat</string>
+    <string name="usb_list_iphone_face">Acest dispozitiv se identifică drept iPhone (mod CarPlay). Dacă este un adaptor wireless, deconectează toate iPhone-urile de la el, apoi elimină adaptorul și asociază-l din nou pe telefonul tău Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Acest dispozitiv se identifică drept iPhone (mod CarPlay). CarPlay nativ pornește la conectarea dispozitivului, nu din această listă. Dacă este un adaptor wireless pentru Android Auto, deconectează toate iPhone-urile de la el, apoi elimină adaptorul și asociază-l din nou pe telefonul tău Android.</string>
+    <string name="usb_list_apple_device">Acest dispozitiv se identifică drept dispozitiv Apple. Nu oferă Android Auto. Dacă este un adaptor wireless, deconectează toate iPhone-urile de la el, apoi elimină adaptorul și asociază-l din nou pe telefonul tău Android.</string>
     <string name="requesting_usb_permission">Se solicită permisiunea USB…</string>
     <string name="enter_ip_address">Introdu adresa IP</string>
     <string name="switching_usb_accessory_mode">Se comută dispozitivul USB în modul accesoriu %s</string>

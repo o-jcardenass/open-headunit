@@ -320,4 +320,48 @@ class UsbDeviceIdentityPolicyTest {
         )
         assertTrue(UsbDeviceIdentityPolicy.face(Device(0x18D1, 0x4EE1, 0x00, emptyList())).endsWith("if none"))
     }
+
+    private val appleNoMux = Device(0x05AC, 0x12A8, 0x00, listOf(vendorClass("Android Accessory Interface")))
+    private val ipad = Device(0x05AC, 0x12AB, 0x00, listOf(mux))
+    private fun hint(d: Device, native: Boolean) = UsbDeviceIdentityPolicy.appleTapHint(d, native)
+
+    @Test
+    fun `a tap on a non-Apple row gets no hint, so the list still switches it`() {
+        val withMux = Device(0x18D1, 0x4EE1, 0x00, listOf(mux))
+        for (d in listOf(Device(0x18D1, 0x4EE1, 0x00, listOf(vendorClass(null))), UsbDeviceFixtures.samsungFileTransfer, withMux)) {
+            assertEquals(null, hint(d, false))
+            assertEquals(null, hint(d, true))
+        }
+    }
+
+    @Test
+    fun `the iPhone face with native CarPlay off gets the adapter hint`() {
+        assertEquals(UsbDeviceIdentityPolicy.AppleTapHint.IPHONE_FACE, hint(UsbDeviceFixtures.iphoneFace, false))
+    }
+
+    @Test
+    fun `the iPhone face with native CarPlay on gets the plug-in hint`() {
+        assertEquals(UsbDeviceIdentityPolicy.AppleTapHint.IPHONE_FACE_NATIVE_CARPLAY, hint(UsbDeviceFixtures.iphoneFace, true))
+    }
+
+    @Test
+    fun `an Apple face without the multiplexer, or an iPad, gets the plain Apple hint`() {
+        for (d in listOf(appleNoMux, ipad)) {
+            assertEquals(UsbDeviceIdentityPolicy.AppleTapHint.APPLE_DEVICE, hint(d, false))
+            assertEquals(UsbDeviceIdentityPolicy.AppleTapHint.APPLE_DEVICE, hint(d, true))
+        }
+    }
+
+    @Test
+    fun `the tap hint names an iPhone face exactly when the verdict does`() {
+        for (d in listOf(UsbDeviceFixtures.iphoneFace, appleNoMux, ipad)) {
+            for (native in listOf(false, true)) {
+                val verdict = evaluate(d)
+                val h = hint(d, native)
+                assertFalse(verdict.accepted)
+                assertTrue(h != null)
+                assertEquals(h != UsbDeviceIdentityPolicy.AppleTapHint.APPLE_DEVICE, verdict.reason.contains("iPhone face"))
+            }
+        }
+    }
 }

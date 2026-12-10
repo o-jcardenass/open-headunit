@@ -897,6 +897,9 @@
     <string name="failed_export_in_silent_logs">Impossible d\'exporter les journaux : niveau silencieux sélectionné</string>
     <string name="switching_to_android_auto">Basculement vers Android Auto…</string>
     <string name="switch_failed">Le basculement a échoué</string>
+    <string name="usb_list_iphone_face">Cet appareil se présente comme un iPhone (mode CarPlay). S\'il s\'agit d\'un adaptateur sans fil, déconnectez-en tous les iPhone, puis dissociez l\'adaptateur et associez-le de nouveau sur votre téléphone Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Cet appareil se présente comme un iPhone (mode CarPlay). CarPlay natif démarre au branchement de l\'appareil, pas depuis cette liste. S\'il s\'agit d\'un adaptateur sans fil pour Android Auto, déconnectez-en tous les iPhone, puis dissociez l\'adaptateur et associez-le de nouveau sur votre téléphone Android.</string>
+    <string name="usb_list_apple_device">Cet appareil se présente comme un appareil Apple. Il n\'est pas compatible avec Android Auto. S\'il s\'agit d\'un adaptateur sans fil, déconnectez-en tous les iPhone, puis dissociez l\'adaptateur et associez-le de nouveau sur votre téléphone Android.</string>
     <string name="requesting_usb_permission">Demande d\'autorisation USB…</string>
     <string name="enter_ip_address">Saisir l\'adresse IP</string>
     <string name="switching_usb_accessory_mode">Passage du périphérique USB en mode accessoire %s</string>

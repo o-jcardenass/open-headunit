@@ -632,6 +632,9 @@
     <string name="failed_export_in_silent_logs">ჟურნალის ექსპორტი შეუძლებელია: არჩეულია ჩუმი ლოგირების დონე</string>
     <string name="switching_to_android_auto">მიმდინარეობს Android Auto-ზე გადართვა…</string>
     <string name="switch_failed">გადართვა ჩაიშალა</string>
+    <string name="usb_list_iphone_face">ეს მოწყობილობა თავს iPhone-ად (CarPlay რეჟიმი) აცხადებს. თუ ეს უკაბელო ადაპტერია, გათიშეთ მისგან ყველა iPhone, შემდეგ დაივიწყეთ ადაპტერი და თქვენს Android ტელეფონზე ხელახლა დააწყვილეთ.</string>
+    <string name="usb_list_iphone_face_native_carplay">ეს მოწყობილობა თავს iPhone-ად (CarPlay რეჟიმი) აცხადებს. ჩაშენებული CarPlay მოწყობილობის შეერთებისას ირთვება და არა ამ სიიდან. თუ ეს Android Auto-ს უკაბელო ადაპტერია, გათიშეთ მისგან ყველა iPhone, შემდეგ დაივიწყეთ ადაპტერი და თქვენს Android ტელეფონზე ხელახლა დააწყვილეთ.</string>
+    <string name="usb_list_apple_device">ეს მოწყობილობა თავს Apple-ის მოწყობილობად აცხადებს. ის Android Auto-ს მხარს არ უჭერს. თუ ეს უკაბელო ადაპტერია, გათიშეთ მისგან ყველა iPhone, შემდეგ დაივიწყეთ ადაპტერი და თქვენს Android ტელეფონზე ხელახლა დააწყვილეთ.</string>
     <string name="requesting_usb_permission">USB ნებართვის მოთხოვნა…</string>
     <string name="enter_ip_address">შეიყვანეთ IP მისამართი</string>
     <string name="switching_usb_accessory_mode">USB მოწყობილობის აქსესუარის რეჟიმში გადართვა: %s</string>

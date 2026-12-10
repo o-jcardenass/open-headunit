@@ -642,6 +642,9 @@
     <string name="failed_export_in_silent_logs">Logs können nicht exportiert werden: Protokollstufe „Still“ ausgewählt</string>
     <string name="switching_to_android_auto">Wechsel zu Android Auto…</string>
     <string name="switch_failed">Wechsel fehlgeschlagen</string>
+    <string name="usb_list_iphone_face">Dieses Gerät meldet sich als iPhone (CarPlay-Modus). Falls es ein kabelloser Adapter ist, trenne alle iPhones von ihm. Entkopple den Adapter dann auf deinem Android-Smartphone und koppele ihn erneut.</string>
+    <string name="usb_list_iphone_face_native_carplay">Dieses Gerät meldet sich als iPhone (CarPlay-Modus). Natives CarPlay startet beim Einstecken, nicht über diese Liste. Falls es ein kabelloser Adapter für Android Auto ist, trenne alle iPhones von ihm. Entkopple den Adapter dann auf deinem Android-Smartphone und koppele ihn erneut.</string>
+    <string name="usb_list_apple_device">Dieses Gerät meldet sich als Apple-Gerät. Es unterstützt Android Auto nicht. Falls es ein kabelloser Adapter ist, trenne alle iPhones von ihm. Entkopple den Adapter dann auf deinem Android-Smartphone und koppele ihn erneut.</string>
     <string name="requesting_usb_permission">USB-Berechtigung wird angefordert…</string>
     <string name="enter_ip_address">IP-Adresse eingeben</string>
     <string name="switching_usb_accessory_mode">USB-Gerät wird in den Zubehörmodus geschaltet %s</string>

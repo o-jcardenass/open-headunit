@@ -1074,6 +1074,9 @@
     <string name="failed_export_in_silent_logs">ไม่สามารถส่งออกบันทึกได้: เลือกระดับบันทึกแบบเงียบ</string>
     <string name="switching_to_android_auto">กำลังเปลี่ยนไปใช้ Android Auto…</string>
     <string name="switch_failed">การสลับล้มเหลว</string>
+    <string name="usb_list_iphone_face">อุปกรณ์นี้แสดงตัวเป็น iPhone (โหมด CarPlay) หากเป็นอะแดปเตอร์ไร้สาย ให้ยกเลิกการเชื่อมต่อ iPhone ทุกเครื่องจากอะแดปเตอร์ จากนั้นเลิกจำอะแดปเตอร์แล้วจับคู่ใหม่บนโทรศัพท์ Android ของคุณ</string>
+    <string name="usb_list_iphone_face_native_carplay">อุปกรณ์นี้แสดงตัวเป็น iPhone (โหมด CarPlay) CarPlay แบบเนทีฟจะเริ่มทำงานเมื่อเสียบอุปกรณ์ ไม่ใช่จากรายการนี้ หากเป็นอะแดปเตอร์ไร้สายสำหรับ Android Auto ให้ยกเลิกการเชื่อมต่อ iPhone ทุกเครื่องจากอะแดปเตอร์ จากนั้นเลิกจำอะแดปเตอร์แล้วจับคู่ใหม่บนโทรศัพท์ Android ของคุณ</string>
+    <string name="usb_list_apple_device">อุปกรณ์นี้แสดงตัวเป็นอุปกรณ์ Apple อุปกรณ์นี้ไม่รองรับ Android Auto หากเป็นอะแดปเตอร์ไร้สาย ให้ยกเลิกการเชื่อมต่อ iPhone ทุกเครื่องจากอะแดปเตอร์ จากนั้นเลิกจำอะแดปเตอร์แล้วจับคู่ใหม่บนโทรศัพท์ Android ของคุณ</string>
     <string name="requesting_usb_permission">กำลังขอสิทธิ์ USB…</string>
     <string name="enter_ip_address">ป้อนที่อยู่ IP</string>
     <string name="switching_usb_accessory_mode">กำลังเปลี่ยนอุปกรณ์ USB เป็นโหมดอุปกรณ์เสริม %s</string>

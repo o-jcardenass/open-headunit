@@ -1209,6 +1209,9 @@
     <string name="failed_export_in_silent_logs">Unable to export logs: Silent logging level selected</string>
     <string name="switching_to_android_auto">Switching to Android Auto…</string>
     <string name="switch_failed">Switch failed</string>
+    <string name="usb_list_iphone_face">This device shows itself as an iPhone (CarPlay mode). If this is a wireless adapter, disconnect any iPhone from it, then forget and pair the adapter again on your Android phone.</string>
+    <string name="usb_list_iphone_face_native_carplay">This device shows itself as an iPhone (CarPlay mode). Native CarPlay starts when you plug it in, not from this list. If this is a wireless adapter for Android Auto, disconnect any iPhone from it, then forget and pair the adapter again on your Android phone.</string>
+    <string name="usb_list_apple_device">This device shows itself as an Apple device. It does not offer Android Auto. If this is a wireless adapter, disconnect any iPhone from it, then forget and pair the adapter again on your Android phone.</string>
     <string name="requesting_usb_permission">Requesting USB Permission…</string>
     <string name="enter_ip_address">Enter IP Address</string>
     <string name="switching_usb_accessory_mode">Switching USB device to accessory mode %s</string>

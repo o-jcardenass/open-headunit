@@ -578,6 +578,9 @@
     <string name="failed_export_in_silent_logs">Не вдалося експортувати журнал: вибрано рівень журналювання Silent</string>
     <string name="switching_to_android_auto">Перемикання на Android Auto…</string>
     <string name="switch_failed">Помилка перемикання</string>
+    <string name="usb_list_iphone_face">Цей пристрій визначається як iPhone (режим CarPlay). Якщо це бездротовий адаптер, від’єднайте від нього всі iPhone, потім забудьте адаптер і створіть пару з ним знову на телефоні Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Цей пристрій визначається як iPhone (режим CarPlay). Вбудований CarPlay запускається після підключення пристрою, а не з цього списку. Якщо це бездротовий адаптер для Android Auto, від’єднайте від нього всі iPhone, потім забудьте адаптер і створіть пару з ним знову на телефоні Android.</string>
+    <string name="usb_list_apple_device">Цей пристрій визначається як пристрій Apple. Він не підтримує Android Auto. Якщо це бездротовий адаптер, від’єднайте від нього всі iPhone, потім забудьте адаптер і створіть пару з ним знову на телефоні Android.</string>
     <string name="requesting_usb_permission">Запит дозволу USB…</string>
     <string name="enter_ip_address">Введіть IP-адресу</string>
     <string name="switching_usb_accessory_mode">Перемикання USB-пристрою в режим аксесуара %s</string>

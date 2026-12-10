@@ -580,6 +580,9 @@ Open Headunit предоставляется «как есть» без каки
     <string name="failed_export_in_silent_logs">Невозможно экспортировать логи: выбран уровень логирования «Silent»</string>
     <string name="switching_to_android_auto">Переключение в Android Auto…</string>
     <string name="switch_failed">Ошибка переключения</string>
+    <string name="usb_list_iphone_face">Это устройство определяется как iPhone (режим CarPlay). Если это беспроводной адаптер, отключите от него все iPhone, затем удалите адаптер и снова выполните сопряжение на телефоне Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Это устройство определяется как iPhone (режим CarPlay). Встроенный CarPlay запускается при подключении устройства, а не из этого списка. Если это беспроводной адаптер для Android Auto, отключите от него все iPhone, затем удалите адаптер и снова выполните сопряжение на телефоне Android.</string>
+    <string name="usb_list_apple_device">Это устройство определяется как устройство Apple. Оно не поддерживает Android Auto. Если это беспроводной адаптер, отключите от него все iPhone, затем удалите адаптер и снова выполните сопряжение на телефоне Android.</string>
     <string name="requesting_usb_permission">Запрос разрешения USB…</string>
     <string name="enter_ip_address">Введите IP-адрес</string>
     <string name="switching_usb_accessory_mode">Переключение USB-устройства в режим аксессуара %s</string>

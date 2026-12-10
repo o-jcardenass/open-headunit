@@ -551,6 +551,9 @@
     <string name="failed_export_in_silent_logs">Nelze exportovat protokoly: vybrána úroveň tichého protokolování</string>
     <string name="switching_to_android_auto">Přepínání do Android Auto…</string>
     <string name="switch_failed">Přepnutí selhalo</string>
+    <string name="usb_list_iphone_face">Toto zařízení se hlásí jako iPhone (režim CarPlay). Pokud jde o bezdrátový adaptér, odpojte od něj všechny iPhony, pak adaptér na telefonu Android zapomeňte a spárujte ho znovu.</string>
+    <string name="usb_list_iphone_face_native_carplay">Toto zařízení se hlásí jako iPhone (režim CarPlay). Nativní CarPlay se spouští po zapojení zařízení, ne z tohoto seznamu. Pokud jde o bezdrátový adaptér pro Android Auto, odpojte od něj všechny iPhony, pak adaptér na telefonu Android zapomeňte a spárujte ho znovu.</string>
+    <string name="usb_list_apple_device">Toto zařízení se hlásí jako zařízení Apple. Nenabízí Android Auto. Pokud jde o bezdrátový adaptér, odpojte od něj všechny iPhony, pak adaptér na telefonu Android zapomeňte a spárujte ho znovu.</string>
     <string name="requesting_usb_permission">Žádost o oprávnění USB…</string>
     <string name="enter_ip_address">Zadejte IP adresu</string>
     <string name="switching_usb_accessory_mode">Přepínání USB zařízení do režimu příslušenství %s</string>

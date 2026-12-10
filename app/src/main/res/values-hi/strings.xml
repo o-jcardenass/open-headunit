@@ -1073,6 +1073,9 @@
     <string name="failed_export_in_silent_logs">लॉग निर्यात करने में असमर्थ: साइलेंट स्तर चयनित</string>
     <string name="switching_to_android_auto">Android Auto पर स्विच किया जा रहा है…</string>
     <string name="switch_failed">स्विच विफल रहा</string>
+    <string name="usb_list_iphone_face">यह डिवाइस खुद को iPhone (CarPlay मोड) के रूप में दिखाता है। अगर यह वायरलेस अडैप्टर है, तो उससे सभी iPhone डिसकनेक्ट करें, फिर अडैप्टर को हटाएं और अपने Android फ़ोन पर दोबारा पेयर करें।</string>
+    <string name="usb_list_iphone_face_native_carplay">यह डिवाइस खुद को iPhone (CarPlay मोड) के रूप में दिखाता है। नेटिव CarPlay डिवाइस प्लग इन करने पर शुरू होता है, इस सूची से नहीं। अगर यह Android Auto के लिए वायरलेस अडैप्टर है, तो उससे सभी iPhone डिसकनेक्ट करें, फिर अडैप्टर को हटाएं और अपने Android फ़ोन पर दोबारा पेयर करें।</string>
+    <string name="usb_list_apple_device">यह डिवाइस खुद को Apple डिवाइस के रूप में दिखाता है। यह Android Auto को सपोर्ट नहीं करता। अगर यह वायरलेस अडैप्टर है, तो उससे सभी iPhone डिसकनेक्ट करें, फिर अडैप्टर को हटाएं और अपने Android फ़ोन पर दोबारा पेयर करें।</string>
     <string name="requesting_usb_permission">USB अनुमति का अनुरोध किया जा रहा है…</string>
     <string name="enter_ip_address">IP पता दर्ज करें</string>
     <string name="switching_usb_accessory_mode">USB डिवाइस को एक्सेसरी मोड %s पर स्विच किया जा रहा है</string>

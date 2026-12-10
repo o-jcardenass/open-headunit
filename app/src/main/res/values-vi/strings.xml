@@ -591,6 +591,9 @@
     <string name="failed_export_in_silent_logs">Không thể xuất nhật ký: đang chọn mức nhật ký Silent</string>
     <string name="switching_to_android_auto">Đang chuyển sang Android Auto…</string>
     <string name="switch_failed">Không thể chuyển</string>
+    <string name="usb_list_iphone_face">Thiết bị này hiển thị là iPhone (chế độ CarPlay). Nếu đây là bộ chuyển đổi không dây, hãy ngắt kết nối mọi iPhone khỏi bộ chuyển đổi, sau đó xóa bộ chuyển đổi và ghép nối lại trên điện thoại Android của bạn.</string>
+    <string name="usb_list_iphone_face_native_carplay">Thiết bị này hiển thị là iPhone (chế độ CarPlay). CarPlay gốc khởi động khi bạn cắm thiết bị, không phải từ danh sách này. Nếu đây là bộ chuyển đổi không dây cho Android Auto, hãy ngắt kết nối mọi iPhone khỏi bộ chuyển đổi, sau đó xóa bộ chuyển đổi và ghép nối lại trên điện thoại Android của bạn.</string>
+    <string name="usb_list_apple_device">Thiết bị này hiển thị là thiết bị Apple. Thiết bị không hỗ trợ Android Auto. Nếu đây là bộ chuyển đổi không dây, hãy ngắt kết nối mọi iPhone khỏi bộ chuyển đổi, sau đó xóa bộ chuyển đổi và ghép nối lại trên điện thoại Android của bạn.</string>
     <string name="requesting_usb_permission">Đang yêu cầu quyền USB…</string>
     <string name="enter_ip_address">Nhập địa chỉ IP</string>
     <string name="switching_usb_accessory_mode">Đang chuyển thiết bị USB sang chế độ phụ kiện %s</string>

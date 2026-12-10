@@ -551,6 +551,9 @@
     <string name="failed_export_in_silent_logs">Nie można wyeksportować logów: wybrano poziom rejestrowania Cichy</string>
     <string name="switching_to_android_auto">Przełączanie na Android Auto…</string>
     <string name="switch_failed">Nie udało się przełączyć</string>
+    <string name="usb_list_iphone_face">To urządzenie zgłasza się jako iPhone (tryb CarPlay). Jeśli to adapter bezprzewodowy, rozłącz go ze wszystkimi telefonami iPhone, a potem zapomnij adapter i sparuj go ponownie na telefonie z Androidem.</string>
+    <string name="usb_list_iphone_face_native_carplay">To urządzenie zgłasza się jako iPhone (tryb CarPlay). Natywny CarPlay uruchamia się po podłączeniu urządzenia, a nie z tej listy. Jeśli to adapter bezprzewodowy do Android Auto, rozłącz go ze wszystkimi telefonami iPhone, a potem zapomnij adapter i sparuj go ponownie na telefonie z Androidem.</string>
+    <string name="usb_list_apple_device">To urządzenie zgłasza się jako urządzenie Apple. Nie obsługuje Android Auto. Jeśli to adapter bezprzewodowy, rozłącz go ze wszystkimi telefonami iPhone, a potem zapomnij adapter i sparuj go ponownie na telefonie z Androidem.</string>
     <string name="requesting_usb_permission">Prośba o uprawnienia USB…</string>
     <string name="enter_ip_address">Wpisz adres IP</string>
     <string name="switching_usb_accessory_mode">Przełączanie urządzenia USB w tryb akcesorium %s</string>

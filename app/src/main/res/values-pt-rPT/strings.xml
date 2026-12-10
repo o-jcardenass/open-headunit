@@ -1074,6 +1074,9 @@
     <string name="failed_export_in_silent_logs">Não é possível exportar registos: nível silencioso selecionado</string>
     <string name="switching_to_android_auto">A mudar para o Android Auto…</string>
     <string name="switch_failed">Falha ao alternar</string>
+    <string name="usb_list_iphone_face">Este dispositivo apresenta-se como um iPhone (modo CarPlay). Se for um adaptador sem fios, desligue todos os iPhones do adaptador. Depois, esqueça o adaptador e volte a emparelhá-lo no seu telemóvel Android.</string>
+    <string name="usb_list_iphone_face_native_carplay">Este dispositivo apresenta-se como um iPhone (modo CarPlay). O CarPlay nativo inicia-se quando liga o dispositivo, não a partir desta lista. Se for um adaptador sem fios para o Android Auto, desligue todos os iPhones do adaptador. Depois, esqueça o adaptador e volte a emparelhá-lo no seu telemóvel Android.</string>
+    <string name="usb_list_apple_device">Este dispositivo apresenta-se como um dispositivo Apple. Não suporta o Android Auto. Se for um adaptador sem fios, desligue todos os iPhones do adaptador. Depois, esqueça o adaptador e volte a emparelhá-lo no seu telemóvel Android.</string>
     <string name="requesting_usb_permission">A pedir permissão USB…</string>
     <string name="enter_ip_address">Introduzir endereço IP</string>
     <string name="switching_usb_accessory_mode">A alternar dispositivo USB para o modo de acessório %s</string>
