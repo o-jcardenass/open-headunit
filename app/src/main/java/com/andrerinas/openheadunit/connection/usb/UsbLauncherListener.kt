@@ -25,7 +25,13 @@ class UsbLauncherListener(private val manager: UsbLauncherManager) : UsbReceiver
 
     private val service = manager.service
 
+    private fun logFace(event: String, device: UsbDevice) {
+        val described = UsbDeviceCompat.describe(device)
+        AppLog.i("UsbLauncherListener: USB face $event: ${UsbDeviceIdentityPolicy.face(described)} -> ${UsbDeviceIdentityPolicy.evaluate(described)}")
+    }
+
     override fun onUsbAttach(device: UsbDevice) {
+        logFace("attached", device)
         // Android raises its own dialog only now, so a later scan for this path knows it may be up.
         UsbPermissionAsks.stampAttach(device.deviceName)
         if (manager.handleCarPlayBox(device)) return
@@ -76,6 +82,7 @@ class UsbLauncherListener(private val manager: UsbLauncherManager) : UsbReceiver
     }
 
     override fun onUsbDetach(device: UsbDevice) {
+        logFace("detached", device)
         manager.noteRecoveryDeviceDetached(device)
         manager.handleCarPlayNativeDetach(device)
         val commManager = App.provide(service).commManager

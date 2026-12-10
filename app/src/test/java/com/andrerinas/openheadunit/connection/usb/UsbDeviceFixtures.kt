@@ -109,4 +109,18 @@ internal object UsbDeviceFixtures {
         vendorId = 0x1314, productId = 0x1521, deviceClass = 0x00,
         interfaces = listOf(vendorClass(null)),
     )
+
+    /** The wireless adapter in its iPhone face, `05AC:12A8`. */
+    val iphoneFace = Device(
+        vendorId = 0x05AC, productId = 0x12A8, deviceClass = 0x00,
+        interfaces = listOf(
+            Interface(0x06, 0x01, 0x01, hasBulkIn = true, hasBulkOut = true, extraEndpoints = 1),
+            Interface(0x01, 0x01, 0x00),
+            Interface(0x01, 0x02, 0x00),
+            Interface(0x01, 0x02, 0x00, extraEndpoints = 1),
+            Interface(0x03, 0x00, 0x00, extraEndpoints = 1),
+            Interface(0x06, 0x01, 0x01, hasBulkIn = true, hasBulkOut = true, extraEndpoints = 1),
+            Interface(0xFF, 0xFE, 0x02, hasBulkIn = true, hasBulkOut = true),
+        ),
+    )
 }

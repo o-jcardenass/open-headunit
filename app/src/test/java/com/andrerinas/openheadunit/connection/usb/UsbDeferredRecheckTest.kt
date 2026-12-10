@@ -775,6 +775,17 @@ class UsbDeferredRecheckTest {
         }
     }
 
+    @Test fun aFaceLineIsLoggedOncePerAttachAndDetach() = fixture { f ->
+        val bus = RecoveryBus(f)
+        com.andrerinas.openheadunit.connection.carplaynative.airplay.LogCapture().use { log ->
+            val listener = UsbLauncherListener(f.launcher)
+            listener.onUsbDetach(bus.stale)
+            listener.onUsbAttach(bus.stale)
+            assertEquals(1, log.count("USB face attached"))
+            assertEquals(1, log.count("USB face detached"))
+        }
+    }
+
     @Test fun aRecoveryRetryTakesNoSecondAttempt() = fixture { f ->
         val bus = RecoveryBus(f)
         fastRecoveryClock(f)
