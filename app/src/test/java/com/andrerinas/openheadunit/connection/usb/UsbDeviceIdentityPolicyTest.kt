@@ -294,4 +294,30 @@ class UsbDeviceIdentityPolicyTest {
     fun `an empty bus entry is rejected rather than throwing`() {
         assertFalse(evaluate(Device(0x1234, 0x5678, 0x00, emptyList())).accepted)
     }
+
+    private val mux = Interface(0xFF, 0xFE, 0x02, hasBulkIn = true, hasBulkOut = true)
+
+    @Test
+    fun `the iPhone face of a wireless adapter is named as one`() {
+        assertEquals("rejected: Apple VID, iPhone face (CarPlay mode)", evaluate(UsbDeviceFixtures.iphoneFace).toString())
+    }
+
+    @Test
+    fun `an iPad with the multiplexer is no iPhone face`() {
+        assertEquals("rejected: Apple VID", evaluate(Device(0x05AC, 0x12AB, 0x00, listOf(mux))).toString())
+    }
+
+    @Test
+    fun `the CarPlay multiplexer triple alone is no Apple rule`() {
+        assertEquals("rejected: no Android interface", evaluate(Device(0x1234, 0x0001, 0x00, listOf(mux))).toString())
+    }
+
+    @Test
+    fun `the face line carries the ids, the device class and every interface triple`() {
+        assertEquals(
+            "05AC:12A8 class 00/00/00 if 06/01/01 01/01/00 01/02/00 01/02/00 03/00/00 06/01/01 FF/FE/02",
+            UsbDeviceIdentityPolicy.face(UsbDeviceFixtures.iphoneFace),
+        )
+        assertTrue(UsbDeviceIdentityPolicy.face(Device(0x18D1, 0x4EE1, 0x00, emptyList())).endsWith("if none"))
+    }
 }

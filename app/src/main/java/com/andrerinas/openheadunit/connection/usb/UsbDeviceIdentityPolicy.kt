@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.connection.usb
 
+import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
 import com.andrerinas.openheadunit.secondscreen.UsbDisplayAdapterPolicy
+import java.util.Locale
 
 /**
  * Decides whether a USB device is something we can project Android Auto to, and says why.
@@ -94,7 +96,9 @@ object UsbDeviceIdentityPolicy {
 
     fun evaluate(device: Device): Verdict {
         // Apple does not support Android Auto.
-        if (device.vendorId == APPLE_VID) return Verdict(false, "Apple VID")
+        if (device.vendorId == APPLE_VID) {
+            return Verdict(false, if (isIphoneFace(device)) "Apple VID, iPhone face (CarPlay mode)" else "Apple VID")
+        }
 
         if (isInAccessoryMode(device.vendorId, device.productId)) {
             return Verdict(true, "already in accessory mode")
@@ -137,6 +141,16 @@ object UsbDeviceIdentityPolicy {
 
         return Verdict(false, "no Android interface")
     }
+
+    /** One log line of ids, device class and every interface triple, for the attach and detach lines. */
+    fun face(device: Device): String {
+        val triples = if (device.interfaces.isEmpty()) "none" else
+            device.interfaces.joinToString(" ") { triple(it.ifaceClass, it.subclass, it.protocol) }
+        return String.format(Locale.US, "%04X:%04X class %s if %s", device.vendorId, device.productId,
+            triple(device.deviceClass, device.deviceSubclass, device.deviceProtocol), triples)
+    }
+
+    private fun triple(a: Int, b: Int, c: Int) = String.format(Locale.US, "%02X/%02X/%02X", a, b, c)
 
     /**
      * The post-switch identity. Kept here rather than in the caller so the accepted PID set has one
@@ -198,6 +212,13 @@ object UsbDeviceIdentityPolicy {
 
     private fun isVendorClass(iface: Interface): Boolean =
         iface.ifaceClass == 0xFF && iface.subclass == 0xFF && iface.protocol == 0x00
+
+    /** The CarPlay multiplexer interface an iPhone shows next to its audio and HID ones. */
+    private fun isUsbmux(iface: Interface): Boolean =
+        iface.ifaceClass == 0xFF && iface.subclass == 0xFE && iface.protocol == 0x02
+
+    private fun isIphoneFace(device: Device): Boolean =
+        IphoneUsbPolicy.isIphone(device.vendorId, device.productId, null) && device.interfaces.any { isUsbmux(it) }
 
     /** The CDC control interface in ACM subclass, or the CDC-data interface that carries it. */
     private fun isCdcSerial(iface: Interface): Boolean =
