@@ -18,6 +18,8 @@ class BootCompleteReceiver : BroadcastReceiver() {
         if (action !in BOOT_ACTIONS) return
 
         AppLog.i("Boot auto-start: received action=$action")
+        // Before the locked return: the crash mark compares this count across a framework restart.
+        if (SystemDeathPolicy.countsAsBoot(action)) Settings.countAndroidBoot(context)
 
         val isLocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                       !(context.getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked

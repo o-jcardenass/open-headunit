@@ -2528,6 +2528,24 @@ class Settings(private val context: Context) {
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             }
 
+        private const val KEY_ANDROID_BOOTS = "android-boots"
+
+        /** Android boots seen, one per LOCKED_BOOT_COMPLETED. See `app/SystemDeathPolicy`. */
+        fun getAndroidBoots(context: Context): Int = try {
+            bootPrefs(context).getInt(KEY_ANDROID_BOOTS, 0)
+        } catch (e: Exception) {
+            AppLog.d("Settings: Could not read the Android boot count: ${e.message}")
+            0
+        }
+
+        fun countAndroidBoot(context: Context) {
+            try {
+                bootPrefs(context).edit().putInt(KEY_ANDROID_BOOTS, getAndroidBoots(context) + 1).apply()
+            } catch (e: Exception) {
+                AppLog.d("Settings: Could not store the Android boot count: ${e.message}")
+            }
+        }
+
         /** Consecutive boot-started runs that did not last. See `aap/BootLoopPolicy`. */
         fun getBootLoopStrikes(context: Context): Int = try {
             bootPrefs(context).getInt(KEY_BOOT_LOOP_STRIKES, 0)
