@@ -387,6 +387,21 @@ class ConnectionIssueBannerPolicyTest {
     }
 
     @Test
+    fun `a WiFi Direct system death is WiFi Direct only and has no remedy here`() {
+        // Raised from a mark only a WiFi Direct Type 3 writes; Hotspot hides it, nothing retires it.
+        val death = ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH
+        assertTrue(death in ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.WIFI_DIRECT, true))
+        assertFalse(death in ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.HOTSPOT, true))
+        assertFalse(death in ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.HOTSPOT, true, localHotspot = true))
+        assertFalse(death in ConnectionIssueBannerPolicy.relevantNow(2, NativeTransport.WIFI_DIRECT, true))
+        assertFalse(death in ConnectionIssueBannerPolicy.relevantNow(3, NativeTransport.WIFI_DIRECT, false))
+        assertFalse(
+            death in
+                ConnectionIssueBannerPolicy.remedyApplied("a name", "a password", "02:00:00:00:00:01", "02:00:00:00:00:02")
+        )
+    }
+
+    @Test
     fun `a stale USB accessory is relevant on a cable-only unit`() {
         for (transport in NativeTransport.values()) {
             assertTrue(

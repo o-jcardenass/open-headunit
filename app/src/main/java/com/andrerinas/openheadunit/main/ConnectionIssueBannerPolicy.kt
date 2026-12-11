@@ -60,6 +60,8 @@ object ConnectionIssueBannerPolicy {
      *   so it is keyed like `HANDS_FREE_HELD_ELSEWHERE`.
      * - `HOME_WIFI_REJOINED_BESIDE_GROUP` is raised in `StationStandDown`, which only stands the
      *   station down for a Native AA WiFi Direct group.
+     * - `WIFI_DIRECT_SYSTEM_DEATH` is raised in `AapService` from a mark that only a WiFi Direct
+     *   Type 3 writes, so it is keyed to that transport.
      * - `STALE_USB_ACCESSORY` is raised in `UsbLauncherManager` once both recovery steps fail. USB
      *   runs in every wireless mode and on a cable-only unit, so it is keyed to all of them.
      *
@@ -92,7 +94,8 @@ object ConnectionIssueBannerPolicy {
                 ConnectionIssue.WIFI_DIRECT_STACK_STUCK,
                 ConnectionIssue.WIFI_RADIO_OFF,
                 ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED,
-                ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP
+                ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP,
+                ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH
             )
             // The local source never resolves a system hotspot, so its own record replaces both.
             NativeTransport.HOTSPOT -> EITHER_NATIVE_TRANSPORT + if (localHotspot) {

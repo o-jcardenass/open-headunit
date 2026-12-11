@@ -3246,6 +3246,11 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-home-wifi-rejoined", 0L)
         set(value) = prefs.edit().putLong("connection-issue-home-wifi-rejoined", value).apply()
 
+    /** The system restarted under a WiFi Direct session. */
+    var connectionIssueWifiDirectSystemDeathAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-wifi-direct-system-death", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-wifi-direct-system-death", value).apply()
+
     var connectionIssueLocalHotspotAtEpochMs: Long
         get() = prefs.getLong("connection-issue-local-hotspot-at", 0L)
         set(value) = prefs.edit().putLong("connection-issue-local-hotspot-at", value).apply()

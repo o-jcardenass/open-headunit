@@ -161,6 +161,12 @@ enum class ConnectionIssue {
     HOME_WIFI_REJOINED_BESIDE_GROUP,
 
     /**
+     * The system restarted under a WiFi Direct session. The lever is Network transport; a WiFi
+     * Direct session that ends cleanly disproves it.
+     */
+    WIFI_DIRECT_SYSTEM_DEATH,
+
+    /**
      * The phone stayed in accessory mode and answered no handshake after both recovery steps.
      * Only a replug recovers it now.
      */
@@ -300,6 +306,7 @@ object ConnectionIssues {
                 ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> settings.connectionIssuePhoneRefusedHandsFreeAtEpochMs
                 ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> settings.connectionIssueStaleEndpointAtEpochMs
                 ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP -> settings.connectionIssueHomeWifiRejoinedAtEpochMs
+                ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH -> settings.connectionIssueWifiDirectSystemDeathAtEpochMs
                 ConnectionIssue.STALE_USB_ACCESSORY -> settings.connectionIssueStaleUsbAccessoryAtEpochMs
             }
         } catch (e: Exception) {
@@ -326,6 +333,7 @@ object ConnectionIssues {
                     ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> settings.connectionIssuePhoneRefusedHandsFreeAtEpochMs = atEpochMs
                     ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> settings.connectionIssueStaleEndpointAtEpochMs = atEpochMs
                     ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP -> settings.connectionIssueHomeWifiRejoinedAtEpochMs = atEpochMs
+                    ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH -> settings.connectionIssueWifiDirectSystemDeathAtEpochMs = atEpochMs
                     ConnectionIssue.STALE_USB_ACCESSORY -> settings.connectionIssueStaleUsbAccessoryAtEpochMs = atEpochMs
                 }
             } catch (e: Exception) {

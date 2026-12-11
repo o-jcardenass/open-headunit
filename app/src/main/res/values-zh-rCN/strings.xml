@@ -1692,6 +1692,7 @@
     <string name="connection_issue_banner_stale_endpoint">您的手机正在尝试使用本机的旧网络地址。如果无法连接，请在手机的 Android Auto 中忘记本机，然后重新连接。</string>
     <string name="connection_issue_banner_hands_free_record_refused">本机的蓝牙拒绝了 Android Auto 所需的免提设置，因此无线连接可能无法启动。使用数据线或其他无线模式则不需要它。</string>
     <string name="connection_issue_banner_home_wifi_rejoined">本机在使用 Android Auto 期间不断重新加入您的家用 WLAN，可能导致画面卡顿，在仅支持 2.4 GHz 的主机上尤其明显。点按可关闭该网络的自动重连，或等到您离开其覆盖范围。</string>
+    <string name="connection_issue_banner_wifi_direct_system_death">本机在手机加入其 Wi-Fi Direct 网络时重启，因此无线连接已暂停。点按可改用热点。</string>
     <string name="connection_issue_banner_stale_usb_accessory">手机上的 Android Auto 已停止通过 USB 响应，应用无法将其重新启动。请拔下手机，等待五秒后再重新插入。</string>
     <string name="native_aa_wake_remeasure">重新测量蓝牙唤醒</string>
     <string name="native_aa_wake_remeasure_help">为启动无线连接，应用可能会断开本机与手机之间的免提连接。应用会测试一次该连接能否恢复。如果不能，应用就不再这样做，并且该行显示“受限”。点按可清除结果，应用会在下次连接时重新测试。测试期间免提可能会短暂中断。</string>

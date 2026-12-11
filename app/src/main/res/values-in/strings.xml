@@ -1506,6 +1506,7 @@
     <string name="connection_issue_banner_hands_free_held">Perangkat lain sedang memakai koneksi hands-free unit ini, yang dibutuhkan Android Auto. Putuskan perangkat itu, lalu unit ini akan mencoba lagi.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth unit ini menolak penyiapan hands-free yang dibutuhkan Android Auto, sehingga mode nirkabel mungkin tidak dapat dimulai. Kabel atau mode nirkabel lain tidak memerlukannya.</string>
     <string name="connection_issue_banner_home_wifi_rejoined">Unit ini terus tersambung kembali ke Wi-Fi rumah Anda saat Android Auto berjalan, yang dapat membuat gambar tersendat, terutama pada unit 2,4 GHz. Ketuk untuk mematikan sambung ulang otomatis untuk jaringan itu, atau tunggu sampai Anda berada di luar jangkauannya.</string>
+    <string name="connection_issue_banner_wifi_direct_system_death">Unit ini memulai ulang saat ponsel bergabung ke jaringan Wi-Fi Direct-nya, sehingga koneksi nirkabel dijeda. Ketuk untuk menggunakan hotspot sebagai gantinya.</string>
     <string name="connection_issue_banner_stale_usb_accessory">Android Auto di ponsel berhenti merespons lewat USB, dan aplikasi tidak dapat memulai ulang. Cabut ponsel, tunggu lima detik, lalu colokkan kembali.</string>
     <string name="connection_issue_banner_dismiss">Tutup</string>
     <string name="auto_connect_pill_cancel">Batalkan koneksi</string>

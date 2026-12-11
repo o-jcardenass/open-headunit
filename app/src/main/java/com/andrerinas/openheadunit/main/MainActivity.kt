@@ -1477,6 +1477,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_stale_endpoint
                 ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP ->
                     R.string.connection_issue_banner_home_wifi_rejoined
+                ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH ->
+                    R.string.connection_issue_banner_wifi_direct_system_death
                 ConnectionIssue.STALE_USB_ACCESSORY ->
                     R.string.connection_issue_banner_stale_usb_accessory
             }
@@ -1576,6 +1578,7 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_RADIO_OFF -> getString(R.string.native_ap_transport)
+            ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH -> getString(R.string.native_ap_transport)
             ConnectionIssue.VIDEO_LINK_TOO_SLOW -> getString(R.string.fps_limit)
             ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> getString(R.string.wifi_direct_band)
         }
