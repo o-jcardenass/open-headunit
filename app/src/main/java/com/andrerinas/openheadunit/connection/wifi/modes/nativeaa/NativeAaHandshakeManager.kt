@@ -2422,6 +2422,13 @@ class NativeAaHandshakeManager(
         return false
     }
 
+    private fun hidOnlyTestSwitch(): Boolean = try {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+            .invoke(null, "debug.ohu.hid_only") == "1"
+    } catch (e: Exception) {
+        false
+    }
+
     /** A HID nudge for [device] where [HidWakePolicy] allows it; it takes no hands-free slot. */
     private fun wakeWithHid(device: BluetoothDevice, standDown: Boolean) {
         if (!settings.btHidWakeTrigger) return
@@ -2559,6 +2566,12 @@ class NativeAaHandshakeManager(
         handsFreeSkipLoggedFor = null
 
         wakeWithHid(device, standDown = !decision.poke)
+        // Test branch only: `adb shell setprop debug.ohu.hid_only 1` skips the hands-free poke,
+        // so a rig round can measure the HID wake alone. Never on a feature branch.
+        if (settings.btHidWakeTrigger && hidOnlyTestSwitch()) {
+            AppLog.i("NativeAA-HID: test switch debug.ohu.hid_only=1, skipping the hands-free poke for ${device.address}")
+            return BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
+        }
 
         // connect() against an unpaired device makes the OS solicit pairing as a side effect, and
         // the user meant "wake my phone", not "ask to pair with it again".
