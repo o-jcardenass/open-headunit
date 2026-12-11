@@ -33,6 +33,7 @@ import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
+import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -237,6 +238,7 @@ class WifiLauncherNative : WifiLauncher {
 
         if (seq.handledAt(WifiLauncherStopSequence.LAST)) {
             handshakeManager?.stop()
+            if (Settings.clearCrashMark(service)) AppLog.i("WifiLauncherNative: crash mark cleared (stack stopped)")
             refusedModuleAtStart = false
             // Whatever the mode is switching to, this unit gets its own network back. AapService
             // restores as well, because a force-stop never reaches here at all.

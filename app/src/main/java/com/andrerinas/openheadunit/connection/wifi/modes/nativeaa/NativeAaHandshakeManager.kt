@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa
 
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.app.BtAutoDisconnectPolicy
+import com.andrerinas.openheadunit.app.SystemDeathMark
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctWppOwner
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctProjectionStage
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctOpening
@@ -4074,6 +4075,11 @@ class NativeAaHandshakeManager(
                             // associate, run WPS and get a DHCP lease. See isHandoffSettling().
                             handshakeStartedAt = 0L
                             handoffSettlingSince = SystemClock.elapsedRealtime()
+                            // The vendor P2P stack can kill the system when the phone joins; a
+                            // clean end clears this, so a later start can tell a death.
+                            if (launcher.hasWifiDirect()) {
+                                SystemDeathMark.set(context, SystemClock.elapsedRealtime(), SystemDeathMark.kernelBootId())
+                            }
                             // Nothing left for the poke to wake, and it holds an RFCOMM channel on
                             // the radio the phone is about to associate over — Bluetooth work
                             // across the join strands it on "Obtaining IP".

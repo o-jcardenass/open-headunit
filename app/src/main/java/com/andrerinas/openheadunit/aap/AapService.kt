@@ -45,6 +45,8 @@ import com.andrerinas.openheadunit.app.AccPowerState
 import com.andrerinas.openheadunit.app.ActivityLaunchPolicy
 import com.andrerinas.openheadunit.app.BootCompleteReceiver
 import com.andrerinas.openheadunit.app.BootLoopPolicy
+import com.andrerinas.openheadunit.app.SystemDeathMark
+import com.andrerinas.openheadunit.app.SystemDeathPolicy
 import com.andrerinas.openheadunit.app.BootScreenPolicy
 import com.andrerinas.openheadunit.app.BtAutoDisconnectArm
 import com.andrerinas.openheadunit.app.BtAutoDisconnectPolicy
@@ -69,6 +71,8 @@ import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtDaemonReachability
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zjsocket.ZjSocketProbe
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.ConnectionIssue
+import com.andrerinas.openheadunit.utils.ConnectionIssues
 import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.BluetoothAddressSeedPolicy
 import com.andrerinas.openheadunit.utils.CarLauncherManager
@@ -1458,7 +1462,7 @@ class AapService : Service() {
         usbLauncherManager.checkAlreadyConnected()
 
         val appSettings = App.provide(this).settings
-        if (applyBootLoopGuard()) {
+        if (applySystemDeathCheck() || applyBootLoopGuard()) {
             AppLog.w("AapService: Wireless bring-up paused by the boot-loop guard. USB and the rest of the app are unaffected.")
         } else if (appSettings.showsAndroidAuto()) {
             initWifiModeWithOptionalWait()
@@ -2148,6 +2152,11 @@ class AapService : Service() {
         // A failed USB open has no live AAP resources to retire. Its Save loop and fallback
         // still own recovery; an end after the open has run onConnected and needs the full cleanup.
         if (!state.hadPhysicalConnection && state.settingsRetryOwner?.acceptsSettingsRestart(state) == true) return
+        // A WiFi Direct session the system survived disproves a death record.
+        if (Settings.clearCrashMark(this)) {
+            AppLog.i("AapService: crash mark cleared (session ended)")
+            ConnectionIssues.clear(this, ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH)
+        }
         // Down notices clear an armed watch even after the carrier already dropped the sink.
         if (Esp32RelaySession.hasSavedEsp32Relay(this)) {
             Esp32RelaySession.notifyProjection(false)
@@ -4791,7 +4800,8 @@ class AapService : Service() {
     private fun applyBootLoopGuard(): Boolean {
         if (Settings.isWirelessPausedByBootLoop(this)) {
             AppLog.w("AapService: Wireless is still paused from an earlier boot loop. Open the app to re-enable it.")
-            notifyBootLoopPause()
+            // The banner is the one surface for a system death; the notice says "three times".
+            if (!Settings.isPauseFromSystemDeath(this)) notifyBootLoopPause()
             return true
         }
         val strikes = Settings.getBootLoopStrikes(this)
@@ -4804,7 +4814,19 @@ class AapService : Service() {
                 "repeats it forever."
         )
         Settings.setWirelessPausedByBootLoop(this, true)
+        Settings.setPauseFromSystemDeath(this, false)
         notifyBootLoopPause()
+        return true
+    }
+
+    /**
+     * Reads the crash mark a WiFi Direct Type 3 left. A mark that meets a new Android boot means
+     * the system died under the session: raise the record and pause wireless once.
+     */
+    private fun applySystemDeathCheck(): Boolean {
+        val verdict = SystemDeathMark.readAtStart(this, SystemClock.elapsedRealtime(), SystemDeathMark.kernelBootId())
+        if (verdict != SystemDeathPolicy.Verdict.SYSTEM_DEATH) return false
+        ConnectionIssues.raise(this, ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH)
         return true
     }
 

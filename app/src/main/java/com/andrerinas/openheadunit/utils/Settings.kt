@@ -2513,6 +2513,10 @@ class Settings(private val context: Context) {
 
         private const val KEY_BOOT_LOOP_STRIKES = "boot-loop-strikes"
         private const val KEY_WIRELESS_PAUSED_BY_BOOT_LOOP = "wireless-paused-by-boot-loop"
+        private const val KEY_PAUSED_BY_SYSTEM_DEATH = "wireless-paused-by-system-death"
+        private const val KEY_CRASH_MARK_BOOTS = "crash-mark-boots"
+        private const val KEY_CRASH_MARK_ELAPSED_MS = "crash-mark-elapsed-ms"
+        private const val KEY_CRASH_MARK_KERNEL = "crash-mark-kernel"
 
         /**
          * The device-protected store, which is readable at LOCKED_BOOT_COMPLETED — before the user
@@ -2543,6 +2547,67 @@ class Settings(private val context: Context) {
                 bootPrefs(context).edit().putInt(KEY_ANDROID_BOOTS, getAndroidBoots(context) + 1).apply()
             } catch (e: Exception) {
                 AppLog.d("Settings: Could not store the Android boot count: ${e.message}")
+            }
+        }
+
+        /** Written with commit(): the system can die 0.5 s after the Type 3 write returns. */
+        fun setCrashMark(context: Context, boots: Int, elapsedMs: Long, kernelBootId: String?) {
+            try {
+                bootPrefs(context).edit()
+                    .putInt(KEY_CRASH_MARK_BOOTS, boots)
+                    .putLong(KEY_CRASH_MARK_ELAPSED_MS, elapsedMs)
+                    .putString(KEY_CRASH_MARK_KERNEL, kernelBootId)
+                    .commit()
+            } catch (e: Exception) {
+                AppLog.d("Settings: Could not store the crash mark: ${e.message}")
+            }
+        }
+
+        /** The boot count at the mark, or -1 when there is no mark. */
+        fun getCrashMarkBoots(context: Context): Int = try {
+            bootPrefs(context).getInt(KEY_CRASH_MARK_BOOTS, -1)
+        } catch (e: Exception) {
+            AppLog.d("Settings: Could not read the crash mark: ${e.message}")
+            -1
+        }
+
+        fun getCrashMarkElapsedMs(context: Context): Long = try {
+            bootPrefs(context).getLong(KEY_CRASH_MARK_ELAPSED_MS, 0L)
+        } catch (e: Exception) {
+            0L
+        }
+
+        /** The kernel boot id at the mark, or null when there is none or it was unreadable. */
+        fun getCrashMarkKernelBootId(context: Context): String? = try {
+            bootPrefs(context).getString(KEY_CRASH_MARK_KERNEL, null)
+        } catch (e: Exception) {
+            null
+        }
+
+        /** Returns true when a mark was present. */
+        fun clearCrashMark(context: Context): Boolean = try {
+            val prefs = bootPrefs(context)
+            val present = prefs.contains(KEY_CRASH_MARK_BOOTS)
+            if (present) prefs.edit().remove(KEY_CRASH_MARK_BOOTS).remove(KEY_CRASH_MARK_ELAPSED_MS)
+                .remove(KEY_CRASH_MARK_KERNEL).commit()
+            present
+        } catch (e: Exception) {
+            AppLog.d("Settings: Could not clear the crash mark: ${e.message}")
+            false
+        }
+
+        /** Set when the pause came from a system death, so the three-restart notice stays off. */
+        fun isPauseFromSystemDeath(context: Context): Boolean = try {
+            bootPrefs(context).getBoolean(KEY_PAUSED_BY_SYSTEM_DEATH, false)
+        } catch (e: Exception) {
+            false
+        }
+
+        fun setPauseFromSystemDeath(context: Context, fromDeath: Boolean) {
+            try {
+                bootPrefs(context).edit().putBoolean(KEY_PAUSED_BY_SYSTEM_DEATH, fromDeath).apply()
+            } catch (e: Exception) {
+                AppLog.d("Settings: Could not store the system death pause cause: ${e.message}")
             }
         }
 
@@ -2586,10 +2651,13 @@ class Settings(private val context: Context) {
 
         /** Both counters back to their defaults, for when the user is present and can act. */
         fun clearBootLoopState(context: Context) {
-            if (getBootLoopStrikes(context) == 0 && !isWirelessPausedByBootLoop(context)) return
+            if (getBootLoopStrikes(context) == 0 && !isWirelessPausedByBootLoop(context) &&
+                !isPauseFromSystemDeath(context)
+            ) return
             AppLog.i("Settings: Clearing the boot-loop guard — the app was opened by hand.")
             setBootLoopStrikes(context, 0)
             setWirelessPausedByBootLoop(context, false)
+            setPauseFromSystemDeath(context, false)
         }
 
         private const val KEY_AUTO_START_ON_SCREEN_ON = "auto-start-on-screen-on"

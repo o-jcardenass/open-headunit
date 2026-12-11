@@ -62,7 +62,16 @@ class Settings {
     val wifiConnectionMode=WifiLauncherMode.NATIVE; val helperConnectionStrategy=0; val nativeApStrategy=0
     val autoEnableHotspot=false; val useSystemHotspot=false; var hotspotTeardownProvenUnsafe=false
     var lastConnectionType=""
-    companion object { const val CONNECTION_TYPE_USB="usb" }
+    companion object {
+        const val CONNECTION_TYPE_USB="usb"
+        var crashMark=false
+        fun clearCrashMark(s: Service)=crashMark.also { crashMark=false }
+    }
+}
+enum class ConnectionIssue { WIFI_DIRECT_SYSTEM_DEATH }
+object ConnectionIssues {
+    val standing=mutableSetOf<ConnectionIssue>()
+    fun clear(s: Service, issue: ConnectionIssue) { standing.remove(issue) }
 }
 class WifiLauncherNative {
     val handshakeManager: WifiLauncherNative? = null
@@ -268,6 +277,17 @@ fun main() {
         check(userExitedAA==!rearmed)
         serviceScope.cancel()
     }
+    // A session end the system survived clears the crash mark and retires the death record.
+    for (marked in listOf(false, true)) Service().apply {
+        Settings.crashMark=marked; ConnectionIssues.standing.add(ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH)
+        val ended=commManager.connectionState.value as CommManager.ConnectionState.Disconnected
+        notifyEnd(ended); commManager.gate.complete(Unit); main.drain()
+        check(!Settings.crashMark)
+        check((ConnectionIssue.WIFI_DIRECT_SYSTEM_DEATH in ConnectionIssues.standing)==!marked) { "crash mark marked=$marked" }
+        ConnectionIssues.standing.clear()
+        serviceScope.cancel()
+    }
+    println("PASS actual disconnect callback: a session end clears the crash mark and the death record")
     println("PASS actual disconnect callback: stale policy vs session resources, rearm across await, separate terminal and captured Stop waiter")
     println("PASS actual disconnect callback: Connecting attempt older than Self arm, superseded resource release, Bluetooth stand-down ownership")
 }
