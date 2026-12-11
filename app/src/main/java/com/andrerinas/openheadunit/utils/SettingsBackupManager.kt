@@ -251,6 +251,7 @@ object SettingsBackupManager {
         "usb-wireless-dongle" to ValueType.BOOLEAN,
         "carplay-box-enabled" to ValueType.BOOLEAN,
         "carplay-native-enabled" to ValueType.BOOLEAN,
+        "usb-try-locked-samsung" to ValueType.BOOLEAN,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
         "bt-raise-on-connect" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
@@ -729,6 +730,7 @@ object SettingsBackupManager {
         Settings.syncAutoStartBtMacsToDeviceStorage(context, settings.autoStartBluetoothDeviceMacs)
         Settings.syncUsbBlacklistToDeviceStorage(context, settings.usbBlacklist)
         Settings.setUsbAttachedActivityEnabled(context, settings.listenForUsbDevices)
+        Settings.applyUsbTryLockedSamsung(context, settings.usbTryLockedSamsung, settings.listenForUsbDevices)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WifiScanControl.reloadSettings()
         if (applyTheme) AppThemeManager.reapply(context, settings)
     }
