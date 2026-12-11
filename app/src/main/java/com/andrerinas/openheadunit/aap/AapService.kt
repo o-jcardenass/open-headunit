@@ -712,6 +712,7 @@ class AapService : Service() {
             lastAaPlaybackPositionMs = 0L
             lastAaPlaybackIsPlaying = null
             lastAaPlaybackPaused = false
+            publishPipPlaybackState(false)
             aaPresentationSession = session
         }
         return true
@@ -737,10 +738,21 @@ class AapService : Service() {
         lastAaPlaybackPaused = MediaSessionStatePolicy.phonePaused(
             if (status.hasState()) status.state else null, lastAaPlaybackPaused,
         )
+        publishPipPlaybackState(isPlayingFromStatus)
 
         if (!shouldSyncAaMediaMetadata()) return
         updateMediaSessionState(isPlayingFromStatus, lastAaPlaybackPaused)
         lastAaMediaMetadata?.let { updateMediaNotification(it) }
+    }
+
+    /** Mirrors the phone's playback state for the picture-in-picture window, which has no service handle. */
+    private fun publishPipPlaybackState(isPlaying: Boolean) {
+        if (currentPlaybackIsPlaying == isPlaying) return
+        currentPlaybackIsPlaying = isPlaying
+        sendBroadcast(Intent(ACTION_PIP_PLAYBACK_STATE_CHANGED).apply {
+            setPackage(packageName)
+            putExtra(EXTRA_PIP_IS_PLAYING, isPlaying)
+        })
     }
 
     private fun resolveIsPlayingFromStatus(status: MediaPlayback.MediaPlaybackStatus): Boolean {
@@ -2293,6 +2305,7 @@ class AapService : Service() {
         )
         lastAaPlaybackIsPlaying = null
         lastAaPlaybackPaused = false
+        publishPipPlaybackState(false)
         cachedAaAlbumArtBitmap = null
         mediaNotification.cancel()
         applyPlaceholderMediaMetadata()
@@ -5015,6 +5028,11 @@ class AapService : Service() {
         const val ACTION_REQUEST_NIGHT_MODE_UPDATE = "com.andrerinas.openheadunit.aap.action.REQUEST_NIGHT_MODE_UPDATE"
         const val ACTION_NIGHT_MODE_CHANGED      = "com.andrerinas.openheadunit.ACTION_NIGHT_MODE_CHANGED"
         const val ACTION_ORIENTATION_CHANGED     = "com.andrerinas.openheadunit.ACTION_ORIENTATION_CHANGED"
+        const val ACTION_PIP_PLAYBACK_STATE_CHANGED = "com.andrerinas.openheadunit.ACTION_PIP_PLAYBACK_STATE_CHANGED"
+        const val EXTRA_PIP_IS_PLAYING           = "is_playing"
+        /** The phone's last reported playback state; false before any status and after a session end. */
+        @Volatile var currentPlaybackIsPlaying: Boolean = false
+            private set
         const val ACTION_REFRESH_SENSORS         = "com.andrerinas.openheadunit.aap.action.REFRESH_SENSORS"
         const val ACTION_RESTART_AUDIO           = "com.andrerinas.openheadunit.aap.action.RESTART_AUDIO"
         const val ACTION_RAISE_PROJECTION        = "com.andrerinas.openheadunit.aap.action.RAISE_PROJECTION"

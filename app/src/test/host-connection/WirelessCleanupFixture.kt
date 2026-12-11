@@ -97,6 +97,7 @@ class SelfManager { var isActive=false }
 class Service {
     var hctParks=0
     var projectionSentToOemLauncher=false
+    private fun publishPipPlaybackState(isPlaying: Boolean) {}
     private fun parkRetainedHct(onlyCompleted: Boolean) { hctParks++ }
     val main=Queued()
     val serviceScope=CoroutineScope(SupervisorJob()+main)
