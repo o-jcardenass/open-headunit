@@ -1270,6 +1270,9 @@
     <string name="kill_on_disconnect">डिसकनेक्ट होने पर ऐप बंद करें</string>
     <string name="kill_on_disconnect_description">Android Auto डिसकनेक्ट होने पर ऐप अपने-आप बंद करें।</string>
     <string name="kill_on_disconnect_help">Android Auto डिसकनेक्ट होने पर ऐप बंद कर देता है, ताकि यूनिट अपनी स्क्रीन पर लौट आए। इसे तब चालू करें जब हर यात्रा के बाद यूनिट को अपना लॉन्चर दिखाना हो। जब यह ऐप कार लॉन्चर हो, तब इसका कोई असर नहीं होता। अगर फिर से कनेक्ट होने पर दोबारा खोलें, बूट पर शुरू करें या स्क्रीन ऑन होने पर शुरू करें चालू हो, तो ऐप पहले चेतावनी देता है, क्योंकि इन्हें ऐप खुला चाहिए।</string>
+    <string name="auto_audio_only_when_moving">चलते समय वीडियो ब्लॉक करें</string>
+    <string name="auto_audio_only_when_moving_summary">कार चलने पर केवल ऑडियो, GPS गति के अनुसार</string>
+    <string name="auto_audio_only_when_moving_description">Android Auto को यह बताने के लिए GPS गति का उपयोग करता है कि वीडियो की अनुमति नहीं है. गति लगातार 3 लोकेशन रीडिंग तक 7.2 km/h या उससे अधिक रहने पर वीडियो रुक जाता है. गति 5 सेकंड तक 1.8 km/h से कम रहने पर, या GPS द्वारा 10 सेकंड तक गति न देने पर वीडियो वापस आ जाता है. बंद होने पर वीडियो हमेशा चालू रहता है.</string>
     <string name="raise_projection_during_call">कॉल के दौरान Android Auto में रहें</string>
     <string name="raise_projection_during_call_description">जब कॉल स्क्रीन Android Auto को ढक लेती है, तो यह Android Auto को वापस सामने ले आता है। यह फ़ोन पर सेल्फ़ मोड में और उन हेड यूनिट पर काम करता है जो कॉल खुद संभालती हैं। FYT और कुछ अन्य हेड यूनिट पर यह यूनिट से अपना कॉल बार न दिखाने को कहता है। हो सकता है यह हर यूनिट या फ़र्मवेयर वर्शन पर काम न करे।</string>
     <string name="raise_projection_during_call_summary">Android Auto को कॉल स्क्रीन के ऊपर वापस लाता है। हो सकता है हर यूनिट पर काम न करे।</string>

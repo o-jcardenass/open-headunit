@@ -184,7 +184,7 @@ class SettingsFragment : Fragment() {
         // Navigation
         "gpsNavigation",
         // Graphic
-        "resolution", "dpiPixelDensity", "viewMode", "screenOrientation", "displays",
+        "autoAudioOnlyWhenMoving", "resolution", "dpiPixelDensity", "viewMode", "screenOrientation", "displays",
         "startInFullscreenMode",
         // Theming
         "loadingScreen", "customization",
@@ -311,6 +311,7 @@ class SettingsFragment : Fragment() {
     private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
     private var pendingLockedGestures by pending::lockedGestures
     private var pendingRelockIdleSeconds by pending::relockIdleSeconds
+    private var pendingAutoAudioOnlyWhenMoving by pending::autoAudioOnlyWhenMoving
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -767,6 +768,13 @@ class SettingsFragment : Fragment() {
         }
         pendingLockedGestures?.let { if (it != settings.lockedGestures) settings.lockedGestures = it }
         pendingRelockIdleSeconds?.let { if (it != settings.relockIdleSeconds) settings.relockIdleSeconds = it }
+        pendingAutoAudioOnlyWhenMoving?.let {
+            if (it != settings.autoAudioOnlyWhenMoving) {
+                settings.autoAudioOnlyWhenMoving = it
+                // Off ends a NO_VIDEO that is already on the phone.
+                if (!it) App.provide(requireContext()).commManager.onDrivingStatusDisabled()
+            }
+        }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
@@ -1718,6 +1726,20 @@ class SettingsFragment : Fragment() {
 
         // --- Graphic Settings ---
         items.add(SettingItem.CategoryHeader("graphic", R.string.category_graphic))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "autoAudioOnlyWhenMoving",
+            nameResId = R.string.auto_audio_only_when_moving,
+            descriptionResId = R.string.auto_audio_only_when_moving_summary,
+            helpResId = R.string.auto_audio_only_when_moving_description,
+            isChecked = pendingAutoAudioOnlyWhenMoving ?: settings.autoAudioOnlyWhenMoving,
+            searchKeywords = "video moving driving speed gps audio only parked restriction",
+            onCheckedChanged = { isChecked ->
+                pendingAutoAudioOnlyWhenMoving = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
 
         items.add(SettingItem.SettingEntry(
             stableId = "resolution",
