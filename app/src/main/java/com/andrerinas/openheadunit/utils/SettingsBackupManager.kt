@@ -62,6 +62,7 @@ object SettingsBackupManager {
         Settings.KEY_AUTO_RESUME_PLAYBACK_ON_RECONNECT to ValueType.BOOLEAN,
         "raise-projection-during-call" to ValueType.BOOLEAN,
         "auto-audio-only-when-moving" to ValueType.BOOLEAN,
+        "home-flat-tiles" to ValueType.BOOLEAN,
         "car-signal-invert" to ValueType.BOOLEAN,
         "dpi-floor-override" to ValueType.BOOLEAN,
         "auto-restart-wifi-p2p-stuck" to ValueType.BOOLEAN,
