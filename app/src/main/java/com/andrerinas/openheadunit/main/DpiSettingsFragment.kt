@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
@@ -215,7 +216,9 @@ class DpiSettingsFragment : Fragment() {
             SystemOptimizer.recommendedResolution(m.widthPixels, m.heightPixels)
         } else chosen
         val (pw, ph) = AnnouncedDensityPolicy.orientPanel(
-            m.widthPixels, m.heightPixels, AnnouncedDensityPolicy.projectsPortrait(settings.screenOrientation)
+            m.widthPixels, m.heightPixels, AnnouncedDensityPolicy.projectsPortrait(
+                settings.screenOrientation, resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            )
         )
         val (w, h) = AnnouncedDensityPolicy.visibleSize(settings.videoFitMode, pw, ph, r.width, r.height)
         val par = AnnouncedDensityPolicy.pixelAspectE4(

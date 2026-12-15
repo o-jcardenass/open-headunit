@@ -3786,7 +3786,8 @@ class SettingsFragment : Fragment() {
             settings.displaySizePreset, com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.SMALL_7_8
         )
         val portrait = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.projectsPortrait(
-            pendingScreenOrientation ?: settings.screenOrientation
+            pendingScreenOrientation ?: settings.screenOrientation,
+            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
         )
         val (ow, oh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.orientPanel(pw, ph, portrait)
         val fit = pendingVideoFitMode ?: settings.videoFitMode

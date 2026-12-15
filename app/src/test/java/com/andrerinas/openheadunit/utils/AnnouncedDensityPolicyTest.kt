@@ -350,10 +350,16 @@ class AnnouncedDensityPolicyTest {
     }
 
     @Test
-    fun `only an explicit portrait setting projects in portrait`() {
-        for (o in Settings.ScreenOrientation.values()) {
-            val portrait = o == Settings.ScreenOrientation.PORTRAIT || o == Settings.ScreenOrientation.PORTRAIT_REVERSE
-            assertEquals(o.name, portrait, AnnouncedDensityPolicy.projectsPortrait(o))
+    fun `System and Auto project the way the window is held`() {
+        for (o in listOf(Settings.ScreenOrientation.SYSTEM, Settings.ScreenOrientation.AUTO)) {
+            assertTrue(o.name, AnnouncedDensityPolicy.projectsPortrait(o, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.projectsPortrait(o, windowPortrait = false))
+        }
+        for (held in listOf(true, false)) {
+            for (o in listOf(Settings.ScreenOrientation.PORTRAIT, Settings.ScreenOrientation.PORTRAIT_REVERSE))
+                assertTrue(o.name, AnnouncedDensityPolicy.projectsPortrait(o, held))
+            for (o in listOf(Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.LANDSCAPE_REVERSE))
+                assertFalse(o.name, AnnouncedDensityPolicy.projectsPortrait(o, held))
         }
     }
 

@@ -85,9 +85,10 @@ object AnnouncedDensityPolicy {
     /** The panel as the projection holds it: a settings screen can be held the other way round. */
     fun orientPanel(w: Int, h: Int, portrait: Boolean): Pair<Int, Int> = if ((h > w) == portrait) w to h else h to w
 
-    /** Only an explicit portrait setting projects in portrait; every other choice previews landscape. */
-    fun projectsPortrait(o: Settings.ScreenOrientation): Boolean =
-        o == Settings.ScreenOrientation.PORTRAIT || o == Settings.ScreenOrientation.PORTRAIT_REVERSE
+    /** The rule connect uses: System and Auto project the way this app's window is held. */
+    fun projectsPortrait(o: Settings.ScreenOrientation, windowPortrait: Boolean): Boolean =
+        ScreenOrientationPolicy.normalisation(o, !windowPortrait, windowPortrait) ==
+            ScreenOrientationPolicy.Normalisation.PORTRAIT
 
     /**
      * The area Android Auto draws in for a resolution on this panel: turned to the panel's
