@@ -2117,6 +2117,11 @@
     <string name="device_specific_tengshi_sound">แก้ปัญหา Android Auto ไม่มีเสียง</string>
     <string name="device_specific_tengshi_sound_summary">สลับเสียงของเฮดยูนิตจากวิทยุไปยัง Android Auto</string>
     <string name="device_specific_tengshi_sound_help">เปิดใช้หาก Android Auto เชื่อมต่อแล้วแต่ไม่มีเสียง หรือวิทยุยังเล่นอยู่ ทุกครั้งที่ Android Auto เปิดขึ้น Open Headunit จะสลับเสียงของเฮดยูนิตไปยัง Android ปิดไว้หากคุณฟังผ่าน Bluetooth ของรถเอง</string>
+    <string name="device_specific_model_hcn">เฟิร์มแวร์ HCN (Junsun และอื่นๆ)</string>
+    <string name="device_specific_hcn_keep_alive">ไม่ให้เฟิร์มแวร์ปิดแอป</string>
+    <string name="device_specific_hcn_keep_alive_summary">เฟิร์มแวร์ปิดแอปเมื่อมีสื่ออื่นเล่น เจ้าของอุปกรณ์ช่วยป้องกันได้</string>
+    <string name="device_specific_hcn_keep_alive_help">เรียกใช้คำสั่ง adb หนึ่งครั้งเพื่อให้แอปเป็นเจ้าของอุปกรณ์ จากนั้นระบบจะข้ามการบังคับหยุดแอป ข้อเสีย: ขณะเปิดอยู่จะถอนการติดตั้งแอปไม่ได้ \"ล้างพื้นที่เก็บข้อมูล\" และ \"บังคับหยุด\" เป็นสีเทา และการตั้งค่าแสดง \"อุปกรณ์นี้ได้รับการจัดการ\" จะล้มเหลวหากหน่วยมีบัญชีอยู่ ปิดที่นี่เพื่อยกเลิก</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">เฟิร์มแวร์ของหน่วยนี้ไม่มีบริการแหล่งสื่อ HCN การแก้ไขนี้จึงไม่ทำอะไรที่นี่</string>
     <string name="carplay_native_wireless_listening">ไร้สาย: กำลังรอการเชื่อมต่อ</string>
     <string name="carplay_native_wireless_connected">ไร้สาย: เชื่อมต่อแล้ว</string>
     <string name="carplay_native_wireless_bt_mac_hint">ไร้สาย: Android ซ่อน Bluetooth MAC — ตั้งค่าที่อยู่ Bluetooth ในการตั้งค่า</string>

@@ -2066,6 +2066,11 @@
     <string name="device_specific_tengshi_sound">Remediază lipsa sunetului Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Comută sunetul unității de la radio la Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Activează opțiunea dacă Android Auto se conectează, dar nu auzi niciun sunet, sau dacă radioul continuă să cânte. La fiecare deschidere a Android Auto, Open Headunit comută sunetul unității pe Android. Las-o dezactivată dacă asculți prin Bluetooth-ul propriu al mașinii.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun și altele)</string>
+    <string name="device_specific_hcn_keep_alive">Împiedicați firmware-ul să închidă aplicația</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware-ul închide aplicația cu alt media. Proprietarul dispozitivului o apără.</string>
+    <string name="device_specific_hcn_keep_alive_help">Rulați o dată o comandă adb pentru ca aplicația să devină proprietarul dispozitivului. Sistemul omite apoi oprirea ei forțată. Dezavantaje: nu puteți dezinstala aplicația cât timp opțiunea e activă, „Ștergeți spațiul de stocare” și „Oprire forțată” devin gri, iar Setările afișează „Acest dispozitiv este gestionat”. Eșuează dacă unitatea are un cont. Dezactivați opțiunea aici pentru a anula.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware-ul acestei unități nu are serviciul sursă media HCN, deci această remediere nu face nimic aici.</string>
     <string name="carplay_native_wireless_listening">Wireless: în așteptare</string>
     <string name="carplay_native_wireless_connected">Wireless: conectat</string>
     <string name="carplay_native_wireless_bt_mac_hint">Wireless: adresa MAC Bluetooth este ascunsă de Android — setează Adresa Bluetooth în Setări</string>

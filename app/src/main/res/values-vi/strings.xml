@@ -2070,6 +2070,11 @@
     <string name="device_specific_tengshi_sound">Khắc phục Android Auto không có tiếng</string>
     <string name="device_specific_tengshi_sound_summary">Chuyển âm thanh của thiết bị từ radio sang Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Bật nếu Android Auto đã kết nối nhưng không có tiếng, hoặc nếu radio vẫn phát. Mỗi khi Android Auto mở, Open Headunit chuyển âm thanh của thiết bị sang Android. Hãy để tắt nếu bạn nghe qua Bluetooth của chính chiếc xe.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun và các loại khác)</string>
+    <string name="device_specific_hcn_keep_alive">Ngăn firmware đóng ứng dụng</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware đóng ứng dụng khi phát nội dung khác. Chủ sở hữu thiết bị ngăn được.</string>
+    <string name="device_specific_hcn_keep_alive_help">Chạy một lệnh adb một lần để biến ứng dụng thành chủ sở hữu thiết bị. Khi đó hệ thống bỏ qua việc buộc dừng ứng dụng. Đánh đổi: bạn không thể gỡ cài đặt ứng dụng khi tùy chọn bật, \"Xóa bộ nhớ\" và \"Buộc dừng\" chuyển sang màu xám, và Cài đặt hiển thị \"Thiết bị này đang được quản lý\". Việc này thất bại nếu thiết bị có tài khoản. Tắt tùy chọn tại đây để hoàn tác.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware của thiết bị này không có dịch vụ nguồn phương tiện HCN nên bản sửa này không có tác dụng ở đây.</string>
     <string name="carplay_native_wireless_listening">Không dây: đang chờ</string>
     <string name="carplay_native_wireless_connected">Không dây: đã kết nối</string>
     <string name="carplay_native_wireless_bt_mac_hint">Không dây: Android ẩn địa chỉ MAC Bluetooth — hãy nhập Địa chỉ Bluetooth trong Cài đặt</string>

@@ -2069,6 +2069,11 @@
     <string name="device_specific_tengshi_sound">Napraw brak dźwięku Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Przełącza dźwięk stacji z radia na Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Włącz, jeśli Android Auto łączy się, ale nie słychać dźwięku, albo jeśli radio nadal gra. Przy każdym otwarciu Android Auto aplikacja Open Headunit przełącza dźwięk stacji na Androida. Pozostaw wyłączone, jeśli słuchasz przez własny Bluetooth samochodu.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun i inne)</string>
+    <string name="device_specific_hcn_keep_alive">Nie pozwalaj firmware zamykać aplikacji</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware zamyka aplikację przy innych mediach. Właściciel urządzenia to blokuje.</string>
+    <string name="device_specific_hcn_keep_alive_help">Wykonaj raz polecenie adb, aby aplikacja została właścicielem urządzenia. System pomija wtedy jej wymuszone zatrzymanie. Wady: gdy opcja jest włączona, nie odinstalujesz aplikacji, „Wyczyść dane” i „Wymuś zatrzymanie” są wyszarzone, a Ustawienia pokazują „To urządzenie jest zarządzane”. Nie uda się, jeśli na jednostce jest konto. Wyłącz opcję tutaj, aby to cofnąć.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware tej jednostki nie ma usługi źródła multimediów HCN, więc ta poprawka nic tu nie robi.</string>
     <string name="carplay_native_wireless_listening">Bezprzewodowo: nasłuchiwanie</string>
     <string name="carplay_native_wireless_connected">Bezprzewodowo: połączono</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezprzewodowo: Android ukrywa adres MAC Bluetooth — wpisz adres Bluetooth w Ustawieniach</string>
