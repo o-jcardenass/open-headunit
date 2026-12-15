@@ -2029,6 +2029,11 @@
     <string name="device_specific_lynk_co_wifi">このヘッドユニットのWi-Fiを修正</string>
     <string name="device_specific_lynk_co_wifi_summary">アプリがヘッドユニット内蔵のWi-Fiを使用できるようにします。</string>
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>
+    <string name="device_specific_model_hcn">HCNファームウェア（Junsunなど）</string>
+    <string name="device_specific_hcn_keep_alive">ファームウェアによるアプリの終了を防ぐ</string>
+    <string name="device_specific_hcn_keep_alive_summary">他のメディアの再生時にファームウェアがアプリを終了します。デバイス所有者にすると防げます。</string>
+    <string name="device_specific_hcn_keep_alive_help">adbコマンドを1回実行して、アプリをデバイス所有者にします。すると、システムはアプリの強制停止を行いません。注意点：オンの間はアプリをアンインストールできません。「ストレージを消去」と「強制停止」がグレーになり、設定に「このデバイスは管理されています」と表示されます。ユニットにアカウントがあると失敗します。元に戻すには、ここでオフにします。</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">このユニットのファームウェアにはHCNメディアソースサービスがないため、この修正はここでは機能しません。</string>
     <string name="carplay_native_wireless_listening">ワイヤレス: 待機中</string>
     <string name="carplay_native_wireless_connected">ワイヤレス: 接続済み</string>
     <string name="carplay_native_wireless_bt_mac_hint">ワイヤレス: AndroidがBluetooth MACを非表示にしています — 設定でBluetoothアドレスを入力してください</string>

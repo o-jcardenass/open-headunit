@@ -2023,6 +2023,11 @@
     <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
     <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
+    <string name="device_specific_model_hcn">HCN firmware (Junsun és mások)</string>
+    <string name="device_specific_hcn_keep_alive">A firmware ne zárja be az alkalmazást</string>
+    <string name="device_specific_hcn_keep_alive_summary">Más média indításakor a firmware bezárja az appot. Eszköztulajdonos véd ellene.</string>
+    <string name="device_specific_hcn_keep_alive_help">Futtass egyszer egy adb-parancsot, hogy az alkalmazás eszköztulajdonos legyen. A rendszer ekkor kihagyja a kényszerített leállítását. Hátrányok: amíg be van kapcsolva, nem távolíthatod el az alkalmazást, a „Tárhely törlése” és a „Kényszerített leállítás” szürke lesz, a Beállítások pedig ezt írja: „Ez az eszköz felügyelt”. Sikertelen, ha az egységen van fiók. Itt kapcsold ki a visszavonáshoz.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Az egység firmware-ében nincs HCN médiaforrás-szolgáltatás, ezért ez a javítás itt nem csinál semmit.</string>
     <string name="carplay_native_wireless_listening">Vezeték nélküli: figyelés</string>
     <string name="carplay_native_wireless_connected">Vezeték nélküli: csatlakoztatva</string>
     <string name="carplay_native_wireless_bt_mac_hint">Vezeték nélküli: az Android elrejti a Bluetooth MAC-et — add meg a Bluetooth-címet a Beállításokban</string>

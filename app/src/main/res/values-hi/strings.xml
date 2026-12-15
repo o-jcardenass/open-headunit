@@ -2073,6 +2073,11 @@
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
+    <string name="device_specific_model_hcn">HCN फ़र्मवेयर (Junsun और अन्य)</string>
+    <string name="device_specific_hcn_keep_alive">फ़र्मवेयर को ऐप बंद करने से रोकें</string>
+    <string name="device_specific_hcn_keep_alive_summary">दूसरा मीडिया चलने पर फ़र्मवेयर ऐप बंद कर देता है। डिवाइस ओनर इसे रोकता है।</string>
+    <string name="device_specific_hcn_keep_alive_help">ऐप को डिवाइस ओनर बनाने के लिए एक बार adb कमांड चलाएं। इसके बाद सिस्टम उसका फ़ोर्स स्टॉप छोड़ देता है। कीमत: विकल्प चालू रहने तक आप ऐप अनइंस्टॉल नहीं कर सकते, \"स्टोरेज खाली करें\" और \"ज़बरदस्ती रोकें\" धूसर हो जाते हैं, और सेटिंग में \"इस डिवाइस को प्रबंधित किया जाता है\" दिखता है। यूनिट पर कोई खाता होने पर यह विफल होता है। इसे पूर्ववत करने के लिए यहां बंद करें।</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">इस यूनिट के फ़र्मवेयर में HCN मीडिया सोर्स सेवा नहीं है, इसलिए यह सुधार यहां कुछ नहीं करता।</string>
     <string name="carplay_native_wireless_listening">वायरलेस: प्रतीक्षा में</string>
     <string name="carplay_native_wireless_connected">वायरलेस: कनेक्टेड</string>
     <string name="carplay_native_wireless_bt_mac_hint">वायरलेस: Android द्वारा Bluetooth MAC छिपाया गया — सेटिंग्स में Bluetooth पता दर्ज करें</string>

@@ -66,6 +66,41 @@ class DeviceProfilesTest {
     }
 
     @Test
+    fun `HCN keep-alive follows the device owner state and not a preference`() {
+        val store = mutableMapOf<String, Any>("device-specific-hcn-keep-alive" to true)
+        val settings = settings(store)
+        settings.modelKey = "hcn"
+        val hack = DeviceProfiles.selected(settings).hacks.single()
+        assertEquals("hcn.keep_alive", hack.id)
+        assertEquals(DeviceHackScope.SERVICE, hack.scope)
+        assertTrue(hack.externalState != null)
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, hack))
+        assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
+    }
+
+    @Test
+    fun `external state wins over the preference in both directions`() {
+        val settings = settings(mutableMapOf())
+        val on = hackWith(externalState = { true })
+        val off = hackWith(externalState = { false })
+        val plain = hackWith(externalState = null)
+        assertTrue(DeviceProfiles.isEnabled(mock(), settings, on))
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, off))
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, plain))
+        settings.setEnabled(plain, true)
+        assertTrue(DeviceProfiles.isEnabled(mock(), settings, plain))
+        settings.setEnabled(off, true)
+        assertFalse(DeviceProfiles.isEnabled(mock(), settings, off))
+    }
+
+    private fun hackWith(externalState: ((Context) -> Boolean)?) = DeviceHackDefinition(
+        id = "t", titleResId = 0, descriptionResId = 0, preferenceKey = "t-pref",
+        checkingResId = 0, unavailableResId = 0, isAvailable = { true },
+        scope = DeviceHackScope.SERVICE, externalState = externalState,
+        create = { _, _ -> throw UnsupportedOperationException() }
+    )
+
+    @Test
     fun `registry has unique stable model hack and preference identifiers`() {
         val profiles = DeviceProfiles.all
         assertEquals(profiles.size, profiles.map { it.id }.distinct().size)

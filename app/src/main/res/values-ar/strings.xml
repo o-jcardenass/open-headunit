@@ -2028,6 +2028,11 @@
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>
+    <string name="device_specific_model_hcn">برنامج HCN الثابت (Junsun وغيره)</string>
+    <string name="device_specific_hcn_keep_alive">منع البرنامج الثابت من إغلاق التطبيق</string>
+    <string name="device_specific_hcn_keep_alive_summary">يغلق البرنامج الثابت التطبيق عند تشغيل وسائط أخرى. مالك الجهاز يمنع ذلك.</string>
+    <string name="device_specific_hcn_keep_alive_help">نفّذ أمر adb واحدًا مرة واحدة لجعل التطبيق مالك الجهاز. عندها يتجاوز النظام الإيقاف الإجباري للتطبيق. السلبيات: لا يمكنك إلغاء تثبيت التطبيق أثناء تشغيل الخيار، ويصبح \"محو مساحة التخزين\" و\"إيقاف إجباري\" باللون الرمادي، وتعرض الإعدادات \"تتم إدارة هذا الجهاز\". يفشل ذلك إذا كان على الوحدة حساب. أوقف الخيار هنا للتراجع عنه.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">لا تحتوي الوحدة على خدمة مصدر وسائط HCN في البرنامج الثابت، لذا لا يؤثر هذا الإصلاح هنا.</string>
     <string name="carplay_native_wireless_listening">لاسلكي: جاهز للاستقبال</string>
     <string name="carplay_native_wireless_connected">لاسلكي: متصل</string>
     <string name="carplay_native_wireless_bt_mac_hint">لاسلكي: عنوان Bluetooth MAC مخفي بواسطة Android — أدخل عنوان Bluetooth في الإعدادات</string>

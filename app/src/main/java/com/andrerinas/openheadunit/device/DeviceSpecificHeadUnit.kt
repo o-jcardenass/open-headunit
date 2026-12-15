@@ -35,6 +35,8 @@ data class DeviceHackDefinition(
     val unavailableResId: Int,
     val isAvailable: () -> Boolean,
     val scope: DeviceHackScope,
+    /** When set, the switch shows this state and not a preference (the user changes it elsewhere). */
+    val externalState: ((Context) -> Boolean)? = null,
     val create: (Context, ProjectionVideoControl) -> DeviceHack
 )
 
@@ -81,6 +83,23 @@ object DeviceProfiles {
                 scope = DeviceHackScope.SERVICE,
                 create = { context, _ -> LynkCoWifiHack(context) }
             ))
+        ),
+        DeviceProfile(
+            "hcn",
+            R.string.device_specific_model_hcn,
+            listOf(DeviceHackDefinition(
+                id = HcnKeepAliveHack.ID,
+                titleResId = R.string.device_specific_hcn_keep_alive,
+                descriptionResId = R.string.device_specific_hcn_keep_alive_summary,
+                helpResId = R.string.device_specific_hcn_keep_alive_help,
+                preferenceKey = "device-specific-hcn-keep-alive",
+                checkingResId = R.string.device_specific_mcu_checking,
+                unavailableResId = R.string.device_specific_hcn_keep_alive_unavailable,
+                isAvailable = { HcnKeepAlive.isSourceServicePresent() },
+                scope = DeviceHackScope.SERVICE,
+                externalState = HcnKeepAlive::isDeviceOwner,
+                create = { context, _ -> HcnKeepAliveHack(context) }
+            ))
         )
     )
 
@@ -88,7 +107,11 @@ object DeviceProfiles {
         all.firstOrNull { it.id == settings.modelKey } ?: all.first()
 
     fun enabledHacks(context: Context, settings: DeviceSpecificHeadUnitSettings): List<DeviceHackSpec> =
-        selected(settings).hacks.filter { settings.isEnabled(it) }.map { hack ->
+        selected(settings).hacks.filter { isEnabled(context, settings, it) }.map { hack ->
             DeviceHackSpec(hack.id, scope = hack.scope, create = { video -> hack.create(context, video) })
         }
+
+    /** A hack with an external state follows it; the others follow their preference. */
+    fun isEnabled(context: Context, settings: DeviceSpecificHeadUnitSettings, hack: DeviceHackDefinition): Boolean =
+        hack.externalState?.invoke(context) ?: settings.isEnabled(hack)
 }

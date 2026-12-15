@@ -2027,6 +2027,11 @@
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun a další)</string>
+    <string name="device_specific_hcn_keep_alive">Zabránit firmwaru v zavírání aplikace</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware zavírá aplikaci při jiných médiích. Vlastník zařízení to zabrání.</string>
+    <string name="device_specific_hcn_keep_alive_help">Jednou spusťte příkaz adb, aby se aplikace stala vlastníkem zařízení. Systém pak přeskočí její vynucené zastavení. Nevýhody: dokud je volba zapnutá, aplikaci nelze odinstalovat, „Vymazat úložiště“ a „Vynutit zastavení“ jsou zašedlé a Nastavení uvádí „Toto zařízení je spravováno“. Nastavení selže, pokud je v jednotce účet. Vypnutím zde to vrátíte zpět.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware této jednotky nemá službu zdroje médií HCN, takže tato oprava zde nic neudělá.</string>
     <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
     <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>

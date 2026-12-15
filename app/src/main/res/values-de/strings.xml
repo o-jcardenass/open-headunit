@@ -2054,4 +2054,9 @@
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>
+    <string name="device_specific_model_hcn">HCN-Firmware (Junsun und andere)</string>
+    <string name="device_specific_hcn_keep_alive">Firmware am Schließen der App hindern</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware beendet die App bei anderen Medien. Geräteeigentümer verhindert das.</string>
+    <string name="device_specific_hcn_keep_alive_help">Führe einmal einen adb-Befehl aus, damit die App Geräteeigentümer wird. Das System überspringt dann das erzwungene Beenden. Nachteile: Solange die Option aktiv ist, kannst du die App nicht deinstallieren, „Speicher leeren“ und „Beenden erzwingen“ sind ausgegraut, und die Einstellungen zeigen „Dieses Gerät wird verwaltet“. Das schlägt fehl, wenn auf dem Gerät ein Konto eingerichtet ist. Zum Rückgängigmachen schalte die Option hier aus.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Die Firmware dieses Geräts hat keinen HCN-Mediaquellendienst. Diese Korrektur bewirkt hier nichts.</string>
 </resources>

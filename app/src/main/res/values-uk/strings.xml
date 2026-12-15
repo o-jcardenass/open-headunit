@@ -2057,6 +2057,11 @@
     <string name="device_specific_lynk_co_wifi">Виправити Wi-Fi для цього головного пристрою</string>
     <string name="device_specific_lynk_co_wifi_summary">Дозволяє додатку працювати із вбудованим Wi-Fi пристрою.</string>
     <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>
+    <string name="device_specific_model_hcn">Прошивка HCN (Junsun та інші)</string>
+    <string name="device_specific_hcn_keep_alive">Не дати прошивці закривати застосунок</string>
+    <string name="device_specific_hcn_keep_alive_summary">Прошивка закриває застосунок при іншому медіа. Власник пристрою цього не дає.</string>
+    <string name="device_specific_hcn_keep_alive_help">Один раз виконайте команду adb, щоб зробити застосунок власником пристрою. Тоді система не зупинятиме його примусово. Недоліки: поки параметр увімкнено, застосунок не можна видалити, «Очистити сховище» та «Примусово зупинити» неактивні, а в налаштуваннях з’являється «Цим пристроєм керують». Не спрацює, якщо на пристрої є обліковий запис. Щоб скасувати, вимкніть параметр тут.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">У прошивці цього пристрою немає служби джерела медіа HCN, тому це виправлення тут не працює.</string>
     <string name="carplay_native_wireless_listening">Бездротово: очікування</string>
     <string name="carplay_native_wireless_connected">Бездротово: підключено</string>
     <string name="carplay_native_wireless_bt_mac_hint">Бездротово: Android приховує Bluetooth MAC — вкажіть адресу Bluetooth у Налаштуваннях</string>
