@@ -1652,6 +1652,11 @@ Open Headunit предоставляется «как есть» без каки
     <string name="device_specific_tengshi_sound">Исправить отсутствие звука Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Переключает звук устройства с радио на Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Включите, если Android Auto подключается, но звука нет, или если радио продолжает играть. При каждом открытии Android Auto приложение Open Headunit переключает звук устройства на Android. Оставьте выключенным, если слушаете через собственный Bluetooth автомобиля.</string>
+    <string name="device_specific_model_hcn">Прошивка HCN (Junsun и другие)</string>
+    <string name="device_specific_hcn_keep_alive">Не дать прошивке закрывать приложение</string>
+    <string name="device_specific_hcn_keep_alive_summary">Прошивка закрывает приложение при другом медиа. Владелец устройства блокирует.</string>
+    <string name="device_specific_hcn_keep_alive_help">Один раз выполните команду adb, чтобы сделать приложение владельцем устройства. Тогда система не будет принудительно останавливать его. Недостатки: пока параметр включён, приложение нельзя удалить, кнопки «Очистить хранилище» и «Остановить» неактивны, а в настройках появляется надпись «Это устройство управляется». Не сработает, если на устройстве есть аккаунт. Чтобы отменить, отключите параметр здесь.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">В прошивке этого устройства нет службы источника мультимедиа HCN, поэтому исправление здесь не работает.</string>
     <string name="device_specific_pause_projection_reverse">Приостанавливать проекцию Android Auto на задней передаче</string>
     <string name="device_specific_pause_projection_reverse_summary">Приостанавливать Android Auto при движении задним ходом.</string>
     <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto остаётся за изображением камеры, пока автомобиль едет задним ходом, и возвращается после. Для этого исправления нужна служба MainUI в ГУ.</string>

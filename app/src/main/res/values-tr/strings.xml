@@ -2062,6 +2062,11 @@
     <string name="device_specific_tengshi_sound">Android Auto\'dan ses gelmemesini düzelt</string>
     <string name="device_specific_tengshi_sound_summary">Ünitenin sesini radyodan Android Auto\'ya geçirir.</string>
     <string name="device_specific_tengshi_sound_help">Android Auto bağlandığı hâlde ses gelmiyorsa veya radyo çalmaya devam ediyorsa açın. Android Auto her açıldığında Open Headunit ünitenin sesini Android\'e geçirir. Aracın kendi Bluetooth\'u üzerinden dinliyorsanız kapalı bırakın.</string>
+    <string name="device_specific_model_hcn">HCN bellenimi (Junsun ve diğerleri)</string>
+    <string name="device_specific_hcn_keep_alive">Bellenimin uygulamayı kapatmasını engelle</string>
+    <string name="device_specific_hcn_keep_alive_summary">Bellenim, başka medya çalınca uygulamayı kapatır. Cihaz sahibi bunu engeller.</string>
+    <string name="device_specific_hcn_keep_alive_help">Uygulamayı cihaz sahibi yapmak için bir adb komutunu bir kez çalıştırın. Sistem sonra uygulamanın zorla durdurulmasını atlar. Bedeller: seçenek açıkken uygulamayı kaldıramazsınız, \"Depolama alanını temizle\" ve \"Zorla durdur\" gri olur, Ayarlar \"Bu cihaz yönetiliyor\" gösterir. Ünitede hesap varsa başarısız olur. Geri almak için seçeneği buradan kapatın.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Bu ünitenin bellenimi HCN medya kaynağı hizmetine sahip değil, bu yüzden bu düzeltme burada işe yaramaz.</string>
     <string name="carplay_native_wireless_listening">Kablosuz: dinleniyor</string>
     <string name="carplay_native_wireless_connected">Kablosuz: bağlı</string>
     <string name="carplay_native_wireless_bt_mac_hint">Kablosuz: Bluetooth MAC Android tarafından gizleniyor — Ayarlar\'da Bluetooth Adresini girin</string>

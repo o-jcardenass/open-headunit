@@ -2061,6 +2061,11 @@
     <string name="device_specific_tengshi_sound">Android Auto 소리가 나지 않는 문제 해결</string>
     <string name="device_specific_tengshi_sound_summary">헤드유닛의 소리를 라디오에서 Android Auto로 전환합니다.</string>
     <string name="device_specific_tengshi_sound_help">Android Auto가 연결되어도 소리가 나지 않거나 라디오가 계속 재생되면 켜세요. Android Auto가 열릴 때마다 Open Headunit이 헤드유닛의 소리를 Android로 전환합니다. 차량 자체 Bluetooth로 듣는다면 꺼 두세요.</string>
+    <string name="device_specific_model_hcn">HCN 펌웨어 (Junsun 등)</string>
+    <string name="device_specific_hcn_keep_alive">펌웨어가 앱을 종료하지 않게 하기</string>
+    <string name="device_specific_hcn_keep_alive_summary">다른 미디어가 재생되면 펌웨어가 앱을 닫습니다. 기기 소유자가 이를 막습니다.</string>
+    <string name="device_specific_hcn_keep_alive_help">adb 명령어를 한 번 실행해 앱을 기기 소유자로 만드세요. 그러면 시스템이 앱 강제 종료를 건너뜁니다. 단점: 켜 둔 동안 앱을 삭제할 수 없고, \"저장공간 삭제\"와 \"강제 종료\"가 회색으로 바뀌며, 설정에 \"이 기기는 관리됩니다\"가 표시됩니다. 유닛에 계정이 있으면 실패합니다. 되돌리려면 여기서 끄세요.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">이 유닛의 펌웨어에 HCN 미디어 소스 서비스가 없어 이 수정은 여기서 작동하지 않습니다.</string>
     <string name="carplay_native_wireless_listening">무선: 대기 중</string>
     <string name="carplay_native_wireless_connected">무선: 연결됨</string>
     <string name="carplay_native_wireless_bt_mac_hint">무선: Android가 Bluetooth MAC을 숨김 — 설정에서 Bluetooth 주소를 입력하세요</string>

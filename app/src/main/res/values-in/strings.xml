@@ -2114,6 +2114,11 @@
     <string name="device_specific_tengshi_sound">Perbaiki suara Android Auto yang hilang</string>
     <string name="device_specific_tengshi_sound_summary">Mengalihkan suara unit dari radio ke Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Aktifkan jika Android Auto terhubung tetapi tidak ada suara, atau jika radio tetap menyala. Setiap kali Android Auto dibuka, Open Headunit mengalihkan suara unit ke Android. Biarkan nonaktif jika Anda mendengarkan lewat Bluetooth bawaan mobil.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun dan lainnya)</string>
+    <string name="device_specific_hcn_keep_alive">Cegah firmware menutup aplikasi</string>
+    <string name="device_specific_hcn_keep_alive_summary">Firmware menutup aplikasi saat media lain main. Pemilik perangkat mencegahnya.</string>
+    <string name="device_specific_hcn_keep_alive_help">Jalankan satu perintah adb sekali agar aplikasi menjadi pemilik perangkat. Sistem lalu melewati penghentian paksanya. Konsekuensi: Anda tidak dapat mencopot aplikasi selama opsi aktif, \"Hapus penyimpanan\" dan \"Paksa berhenti\" menjadi abu-abu, dan Setelan menampilkan \"Perangkat ini dikelola\". Gagal jika unit memiliki akun. Nonaktifkan di sini untuk membatalkan.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">Firmware unit ini tidak memiliki layanan sumber media HCN, jadi perbaikan ini tidak berfungsi di sini.</string>
     <string name="carplay_native_wireless_listening">Nirkabel: menunggu</string>
     <string name="carplay_native_wireless_connected">Nirkabel: terhubung</string>
     <string name="carplay_native_wireless_bt_mac_hint">Nirkabel: MAC Bluetooth disembunyikan Android — atur Alamat Bluetooth di Pengaturan</string>

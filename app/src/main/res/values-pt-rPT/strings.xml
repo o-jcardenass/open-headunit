@@ -2115,6 +2115,11 @@
     <string name="device_specific_tengshi_sound">Corrigir a falta de som do Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Muda o som da unidade do rádio para o Android Auto.</string>
     <string name="device_specific_tengshi_sound_help">Ative se o Android Auto se ligar, mas não ouvir som, ou se o rádio continuar a tocar. Sempre que o Android Auto abre, o Open Headunit muda o som da unidade para o Android. Deixe desativado se ouve através do Bluetooth do próprio carro.</string>
+    <string name="device_specific_model_hcn">Firmware HCN (Junsun e outros)</string>
+    <string name="device_specific_hcn_keep_alive">Impedir o firmware de fechar a app</string>
+    <string name="device_specific_hcn_keep_alive_summary">O firmware fecha a app com outros média. O proprietário do dispositivo evita-o.</string>
+    <string name="device_specific_hcn_keep_alive_help">Execute uma vez um comando adb para tornar a app proprietária do dispositivo. O sistema deixa então de a forçar a parar. Desvantagens: não pode desinstalar a app enquanto a opção estiver ativa, \"Limpar armazenamento\" e \"Forçar paragem\" ficam a cinzento, e as Definições mostram \"Este dispositivo é gerido\". Falha se a unidade tiver uma conta. Desative a opção aqui para anular.</string>
+    <string name="device_specific_hcn_keep_alive_unavailable">O firmware desta unidade não tem o serviço de origem multimédia HCN, por isso esta correção não faz nada aqui.</string>
     <string name="carplay_native_wireless_listening">Sem fios: à escuta</string>
     <string name="carplay_native_wireless_connected">Sem fios: ligado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sem fios: MAC Bluetooth ocultado pelo Android — defina o Endereço Bluetooth nas Definições</string>
