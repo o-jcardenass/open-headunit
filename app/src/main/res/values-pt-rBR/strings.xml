@@ -2073,6 +2073,12 @@
     <string name="device_specific_hcn_keep_alive_summary">O firmware fecha o app com outras mídias. O proprietário evita isso.</string>
     <string name="device_specific_hcn_keep_alive_help">Execute uma vez um comando adb para tornar o app o proprietário do dispositivo. O sistema deixa então de forçar a parada dele. Custos: você não pode desinstalar o app enquanto a opção estiver ativa, \"Limpar armazenamento\" e \"Forçar parada\" ficam cinza, e as Configurações mostram \"Este dispositivo é gerenciado\". Falha se a unidade tiver uma conta. Desative a opção aqui para desfazer.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">O firmware desta unidade não tem o serviço de fonte de mídia HCN, então esta correção não faz nada aqui.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Remova todas as contas da unidade.\n2. Conecte o adb.\n3. Execute este comando uma vez:\n\n%1$s\n\nDepois volte aqui. A chave liga sozinha.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desativar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">O app deixa de ser o proprietário do dispositivo. O firmware pode fechá-lo de novo.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">O sistema recusou remover o proprietário do dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">O app é o proprietário do dispositivo, então o sistema mantém esta concessão. Desative primeiro \"Impedir o firmware de fechar o app\" em \"Configurações específicas do dispositivo\".</string>
     <string name="carplay_native_wireless_listening">Sem fio: aguardando</string>
     <string name="carplay_native_wireless_connected">Sem fio: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sem fio: MAC Bluetooth oculto pelo Android — defina o Endereço Bluetooth nas Configurações</string>

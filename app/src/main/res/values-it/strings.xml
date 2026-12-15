@@ -2075,6 +2075,12 @@
     <string name="device_specific_hcn_keep_alive_summary">Il firmware chiude l\'app con altri media. Il proprietario lo evita.</string>
     <string name="device_specific_hcn_keep_alive_help">Esegui una sola volta un comando adb per rendere l\'app proprietaria del dispositivo. Il sistema salta così il suo arresto forzato. Svantaggi: non puoi disinstallare l\'app finché l\'opzione è attiva, \"Cancella dati\" e \"Arresto forzato\" diventano grigi, e Impostazioni mostra \"Questo dispositivo è gestito\". Non funziona se l\'unità ha un account. Disattiva l\'opzione qui per annullare.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">Il firmware di questa unità non ha il servizio sorgente multimediale HCN, quindi questa correzione qui non fa nulla.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Rimuovi tutti gli account dall\'unità.\n2. Collega adb.\n3. Esegui questo comando una sola volta:\n\n%1$s\n\nPoi torna qui. L\'interruttore si attiva da solo.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copia comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Disattiva</string>
+    <string name="device_specific_hcn_keep_alive_release_message">L\'app non è più proprietaria del dispositivo. Il firmware può chiuderla di nuovo.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Il sistema ha rifiutato di rimuovere il proprietario del dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">L\'app è proprietaria del dispositivo, quindi il sistema mantiene questa autorizzazione. Disattiva prima \"Impedisci al firmware di chiudere l\'app\" in \"Impostazioni specifiche del dispositivo\".</string>
     <string name="carplay_native_wireless_listening">Wireless: in ascolto</string>
     <string name="carplay_native_wireless_connected">Wireless: connesso</string>
     <string name="carplay_native_wireless_bt_mac_hint">Wireless: MAC Bluetooth nascosto da Android — imposta l\'indirizzo Bluetooth nelle Impostazioni</string>
