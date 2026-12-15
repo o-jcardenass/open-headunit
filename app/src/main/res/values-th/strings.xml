@@ -2121,6 +2121,12 @@
     <string name="device_specific_hcn_keep_alive_summary">เฟิร์มแวร์ปิดแอปเมื่อมีสื่ออื่นเล่น เจ้าของอุปกรณ์ช่วยป้องกันได้</string>
     <string name="device_specific_hcn_keep_alive_help">เรียกใช้คำสั่ง adb หนึ่งครั้งเพื่อให้แอปเป็นเจ้าของอุปกรณ์ จากนั้นระบบจะข้ามการบังคับหยุดแอป ข้อเสีย: ขณะเปิดอยู่จะถอนการติดตั้งแอปไม่ได้ \"ล้างพื้นที่เก็บข้อมูล\" และ \"บังคับหยุด\" เป็นสีเทา และการตั้งค่าแสดง \"อุปกรณ์นี้ได้รับการจัดการ\" จะล้มเหลวหากหน่วยมีบัญชีอยู่ ปิดที่นี่เพื่อยกเลิก</string>
     <string name="device_specific_hcn_keep_alive_unavailable">เฟิร์มแวร์ของหน่วยนี้ไม่มีบริการแหล่งสื่อ HCN การแก้ไขนี้จึงไม่ทำอะไรที่นี่</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. ลบบัญชีทั้งหมดออกจากหน่วย\n2. เชื่อมต่อ adb\n3. เรียกใช้คำสั่งนี้หนึ่งครั้ง:\n\n%1$s\n\nแล้วกลับมาที่นี่ สวิตช์จะเปิดเอง</string>
+    <string name="device_specific_hcn_keep_alive_copy">คัดลอกคำสั่ง</string>
+    <string name="device_specific_hcn_keep_alive_release">ปิด</string>
+    <string name="device_specific_hcn_keep_alive_release_message">แอปจะไม่เป็นเจ้าของอุปกรณ์อีกต่อไป เฟิร์มแวร์ปิดแอปได้อีกครั้ง</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">ระบบปฏิเสธการนำเจ้าของอุปกรณ์ออก</string>
+    <string name="external_power_grant_is_device_owner">แอปนี้เป็นเจ้าของอุปกรณ์ ระบบจึงคงสิทธิ์นี้ไว้ ปิด \"ไม่ให้เฟิร์มแวร์ปิดแอป\" ใน \"การตั้งค่าเฉพาะอุปกรณ์\" ก่อน</string>
     <string name="carplay_native_wireless_listening">ไร้สาย: กำลังรอการเชื่อมต่อ</string>
     <string name="carplay_native_wireless_connected">ไร้สาย: เชื่อมต่อแล้ว</string>
     <string name="carplay_native_wireless_bt_mac_hint">ไร้สาย: Android ซ่อน Bluetooth MAC — ตั้งค่าที่อยู่ Bluetooth ในการตั้งค่า</string>

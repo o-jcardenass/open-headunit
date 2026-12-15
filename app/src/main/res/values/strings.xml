@@ -853,6 +853,12 @@
     <string name="device_specific_hcn_keep_alive_summary">The firmware closes this app when other media plays. Device owner stops it.</string>
     <string name="device_specific_hcn_keep_alive_help">Run one adb command once to make the app the device owner. The system then skips its force stop. Costs: you cannot uninstall the app while it is on, \"Clear storage\" and \"Force stop\" turn grey, and Settings says \"This device is managed\". It fails if the unit has an account. Switch it off here to undo it.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">This unit\'s firmware has no HCN media source service, so this fix does nothing here.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Remove every account on the unit.\n2. Connect adb.\n3. Run this command once:\n\n%1$s\n\nThen come back here. The switch turns on by itself.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copy command</string>
+    <string name="device_specific_hcn_keep_alive_release">Switch off</string>
+    <string name="device_specific_hcn_keep_alive_release_message">The app stops being the device owner. The firmware can close it again.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">The system refused to remove the device owner.</string>
+    <string name="external_power_grant_is_device_owner">This app is the device owner, so the system keeps this grant. Switch off \"Stop the firmware closing the app\" in Device-Specific Settings first.</string>
     <string name="device_specific_pause_projection_reverse">Pause Android Auto projection on Reverse gear</string>
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
     <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto stays behind the rear camera while the car is in Reverse and comes back after it. The fix needs the unit\'s MainUI service.</string>

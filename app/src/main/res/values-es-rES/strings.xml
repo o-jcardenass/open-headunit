@@ -2082,6 +2082,12 @@
     <string name="device_specific_hcn_keep_alive_summary">El firmware cierra la app con otros medios. Lo evita el propietario.</string>
     <string name="device_specific_hcn_keep_alive_help">Ejecuta una vez un comando adb para que la app pase a ser la propietaria del dispositivo. Así el sistema se salta su parada forzada. Inconvenientes: no puedes desinstalar la app mientras esté activado, \"Borrar almacenamiento\" y \"Forzar detención\" se ponen en gris, y Ajustes muestra \"Este dispositivo está administrado\". Falla si la unidad tiene una cuenta. Desactívalo aquí para deshacerlo.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">El firmware de esta unidad no incluye el servicio de fuente multimedia HCN, así que esta corrección no hace nada aquí.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Elimina todas las cuentas de la unidad.\n2. Conecta adb.\n3. Ejecuta este comando una vez:\n\n%1$s\n\nDespués vuelve aquí. El interruptor se activa solo.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copiar comando</string>
+    <string name="device_specific_hcn_keep_alive_release">Desactivar</string>
+    <string name="device_specific_hcn_keep_alive_release_message">La app deja de ser la propietaria del dispositivo. El firmware puede volver a cerrarla.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">El sistema ha rechazado quitar al propietario del dispositivo.</string>
+    <string name="external_power_grant_is_device_owner">La app es la propietaria del dispositivo, por eso el sistema mantiene este permiso. Antes desactiva \"Evitar que el firmware cierre la app\" en \"Ajustes específicos del dispositivo\".</string>
     <string name="carplay_native_wireless_listening">Inalámbrico: en espera</string>
     <string name="carplay_native_wireless_connected">Inalámbrico: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Inalámbrico: Android oculta la MAC Bluetooth — introduce la dirección Bluetooth en Ajustes</string>

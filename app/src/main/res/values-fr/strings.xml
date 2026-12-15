@@ -2113,6 +2113,12 @@
     <string name="device_specific_hcn_keep_alive_summary">Le firmware ferme l\'appli avec d\'autres médias. Le mode propriétaire l\'évite.</string>
     <string name="device_specific_hcn_keep_alive_help">Exécutez une seule fois une commande adb pour faire de l\'appli le propriétaire de l\'appareil. Le système ignore alors son arrêt forcé. Inconvénients : vous ne pouvez pas désinstaller l\'appli tant que l\'option est activée, « Vider l\'espace de stockage » et « Forcer l\'arrêt » sont grisés, et les paramètres affichent « Cet appareil est géré ». L\'opération échoue si l\'unité a un compte. Désactivez l\'option ici pour annuler.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">Le firmware de cette unité n\'a pas de service de source multimédia HCN, donc ce correctif ne fait rien ici.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Supprimez tous les comptes de l\'unité.\n2. Connectez adb.\n3. Exécutez cette commande une seule fois :\n\n%1$s\n\nRevenez ensuite ici. Le commutateur s\'active tout seul.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Copier la commande</string>
+    <string name="device_specific_hcn_keep_alive_release">Désactiver</string>
+    <string name="device_specific_hcn_keep_alive_release_message">L\'appli n\'est plus le propriétaire de l\'appareil. Le firmware peut de nouveau la fermer.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Le système a refusé de retirer le propriétaire de l\'appareil.</string>
+    <string name="external_power_grant_is_device_owner">L\'appli est le propriétaire de l\'appareil, donc le système conserve cette autorisation. Désactivez d\'abord « Empêcher le firmware de fermer l\'appli » dans « Paramètres propres à l\'appareil ».</string>
     <string name="carplay_native_wireless_listening">Sans fil : en écoute</string>
     <string name="carplay_native_wireless_connected">Sans fil : connecté</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sans fil : adresse MAC Bluetooth masquée par Android — renseignez l\'adresse Bluetooth dans les paramètres</string>
