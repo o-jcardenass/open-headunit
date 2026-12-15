@@ -116,9 +116,12 @@
         android:maxSdkVersion="32"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- HCN firmware treats a process named in its media lists as a media app and force-stops it
+         when another app plays. This name is in neither list, so the app keeps running. -->
     <application
         android:name=".App"
         android:allowBackup="@bool/allow_backup"
+        android:process="com.andrerinas.ohu"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/title"
