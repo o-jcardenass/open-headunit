@@ -2030,6 +2030,12 @@
     <string name="device_specific_hcn_keep_alive_summary">播放其他媒體時，韌體會關閉本應用程式。裝置擁有者可防止這種情況。</string>
     <string name="device_specific_hcn_keep_alive_help">執行一次 adb 指令，讓應用程式成為裝置擁有者。系統就會略過強制停止。代價：開啟期間無法解除安裝應用程式，「清除儲存空間」和「強制停止」會變成灰色，設定會顯示「這部裝置受到管理」。如果主機上有帳戶就會失敗。在此關閉即可復原。</string>
     <string name="device_specific_hcn_keep_alive_unavailable">這台主機的韌體沒有 HCN 媒體來源服務，因此這項修正在這裡沒有作用。</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. 移除主機上的所有帳戶。\n2. 連接 adb。\n3. 執行一次這個指令：\n\n%1$s\n\n然後回到這裡。切換開關會自動開啟。</string>
+    <string name="device_specific_hcn_keep_alive_copy">複製指令</string>
+    <string name="device_specific_hcn_keep_alive_release">關閉</string>
+    <string name="device_specific_hcn_keep_alive_release_message">應用程式將不再是裝置擁有者。韌體可以再次關閉它。</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">系統拒絕移除裝置擁有者。</string>
+    <string name="external_power_grant_is_device_owner">本應用程式是裝置擁有者，因此系統會保留這項授權。請先在「裝置專用設定」中關閉「防止韌體關閉應用程式」。</string>
     <string name="carplay_native_wireless_listening">無線：等待連線</string>
     <string name="carplay_native_wireless_connected">無線：已連線</string>
     <string name="carplay_native_wireless_bt_mac_hint">無線：Android 隱藏了藍牙 MAC — 請在設定中填寫藍牙位址</string>

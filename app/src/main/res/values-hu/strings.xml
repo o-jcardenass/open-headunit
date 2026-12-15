@@ -2028,6 +2028,12 @@
     <string name="device_specific_hcn_keep_alive_summary">Más média indításakor a firmware bezárja az appot. Eszköztulajdonos véd ellene.</string>
     <string name="device_specific_hcn_keep_alive_help">Futtass egyszer egy adb-parancsot, hogy az alkalmazás eszköztulajdonos legyen. A rendszer ekkor kihagyja a kényszerített leállítását. Hátrányok: amíg be van kapcsolva, nem távolíthatod el az alkalmazást, a „Tárhely törlése” és a „Kényszerített leállítás” szürke lesz, a Beállítások pedig ezt írja: „Ez az eszköz felügyelt”. Sikertelen, ha az egységen van fiók. Itt kapcsold ki a visszavonáshoz.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">Az egység firmware-ében nincs HCN médiaforrás-szolgáltatás, ezért ez a javítás itt nem csinál semmit.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Távolítsd el az összes fiókot az egységről.\n2. Csatlakoztasd az adb-t.\n3. Futtasd egyszer ezt a parancsot:\n\n%1$s\n\nEzután térj vissza ide. A kapcsoló magától bekapcsol.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Parancs másolása</string>
+    <string name="device_specific_hcn_keep_alive_release">Kikapcsolás</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Az alkalmazás megszűnik eszköztulajdonos lenni. A firmware újra bezárhatja.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">A rendszer elutasította az eszköztulajdonos eltávolítását.</string>
+    <string name="external_power_grant_is_device_owner">Az alkalmazás az eszköztulajdonos, ezért a rendszer megtartja ezt az engedélyt. Előbb kapcsold ki a(z) „A firmware ne zárja be az alkalmazást” beállítást itt: Eszközspecifikus beállítások.</string>
     <string name="carplay_native_wireless_listening">Vezeték nélküli: figyelés</string>
     <string name="carplay_native_wireless_connected">Vezeték nélküli: csatlakoztatva</string>
     <string name="carplay_native_wireless_bt_mac_hint">Vezeték nélküli: az Android elrejti a Bluetooth MAC-et — add meg a Bluetooth-címet a Beállításokban</string>

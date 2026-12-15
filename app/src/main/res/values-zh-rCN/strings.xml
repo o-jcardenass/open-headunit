@@ -2030,6 +2030,12 @@
     <string name="device_specific_hcn_keep_alive_summary">播放其他媒体时，固件会关闭本应用。设备所有者可阻止这种情况。</string>
     <string name="device_specific_hcn_keep_alive_help">运行一次 adb 命令，即可让应用成为设备所有者。系统随后会跳过对它的强行停止。代价：开启期间无法卸载应用，“清除存储空间”和“强行停止”会变灰，设置中会显示“此设备受管理”。如果设备上有账号，则会失败。在此关闭即可撤销。</string>
     <string name="device_specific_hcn_keep_alive_unavailable">此车机的固件没有 HCN 媒体源服务，因此该修复在这里不起作用。</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. 移除车机上的所有账号。\n2. 连接 adb。\n3. 运行一次此命令：\n\n%1$s\n\n然后返回此处。开关会自动开启。</string>
+    <string name="device_specific_hcn_keep_alive_copy">复制命令</string>
+    <string name="device_specific_hcn_keep_alive_release">关闭</string>
+    <string name="device_specific_hcn_keep_alive_release_message">应用将不再是设备所有者。固件可以再次关闭它。</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">系统拒绝移除设备所有者。</string>
+    <string name="external_power_grant_is_device_owner">本应用是设备所有者，因此系统会保留此授权。请先在“设备专用设置”中关闭“阻止固件关闭应用”。</string>
     <string name="carplay_native_wireless_listening">无线：等待连接</string>
     <string name="carplay_native_wireless_connected">无线：已连接</string>
     <string name="carplay_native_wireless_bt_mac_hint">无线：Android 隐藏了蓝牙 MAC — 请在设置中填写蓝牙地址</string>

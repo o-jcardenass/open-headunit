@@ -2033,6 +2033,12 @@
     <string name="device_specific_hcn_keep_alive_summary">يغلق البرنامج الثابت التطبيق عند تشغيل وسائط أخرى. مالك الجهاز يمنع ذلك.</string>
     <string name="device_specific_hcn_keep_alive_help">نفّذ أمر adb واحدًا مرة واحدة لجعل التطبيق مالك الجهاز. عندها يتجاوز النظام الإيقاف الإجباري للتطبيق. السلبيات: لا يمكنك إلغاء تثبيت التطبيق أثناء تشغيل الخيار، ويصبح \"محو مساحة التخزين\" و\"إيقاف إجباري\" باللون الرمادي، وتعرض الإعدادات \"تتم إدارة هذا الجهاز\". يفشل ذلك إذا كان على الوحدة حساب. أوقف الخيار هنا للتراجع عنه.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">لا تحتوي الوحدة على خدمة مصدر وسائط HCN في البرنامج الثابت، لذا لا يؤثر هذا الإصلاح هنا.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. أزل كل الحسابات من الوحدة.\n2. وصّل adb.\n3. نفّذ هذا الأمر مرة واحدة:\n\n%1$s\n\nثم ارجع إلى هنا. يعمل المفتاح تلقائيًا.</string>
+    <string name="device_specific_hcn_keep_alive_copy">نسخ الأمر</string>
+    <string name="device_specific_hcn_keep_alive_release">إيقاف</string>
+    <string name="device_specific_hcn_keep_alive_release_message">لن يبقى التطبيق مالك الجهاز. يمكن للبرنامج الثابت إغلاقه مرة أخرى.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">رفض النظام إزالة مالك الجهاز.</string>
+    <string name="external_power_grant_is_device_owner">التطبيق هو مالك الجهاز، لذا يحتفظ النظام بهذا الإذن. أوقف \"منع البرنامج الثابت من إغلاق التطبيق\" في إعدادات خاصة بالجهاز أولًا.</string>
     <string name="carplay_native_wireless_listening">لاسلكي: جاهز للاستقبال</string>
     <string name="carplay_native_wireless_connected">لاسلكي: متصل</string>
     <string name="carplay_native_wireless_bt_mac_hint">لاسلكي: عنوان Bluetooth MAC مخفي بواسطة Android — أدخل عنوان Bluetooth في الإعدادات</string>

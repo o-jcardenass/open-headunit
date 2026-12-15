@@ -2032,6 +2032,12 @@
     <string name="device_specific_hcn_keep_alive_summary">Firmware zavírá aplikaci při jiných médiích. Vlastník zařízení to zabrání.</string>
     <string name="device_specific_hcn_keep_alive_help">Jednou spusťte příkaz adb, aby se aplikace stala vlastníkem zařízení. Systém pak přeskočí její vynucené zastavení. Nevýhody: dokud je volba zapnutá, aplikaci nelze odinstalovat, „Vymazat úložiště“ a „Vynutit zastavení“ jsou zašedlé a Nastavení uvádí „Toto zařízení je spravováno“. Nastavení selže, pokud je v jednotce účet. Vypnutím zde to vrátíte zpět.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">Firmware této jednotky nemá službu zdroje médií HCN, takže tato oprava zde nic neudělá.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Odeberte z jednotky všechny účty.\n2. Připojte adb.\n3. Jednou spusťte tento příkaz:\n\n%1$s\n\nPak se sem vraťte. Přepínač se zapne sám.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Kopírovat příkaz</string>
+    <string name="device_specific_hcn_keep_alive_release">Vypnout</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplikace přestane být vlastníkem zařízení. Firmware ji může znovu zavřít.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">Systém odmítl odebrat vlastníka zařízení.</string>
+    <string name="external_power_grant_is_device_owner">Aplikace je vlastníkem zařízení, proto systém toto oprávnění ponechává. Nejdřív vypněte „Zabránit firmwaru v zavírání aplikace“ v části Nastavení konkrétního zařízení.</string>
     <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
     <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>

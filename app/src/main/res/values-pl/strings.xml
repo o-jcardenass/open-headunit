@@ -2033,6 +2033,12 @@
     <string name="device_specific_hcn_keep_alive_summary">Firmware zamyka aplikację przy innych mediach. Właściciel urządzenia to blokuje.</string>
     <string name="device_specific_hcn_keep_alive_help">Wykonaj raz polecenie adb, aby aplikacja została właścicielem urządzenia. System pomija wtedy jej wymuszone zatrzymanie. Wady: gdy opcja jest włączona, nie odinstalujesz aplikacji, „Wyczyść dane” i „Wymuś zatrzymanie” są wyszarzone, a Ustawienia pokazują „To urządzenie jest zarządzane”. Nie uda się, jeśli na jednostce jest konto. Wyłącz opcję tutaj, aby to cofnąć.</string>
     <string name="device_specific_hcn_keep_alive_unavailable">Firmware tej jednostki nie ma usługi źródła multimediów HCN, więc ta poprawka nic tu nie robi.</string>
+    <string name="device_specific_hcn_keep_alive_steps">1. Usuń wszystkie konta z jednostki.\n2. Połącz adb.\n3. Wykonaj raz to polecenie:\n\n%1$s\n\nPotem wróć tutaj. Przełącznik włączy się sam.</string>
+    <string name="device_specific_hcn_keep_alive_copy">Kopiuj polecenie</string>
+    <string name="device_specific_hcn_keep_alive_release">Wyłącz</string>
+    <string name="device_specific_hcn_keep_alive_release_message">Aplikacja przestaje być właścicielem urządzenia. Firmware może ją znów zamknąć.</string>
+    <string name="device_specific_hcn_keep_alive_release_failed">System odmówił usunięcia właściciela urządzenia.</string>
+    <string name="external_power_grant_is_device_owner">Aplikacja jest właścicielem urządzenia, więc system zachowuje to uprawnienie. Najpierw wyłącz „Nie pozwalaj firmware zamykać aplikacji” w sekcji „Ustawienia konkretnego urządzenia”.</string>
     <string name="carplay_native_wireless_listening">Bezprzewodowo: nasłuchiwanie</string>
     <string name="carplay_native_wireless_connected">Bezprzewodowo: połączono</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezprzewodowo: Android ukrywa adres MAC Bluetooth — wpisz adres Bluetooth w Ustawieniach</string>
