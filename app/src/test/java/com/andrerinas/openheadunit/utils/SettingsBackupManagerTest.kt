@@ -105,6 +105,7 @@ class SettingsBackupManagerTest {
             "raise-projection-during-call" to false,
             "car-signal-invert" to true,
             "dpi-floor-override" to true,
+            "dpi-portrait-override" to true,
             "dpi-auto-layout" to "ONE_APP",
             "hide-battery-level" to true,
             "use-aaudio-output" to true,
@@ -283,6 +284,7 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.importFromJson(context, json, applyTheme = false).changedKeys.isEmpty())
         assertFalse(SettingsBackupManager.requiresProjectionRestart(setOf("show-home-clock")))
         assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-auto-layout")))
+        assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-portrait-override")))
         assertEquals(1, JSONObject(json).getJSONObject("settings").length())
     }
 }
