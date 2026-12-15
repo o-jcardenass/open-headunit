@@ -57,6 +57,10 @@ object AnnouncedDensityPolicy {
         return cap
     }
 
+    /** The density a layout sketch draws: in portrait never past the limit, which no press sends past. */
+    fun sketchDensity(canvasW: Int, canvasH: Int, portrait: Boolean, d: Int): Int =
+        if (portrait) minOf(d, portraitOverrideLimit(canvasW, canvasH)) else d
+
     /**
      * The highest density a picker or Automatic may use: the touch cap in portrait, the HUIG floor otherwise.
      * Both read the canvas the phone lays out, so a stretched axis counts at its stretched size.
@@ -163,6 +167,16 @@ object AnnouncedDensityPolicy {
         if (floorOverride) return Decision(stored, stored, Reason.FLOOR_OVERRIDE)
         val heightBound = canvasH * 160 / HUIG_MIN_HEIGHT_DP < canvasW * 160 / HUIG_MIN_WIDTH_DP
         return Decision(max, stored, if (heightBound) Reason.HEIGHT_FLOOR else Reason.WIDTH_FLOOR)
+    }
+
+    enum class Note { NONE, CLAMPED, OVERRIDDEN, PORTRAIT_CLAMPED, PORTRAIT_OVERRIDDEN }
+
+    /** What the DPI screen says under a manual pick; null [picked] is Auto or a layout pick. */
+    fun noteFor(picked: Int?, d: Decision, portrait: Boolean): Note = when {
+        picked == null -> Note.NONE
+        d.reason == Reason.FLOOR_OVERRIDE -> if (portrait) Note.PORTRAIT_OVERRIDDEN else Note.OVERRIDDEN
+        d.announced != picked -> if (portrait) Note.PORTRAIT_CLAMPED else Note.CLAMPED
+        else -> Note.NONE
     }
 
     /** The fallback keeps the primary's dp canvas: its margins scale by the same width ratio. */

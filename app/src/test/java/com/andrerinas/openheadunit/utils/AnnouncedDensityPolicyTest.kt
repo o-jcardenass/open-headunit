@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.utils
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
 import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.Reason
 import com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset
+import com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.Note
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -409,6 +410,30 @@ class AnnouncedDensityPolicyTest {
             for (o in listOf(Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.LANDSCAPE_REVERSE))
                 assertFalse(o.name, AnnouncedDensityPolicy.projectsPortrait(o, held))
         }
+    }
+
+    @Test
+    fun `portrait override note state`() {
+        val capped = decide(300, small, 1080, 1920)
+        assertEquals(Note.PORTRAIT_CLAMPED, AnnouncedDensityPolicy.noteFor(300, capped, true))
+        val lifted = decide(300, small, 1080, 1920, portraitOverride = true)
+        assertEquals(Note.PORTRAIT_OVERRIDDEN, AnnouncedDensityPolicy.noteFor(300, lifted, true))
+        val high = decide(640, small, 1080, 1920, portraitOverride = true)
+        assertEquals(451, high.announced)
+        assertEquals(Note.PORTRAIT_OVERRIDDEN, AnnouncedDensityPolicy.noteFor(640, high, true))
+        val atCap = decide(236, small, 1080, 1920, portraitOverride = true)
+        assertEquals(Note.NONE, AnnouncedDensityPolicy.noteFor(236, atCap, true))
+        assertEquals(Note.NONE, AnnouncedDensityPolicy.noteFor(null, lifted, true))
+        assertEquals(Note.CLAMPED, AnnouncedDensityPolicy.noteFor(171, decide(171, small, 800, 480), false))
+        assertEquals(Note.OVERRIDDEN, AnnouncedDensityPolicy.noteFor(171, decide(171, small, 800, 480, floorOverride = true), false))
+    }
+
+    @Test
+    fun `the sketch draws the narrow layout above the cap and stops at the limit`() {
+        fun drawn(d: Int) = AnnouncedDensityPolicy.sketchDensity(864, 1920, true, d)
+        assertEquals(listOf(189, 300, 451), listOf(189, 300, 640).map { drawn(it) })
+        assertEquals(DisplayLayoutPolicy.Layout.PORTRAIT_NARROW, DisplayLayoutPolicy.layoutOf(864, 1920, drawn(300)))
+        assertEquals(640, AnnouncedDensityPolicy.sketchDensity(1920, 1080, false, 640))
     }
 
     @Test

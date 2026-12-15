@@ -142,6 +142,17 @@ class SettingsBackupManagerTest {
         assertEquals(-122.123456789, Settings(context).fixedSunriseLongitude, 0.0)
     }
 
+    @Test fun `each orientation writes and reads only its own DPI override`() {
+        for (portrait in listOf(true, false)) {
+            prefs.edit().clear().commit()
+            val settings = Settings(context)
+            settings.setDpiOverride(portrait, true)
+            assertEquals(setOf(if (portrait) "dpi-portrait-override" else "dpi-floor-override"), prefs.all.keys.filter { it.endsWith("-override") }.toSet())
+            assertTrue(settings.dpiOverride(portrait))
+            assertFalse(settings.dpiOverride(!portrait))
+        }
+    }
+
     @Test fun `an older backup's key mappings and gestures replace the newer ones`() {
         prefs.edit().clear()
             .putStringSet(Settings.KEY_BINDINGS, setOf("140=local:dim"))

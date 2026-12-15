@@ -599,6 +599,13 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("dpi-portrait-override", false)
         set(value) { prefs.edit().putBoolean("dpi-portrait-override", value).apply() }
 
+    /** The "Use anyway" flag of one orientation; neither orientation reads the other's. */
+    fun dpiOverride(portrait: Boolean): Boolean = if (portrait) dpiPortraitOverride else dpiFloorOverride
+
+    fun setDpiOverride(portrait: Boolean, value: Boolean) {
+        if (portrait) dpiPortraitOverride = value else dpiFloorOverride = value
+    }
+
     /** The wizard's screen size, a [SystemOptimizer.DisplaySizePreset] name; null until picked. */
     var displaySizePreset: String?
         get() = prefs.getString("display-size-preset", null)
