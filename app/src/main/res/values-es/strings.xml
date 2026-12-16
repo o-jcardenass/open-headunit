@@ -1300,6 +1300,9 @@
     <string name="duck_for_prompts">Bajar el volumen de otras apps en avisos</string>
     <string name="duck_for_prompts_summary">En un aviso de navegación, otras apps suenan más bajo en lugar de detenerse.</string>
     <string name="duck_for_prompts_help">Se aplica cuando solo suena un aviso de navegación. La música del teléfono sigue deteniendo otras apps. Algunas unidades centrales ignoran la petición de sonar más bajo, y la radio queda a todo volumen durante el aviso. Desactiva esta opción si ocurre.</string>
+    <string name="pause_for_other_apps">Pausar cuando suena otra app</string>
+    <string name="pause_for_other_apps_summary">Si suena otra app de la unidad central, se pausa la música del teléfono.</string>
+    <string name="pause_for_other_apps_help">Se aplica a la radio y a las apps de música de la unidad central. Toca reproducir en Android Auto para reanudar la música. Los sonidos breves y las llamadas no la pausan. Algunas unidades centrales toman el sonido un momento para su propio uso. Desactiva esta opción si tu música se detiene sin motivo.</string>
     <string name="playback_focus_mode_static_hint">Con el enfoque de audio estático activado, esto se aplica desde que se conecta el teléfono y dura toda la sesión, no solo mientras se reproduce audio.</string>
     <string name="boot_loop_paused_title">Inicio inalámbrico en pausa</string>
     <string name="boot_loop_paused_generic">Este dispositivo se reinició tres veces seguidas poco después de que Open Headunit activara la conexión inalámbrica, así que esta vez quedó desactivada. La conexión por USB sigue funcionando. Abre la app para volver a activarla.</string>

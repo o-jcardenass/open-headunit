@@ -1286,6 +1286,9 @@
     <string name="duck_for_prompts">Más alkalmazások halkítása utasításoknál</string>
     <string name="duck_for_prompts_summary">Navigációs utasítás alatt a többi alkalmazás halkabban szól, nem áll le.</string>
     <string name="duck_for_prompts_help">Akkor érvényes, ha csak navigációs utasítás szól. A telefon zenéje továbbra is leállítja a többi alkalmazást. Egyes fejegységek figyelmen kívül hagyják a halkítási kérést, így a rádió teljes hangerőn szól az utasítás alatt. Ha ez történik, kapcsolja ki.</string>
+    <string name="pause_for_other_apps">Szünet, ha más alkalmazás szól</string>
+    <string name="pause_for_other_apps_summary">Ha a fejegységen más alkalmazás elindul, a telefon zenéje szünetel.</string>
+    <string name="pause_for_other_apps_help">A rádióra és a fejegység zenei alkalmazásaira vonatkozik. A zene folytatásához nyomja meg a lejátszást az Android Auto alkalmazásban. A rövid hangok és a hívások nem szüneteltetik. Egyes fejegységek rövid időre lefoglalják a hangot saját célra. Kapcsolja ki, ha a zene ok nélkül leáll.</string>
     <string name="playback_focus_mode_static_hint">Ha a Statikus hangfókusz be van kapcsolva, ez attól a pillanattól érvényes, hogy a telefon csatlakozik, és az egész munkamenetben, nem csak lejátszás közben.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>

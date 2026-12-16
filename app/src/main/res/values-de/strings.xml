@@ -1306,6 +1306,9 @@
     <string name="duck_for_prompts">Andere Apps bei Ansagen leiser stellen</string>
     <string name="duck_for_prompts_summary">Bei einer Navigationsansage spielen andere Apps leiser, statt zu stoppen.</string>
     <string name="duck_for_prompts_help">Gilt nur, wenn allein eine Navigationsansage läuft. Musik vom Smartphone stoppt andere Apps weiterhin. Manche Headunits ignorieren die Bitte um leiseres Abspielen, daher bleibt das Radio während der Ansage in voller Lautstärke. Schalte dies aus, wenn das passiert.</string>
+    <string name="pause_for_other_apps">Pausieren, wenn eine andere App spielt</string>
+    <string name="pause_for_other_apps_summary">Spielt eine andere App der Headunit, pausiert die Musik vom Smartphone.</string>
+    <string name="pause_for_other_apps_help">Gilt für das Radio und für Musik-Apps auf der Headunit. Tippe in Android Auto auf Wiedergabe, um die Musik fortzusetzen. Kurze Töne und Anrufe pausieren sie nicht. Manche Headunits belegen den Ton kurz für eigene Zwecke. Schalte dies aus, wenn deine Musik ohne Grund stoppt.</string>
     <string name="playback_focus_mode_static_hint">Bei aktivem statischem Audiofokus gilt dies ab dem Moment, in dem sich das Smartphone verbindet, für die gesamte Sitzung und nicht nur während der Wiedergabe.</string>
     <string name="support">Problem melden</string>
     <string name="support_title">Problem melden</string>

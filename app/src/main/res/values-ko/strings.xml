@@ -1287,6 +1287,9 @@
     <string name="duck_for_prompts">안내 음성 중 다른 앱 볼륨 낮추기</string>
     <string name="duck_for_prompts_summary">내비게이션 안내 중에는 다른 앱이 멈추지 않고 작게 재생됩니다.</string>
     <string name="duck_for_prompts_help">내비게이션 안내 음성만 재생될 때 적용됩니다. 휴대전화의 음악은 계속 다른 앱을 중지시킵니다. 일부 헤드유닛은 볼륨을 낮추라는 요청을 무시해 안내 중에도 라디오가 원래 볼륨으로 나옵니다. 이런 경우 이 설정을 끄세요.</string>
+    <string name="pause_for_other_apps">다른 앱 재생 시 일시중지</string>
+    <string name="pause_for_other_apps_summary">헤드유닛의 다른 앱이 재생을 시작하면 휴대전화의 음악을 일시중지합니다.</string>
+    <string name="pause_for_other_apps_help">라디오와 헤드유닛의 음악 앱에 적용됩니다. 음악을 다시 시작하려면 Android Auto에서 재생을 누르세요. 짧은 소리와 통화는 음악을 일시중지하지 않습니다. 일부 헤드유닛은 자체 용도로 잠시 소리를 가져갑니다. 음악이 이유 없이 멈추면 이 설정을 끄세요.</string>
     <string name="playback_focus_mode_static_hint">\"오디오 포커스 고정\"을 켜면, 선택한 \"재생 중 다른 오디오 일시중지\" 설정이 오디오 재생 중뿐 아니라 휴대전화가 연결된 순간부터 Android Auto 연결이 끝날 때까지 적용됩니다.</string>
     <string name="boot_loop_paused_title">무선 연결 시작 일시중지</string>
     <string name="boot_loop_paused_generic">Open Headunit이 무선 연결을 시작한 직후 이 기기가 연속으로 세 번 다시 시작되어, 이번에는 무선 연결을 꺼 두었습니다. USB 연결은 계속 사용할 수 있습니다. 앱을 열어 무선 연결을 다시 켜세요.</string>

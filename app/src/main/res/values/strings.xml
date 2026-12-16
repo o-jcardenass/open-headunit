@@ -925,6 +925,9 @@
     <string name="duck_for_prompts">Lower Other Apps for Prompts</string>
     <string name="duck_for_prompts_summary">During a navigation prompt, other apps play quietly instead of stopping.</string>
     <string name="duck_for_prompts_help">Applies when only a navigation prompt plays. Music from the phone still stops other apps. Some headunits ignore the request to play quietly, so the radio stays at full volume during the prompt. Turn this off if that happens.</string>
+    <string name="pause_for_other_apps">Pause When Another App Plays</string>
+    <string name="pause_for_other_apps_summary">When another app on the headunit starts to play, music from the phone pauses.</string>
+    <string name="pause_for_other_apps_help">Applies to the radio and to music apps on the headunit. Press play in Android Auto to start the music again. Short sounds and calls do not pause it. Some headunits take the sound for a moment for their own use. Turn this off if your music stops for no reason.</string>
     <string name="playback_focus_mode_static_hint">With Static Audio Focus on, this applies from the moment the phone connects and lasts the whole session, rather than only while audio is playing.</string>
     <string name="separate_audio_streams">Separate Audio Streams</string>
     <string name="separate_audio_streams_description">Give the Media, Guidance and System Sounds channels their own output streams instead of one shared multimedia stream (may not work correctly on some devices).</string>

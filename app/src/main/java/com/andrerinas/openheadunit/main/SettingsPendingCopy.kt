@@ -42,6 +42,7 @@ class SettingsPendingCopy {
     var staticAudioFocus: Boolean? = null
     var playbackFocusMode: PlaybackFocusPolicy.Mode? = null
     var duckForPrompts: Boolean? = null
+    var pauseForOtherApps: Boolean? = null
     var useAacAudio: Boolean? = null
     var useAAudioOutput: Boolean? = null
     var attachHwDspEqualizer: Boolean? = null
@@ -157,6 +158,7 @@ class SettingsPendingCopy {
         staticAudioFocus = settings.staticAudioFocus
         playbackFocusMode = settings.playbackFocusMode
         duckForPrompts = settings.duckForPrompts
+        pauseForOtherApps = settings.pauseForOtherApps
         useAacAudio = settings.useAacAudio
         useAAudioOutput = settings.useAAudioOutput
         attachHwDspEqualizer = settings.attachHwDspEqualizer
@@ -286,6 +288,7 @@ class SettingsPendingCopy {
         staticAudioFocus != settings.staticAudioFocus ||
         playbackFocusMode != settings.playbackFocusMode ||
         duckForPrompts != settings.duckForPrompts ||
+        pauseForOtherApps != settings.pauseForOtherApps ||
         useAacAudio != settings.useAacAudio ||
         useAAudioOutput != settings.useAAudioOutput ||
         attachHwDspEqualizer != settings.attachHwDspEqualizer ||

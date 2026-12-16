@@ -1292,6 +1292,9 @@
     <string name="duck_for_prompts">Baixar outros apps nos avisos</string>
     <string name="duck_for_prompts_summary">Em um aviso de navegação, outros apps tocam mais baixo em vez de parar.</string>
     <string name="duck_for_prompts_help">Vale quando só um aviso de navegação toca. A música do smartphone ainda para os outros apps. Algumas centrais ignoram o pedido para tocar mais baixo, e o rádio fica em volume total durante o aviso. Desative esta opção se isso acontecer.</string>
+    <string name="pause_for_other_apps">Pausar quando outro app tocar</string>
+    <string name="pause_for_other_apps_summary">Quando outro app da central começa a tocar, a música do smartphone é pausada.</string>
+    <string name="pause_for_other_apps_help">Vale para o rádio e para apps de música da central. Toque em reproduzir no Android Auto para retomar a música. Sons curtos e chamadas não a pausam. Algumas centrais tomam o som por um instante para uso próprio. Desative esta opção se a música parar sem motivo.</string>
     <string name="playback_focus_mode_static_hint">Com o Foco de áudio estático ativado, isso vale desde o momento em que o smartphone se conecta e dura a sessão toda, e não só enquanto há áudio tocando.</string>
     <string name="boot_loop_paused_title">Início sem fio pausado</string>
     <string name="boot_loop_paused_generic">Este dispositivo reiniciou três vezes seguidas logo após o Open Headunit iniciar o modo sem fio, então ele foi deixado desativado desta vez. O USB continua funcionando. Abra o app para ativá-lo de novo.</string>

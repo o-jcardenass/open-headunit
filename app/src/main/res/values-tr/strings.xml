@@ -1285,6 +1285,9 @@
     <string name="duck_for_prompts">Yönlendirmelerde diğer uygulamaları kıs</string>
     <string name="duck_for_prompts_summary">Navigasyon yönlendirmesinde diğer uygulamalar durmak yerine kısık sesle çalar.</string>
     <string name="duck_for_prompts_help">Yalnızca bir navigasyon yönlendirmesi çalarken geçerlidir. Telefondaki müzik diğer uygulamaları yine durdurur. Bazı ana üniteler kısık çalma isteğini yok sayar, bu yüzden radyo yönlendirme sırasında tam sesle çalmaya devam eder. Bu olursa bu seçeneği kapatın.</string>
+    <string name="pause_for_other_apps">Başka uygulama çalınca duraklat</string>
+    <string name="pause_for_other_apps_summary">Ana ünitede başka bir uygulama çalmaya başlayınca telefondaki müzik duraklar.</string>
+    <string name="pause_for_other_apps_help">Radyo ve ana ünitedeki müzik uygulamaları için geçerlidir. Müziği yeniden başlatmak için Android Auto\'da oynat\'a basın. Kısa sesler ve aramalar müziği duraklatmaz. Bazı ana üniteler sesi kısa süre kendi kullanımı için alır. Müziğiniz nedensiz duruyorsa bu seçeneği kapatın.</string>
     <string name="playback_focus_mode_static_hint">Statik Ses Odağı açıkken bu, telefon bağlandığı andan itibaren geçerlidir ve yalnızca ses çalarken değil, oturum boyunca sürer.</string>
     <string name="boot_loop_paused_title">Kablosuz başlatma duraklatıldı</string>
     <string name="boot_loop_paused_generic">Bu cihaz, Open Headunit kablosuz bağlantıyı başlattıktan kısa süre sonra art arda üç kez yeniden başladı. Bu yüzden kablosuz bağlantı bu kez kapalı bırakıldı. USB çalışmaya devam eder. Yeniden açmak için uygulamayı açın.</string>

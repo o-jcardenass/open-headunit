@@ -848,6 +848,9 @@
     <string name="duck_for_prompts">Pelankan Aplikasi Lain saat Panduan</string>
     <string name="duck_for_prompts_summary">Saat panduan navigasi, aplikasi lain diputar pelan, bukan berhenti.</string>
     <string name="duck_for_prompts_help">Berlaku jika hanya panduan navigasi yang diputar. Musik dari ponsel tetap menghentikan aplikasi lain. Beberapa headunit mengabaikan permintaan untuk memutar pelan, sehingga radio tetap berbunyi keras saat panduan. Matikan opsi ini jika itu terjadi.</string>
+    <string name="pause_for_other_apps">Jeda Saat Aplikasi Lain Diputar</string>
+    <string name="pause_for_other_apps_summary">Saat aplikasi lain di headunit mulai diputar, musik dari ponsel dijeda.</string>
+    <string name="pause_for_other_apps_help">Berlaku untuk radio dan aplikasi musik di headunit. Tekan putar di Android Auto untuk memulai musik lagi. Suara singkat dan panggilan tidak menjedanya. Beberapa headunit mengambil suara sesaat untuk keperluannya sendiri. Matikan opsi ini jika musik Anda berhenti tanpa sebab.</string>
     <string name="playback_focus_mode_static_hint">Dengan Fokus Audio Statis aktif, pengaturan ini berlaku sejak ponsel terhubung dan berlangsung sepanjang sesi, bukan hanya saat audio sedang diputar.</string>
     <string name="separate_audio_streams">Pisahkan Aliran Audio</string>
     <string name="separate_audio_streams_description">Berikan saluran Media, Panduan, dan Suara Sistem aliran keluarannya masing-masing alih-alih satu aliran multimedia bersama (mungkin tidak berfungsi optimal pada beberapa perangkat).</string>

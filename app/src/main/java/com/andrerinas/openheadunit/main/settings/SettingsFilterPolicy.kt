@@ -35,7 +35,7 @@ object SettingsFilterPolicy {
         // Video
         "videoCodec", "narrowBandProfileCap", "debugVideoLowLatency",
         // Audio
-        "staticAudioFocus", "playbackFocusMode", "duckForPrompts", "playbackFocusModeStaticHint", "speedVolumeMode",
+        "staticAudioFocus", "playbackFocusMode", "duckForPrompts", "pauseForOtherApps", "playbackFocusModeStaticHint", "speedVolumeMode",
         "audioStreamSettings", "useAAudioOutput", "useAacAudio", "attachHwDspEqualizer",
         "syncMediaSessionAaMetadata", "autoResumePlaybackOnReconnect",
         "audioMatchingMode", "audioMatchingModeHint", "audioLatencyMultiplier", "audioQueueCapacity",

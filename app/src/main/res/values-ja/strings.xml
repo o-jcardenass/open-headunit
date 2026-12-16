@@ -1294,6 +1294,9 @@
     <string name="duck_for_prompts">案内中は他のアプリの音量を下げる</string>
     <string name="duck_for_prompts_summary">ナビの案内中、他のアプリは停止せずに小さい音量で再生されます。</string>
     <string name="duck_for_prompts_help">ナビの案内音声だけが再生されるときに適用されます。スマートフォンの音楽は、引き続き他のアプリを停止します。ヘッドユニットによっては音量を下げる要求を無視し、案内中もラジオが通常の音量で流れます。その場合は、この設定をオフにしてください。</string>
+    <string name="pause_for_other_apps">他のアプリの再生時に一時停止</string>
+    <string name="pause_for_other_apps_summary">ヘッドユニット上の他のアプリが再生を始めると、スマートフォンの音楽を一時停止します。</string>
+    <string name="pause_for_other_apps_help">ラジオやヘッドユニット上の音楽アプリに適用されます。音楽を再開するには、Android Auto で再生を押してください。短い音や通話では一時停止しません。ヘッドユニットによっては、独自の用途で一時的に音声を占有します。理由なく音楽が止まる場合は、この設定をオフにしてください。</string>
     <string name="playback_focus_mode_static_hint">「静的オーディオフォーカス」がオンの場合、この設定はスマートフォンの接続時から適用され、音声の再生中だけでなくセッション全体で続きます。</string>
     <string name="boot_loop_paused_title">ワイヤレス起動を一時停止しました</string>
     <string name="boot_loop_paused_generic">Open Headunitがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。USBは引き続き使用できます。オンに戻すには、アプリを開いてください。</string>

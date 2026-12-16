@@ -1288,6 +1288,9 @@
     <string name="duck_for_prompts">Scade volumul altor aplicații la indicații</string>
     <string name="duck_for_prompts_summary">La o indicație de navigare, alte aplicații se aud mai încet, nu se opresc.</string>
     <string name="duck_for_prompts_help">Se aplică doar când se aude numai o indicație de navigare. Muzica de pe telefon tot oprește alte aplicații. Unele unități auto ignoră cererea de a reda mai încet, așa că radioul rămâne la volum maxim în timpul indicației. Dezactivează această opțiune dacă se întâmplă asta.</string>
+    <string name="pause_for_other_apps">Pauză când rulează altă aplicație</string>
+    <string name="pause_for_other_apps_summary">Dacă redă altă aplicație de pe unitate, muzica telefonului face pauză.</string>
+    <string name="pause_for_other_apps_help">Se aplică radioului și aplicațiilor de muzică de pe unitatea auto. Apasă redare în Android Auto ca să pornești din nou muzica. Sunetele scurte și apelurile nu o pun pe pauză. Unele unități auto preiau sunetul pentru scurt timp, pentru uz propriu. Dezactivează această opțiune dacă muzica se oprește fără motiv.</string>
     <string name="playback_focus_mode_static_hint">Cu Focus audio static activat, aceasta se aplică din momentul în care se conectează telefonul și ține toată sesiunea, nu doar cât se redă sunet.</string>
     <string name="boot_loop_paused_title">Pornirea wireless a fost oprită</string>
     <string name="boot_loop_paused_generic">Dispozitivul a repornit de trei ori la rând, la scurt timp după ce Open Headunit a pornit conexiunea wireless, așa că wireless a fost lăsat dezactivat de data aceasta. USB funcționează în continuare. Deschide aplicația pentru a-l reactiva.</string>

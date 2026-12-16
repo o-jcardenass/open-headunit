@@ -1290,6 +1290,9 @@
     <string name="duck_for_prompts">Andere apps zachter zetten bij aanwijzingen</string>
     <string name="duck_for_prompts_summary">Bij een navigatieaanwijzing spelen andere apps zachter door.</string>
     <string name="duck_for_prompts_help">Geldt als alleen een navigatieaanwijzing speelt. Muziek van de telefoon stopt andere apps nog steeds. Sommige headunits negeren het verzoek om zachter te spelen, waardoor de radio tijdens de aanwijzing op volle sterkte blijft. Zet dit uit als dat gebeurt.</string>
+    <string name="pause_for_other_apps">Pauzeren als een andere app speelt</string>
+    <string name="pause_for_other_apps_summary">Start een andere app op de headunit, dan pauzeert de muziek van de telefoon.</string>
+    <string name="pause_for_other_apps_help">Geldt voor de radio en voor muziekapps op de headunit. Druk in Android Auto op afspelen om de muziek weer te starten. Korte geluiden en gesprekken pauzeren de muziek niet. Sommige headunits nemen het geluid even in gebruik voor zichzelf. Zet dit uit als je muziek zonder reden stopt.</string>
     <string name="playback_focus_mode_static_hint">Als Statische audiofocus aan staat, geldt dit vanaf het moment dat de telefoon verbinding maakt en tijdens de hele sessie, en niet alleen terwijl er audio speelt.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>

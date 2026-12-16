@@ -1292,6 +1292,9 @@
     <string name="duck_for_prompts">Hạ âm ứng dụng khác khi có hướng dẫn</string>
     <string name="duck_for_prompts_summary">Khi có hướng dẫn dẫn đường, ứng dụng khác phát nhỏ lại thay vì dừng.</string>
     <string name="duck_for_prompts_help">Áp dụng khi chỉ có hướng dẫn dẫn đường đang phát. Nhạc từ điện thoại vẫn dừng các ứng dụng khác. Một số đầu máy bỏ qua yêu cầu phát nhỏ, nên radio vẫn to hết cỡ trong lúc có hướng dẫn. Hãy tắt tùy chọn này nếu điều đó xảy ra.</string>
+    <string name="pause_for_other_apps">Tạm dừng khi ứng dụng khác phát</string>
+    <string name="pause_for_other_apps_summary">Khi ứng dụng khác trên đầu máy bắt đầu phát, nhạc từ điện thoại sẽ tạm dừng.</string>
+    <string name="pause_for_other_apps_help">Áp dụng cho radio và ứng dụng nhạc trên đầu máy. Nhấn phát trong Android Auto để phát nhạc lại. Âm thanh ngắn và cuộc gọi không làm nhạc tạm dừng. Một số đầu máy chiếm âm thanh trong chốc lát cho việc riêng. Hãy tắt tùy chọn này nếu nhạc của bạn dừng vô cớ.</string>
     <string name="playback_focus_mode_static_hint">Khi bật Tiêu điểm âm thanh tĩnh, chế độ này áp dụng từ lúc điện thoại kết nối và kéo dài suốt phiên, chứ không chỉ khi đang phát âm thanh.</string>
     <string name="boot_loop_paused_title">Đã tạm dừng khởi động không dây</string>
     <string name="boot_loop_paused_generic">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi Open Headunit bật chế độ không dây, nên lần này chế độ không dây được để tắt. USB vẫn hoạt động. Hãy mở ứng dụng để bật lại.</string>

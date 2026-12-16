@@ -1292,6 +1292,9 @@
     <string name="duck_for_prompts">Ztišit ostatní aplikace při pokynech</string>
     <string name="duck_for_prompts_summary">Při navigačním pokynu hrají ostatní aplikace tišeji, místo aby se zastavily.</string>
     <string name="duck_for_prompts_help">Platí, když zní jen navigační pokyn. Hudba z telefonu ostatní aplikace stále zastaví. Některá autorádia žádost o tišší přehrávání ignorují, takže rádio hraje během pokynu naplno. Pokud se to stane, tuto možnost vypněte.</string>
+    <string name="pause_for_other_apps">Pozastavit, když hraje jiná aplikace</string>
+    <string name="pause_for_other_apps_summary">Když začne hrát jiná aplikace v autorádiu, hudba z telefonu se pozastaví.</string>
+    <string name="pause_for_other_apps_help">Platí pro rádio a hudební aplikace v autorádiu. Hudbu spustíte znovu stisknutím přehrávání v Android Auto. Krátké zvuky a hovory ji nepozastaví. Některá autorádia si zvuk na chvíli vezmou pro vlastní potřebu. Pokud se vaše hudba zastavuje bez důvodu, tuto možnost vypněte.</string>
     <string name="playback_focus_mode_static_hint">Když je zapnuté Statické zvukové zaměření, platí to od připojení telefonu po celou relaci, ne jen během přehrávání zvuku.</string>
     <string name="boot_loop_paused_title">Bezdrátové spuštění pozastaveno</string>
     <string name="boot_loop_paused_generic">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co Open Headunit spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. USB funguje dál. Znovu ho zapnete v aplikaci.</string>

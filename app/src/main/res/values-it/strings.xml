@@ -1294,6 +1294,9 @@
     <string name="duck_for_prompts">Abbassa le altre app durante le indicazioni</string>
     <string name="duck_for_prompts_summary">Durante un\'indicazione di navigazione, le altre app abbassano il volume.</string>
     <string name="duck_for_prompts_help">Vale quando suona solo un\'indicazione di navigazione. La musica dal telefono ferma comunque le altre app. Alcune autoradio ignorano la richiesta di abbassare il volume, quindi la radio resta al massimo durante l\'indicazione. Disattiva questa opzione se succede.</string>
+    <string name="pause_for_other_apps">Pausa quando suona un\'altra app</string>
+    <string name="pause_for_other_apps_summary">Se parte un\'altra app dell\'autoradio, la musica del telefono va in pausa.</string>
+    <string name="pause_for_other_apps_help">Vale per la radio e per le app musicali dell\'autoradio. Premi play in Android Auto per riavviare la musica. I suoni brevi e le chiamate non la mettono in pausa. Alcune autoradio prendono l\'audio per un momento per uso proprio. Disattiva questa opzione se la musica si ferma senza motivo.</string>
     <string name="playback_focus_mode_static_hint">Con il focus audio statico attivo, questa impostazione vale dal momento in cui il telefono si connette e per tutta la sessione, non solo mentre l\'audio è in riproduzione.</string>
     <string name="boot_loop_paused_title">Avvio wireless in pausa</string>
     <string name="boot_loop_paused_generic">Questo dispositivo si è riavviato tre volte di fila poco dopo l\'avvio del wireless da parte di Open Headunit, quindi stavolta il wireless è rimasto disattivato. L\'USB funziona comunque. Apri l\'app per riattivarlo.</string>

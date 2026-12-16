@@ -1291,6 +1291,9 @@
     <string name="duck_for_prompts">Ścisz inne aplikacje podczas komunikatów</string>
     <string name="duck_for_prompts_summary">Podczas komunikatu nawigacji inne aplikacje grają ciszej zamiast się zatrzymać.</string>
     <string name="duck_for_prompts_help">Działa, gdy odtwarzany jest tylko komunikat nawigacji. Muzyka z telefonu nadal zatrzymuje inne aplikacje. Niektóre stacje multimedialne ignorują prośbę o cichsze granie, więc radio gra na pełnej głośności podczas komunikatu. Wyłącz tę opcję, jeśli tak się dzieje.</string>
+    <string name="pause_for_other_apps">Wstrzymaj, gdy gra inna aplikacja</string>
+    <string name="pause_for_other_apps_summary">Gdy w stacji zacznie grać inna aplikacja, muzyka z telefonu się wstrzymuje.</string>
+    <string name="pause_for_other_apps_help">Dotyczy radia i aplikacji muzycznych w stacji multimedialnej. Naciśnij odtwarzanie w Android Auto, aby wznowić muzykę. Krótkie dźwięki i połączenia jej nie wstrzymują. Niektóre stacje na chwilę przejmują dźwięk na własne potrzeby. Wyłącz tę opcję, jeśli muzyka zatrzymuje się bez powodu.</string>
     <string name="playback_focus_mode_static_hint">Gdy włączone jest Stałe skupienie dźwięku, ustawienie działa od połączenia telefonu przez całą sesję, a nie tylko podczas odtwarzania dźwięku.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">Wszystkie zgłoszenia w języku angielskim</string>

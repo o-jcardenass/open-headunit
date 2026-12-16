@@ -1301,6 +1301,9 @@
     <string name="duck_for_prompts">Bajar otras apps en los avisos</string>
     <string name="duck_for_prompts_summary">En un aviso de navegación, otras apps suenan más bajo en vez de pararse.</string>
     <string name="duck_for_prompts_help">Se aplica cuando solo suena un aviso de navegación. La música del móvil sigue parando otras apps. Algunas unidades ignoran la petición de sonar más bajo, y la radio sigue a todo volumen durante el aviso. Desactiva esta opción si ocurre.</string>
+    <string name="pause_for_other_apps">Pausar cuando suena otra app</string>
+    <string name="pause_for_other_apps_summary">Si otra app de la unidad empieza a sonar, se pausa la música del móvil.</string>
+    <string name="pause_for_other_apps_help">Se aplica a la radio y a las apps de música de la unidad. Pulsa reproducir en Android Auto para retomar la música. Los sonidos breves y las llamadas no la pausan. Algunas unidades se quedan con el sonido un momento para uso propio. Desactiva esta opción si tu música se para sin motivo.</string>
     <string name="playback_focus_mode_static_hint">Con el enfoque de audio estático activado, esto se aplica desde que se conecta el móvil y dura toda la sesión, no solo mientras suena el audio.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>

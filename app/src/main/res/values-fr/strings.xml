@@ -721,6 +721,9 @@
     <string name="duck_for_prompts">Baisser les autres applis pour les consignes</string>
     <string name="duck_for_prompts_summary">Pendant une consigne de navigation, les autres applis jouent plus bas.</string>
     <string name="duck_for_prompts_help">S\'applique quand seule une consigne de navigation est diffusée. La musique du téléphone arrête toujours les autres applis. Certains autoradios ignorent la demande de jouer plus bas, et la radio reste à plein volume pendant la consigne. Désactivez cette option dans ce cas.</string>
+    <string name="pause_for_other_apps">Pause quand une autre appli joue</string>
+    <string name="pause_for_other_apps_summary">Si une autre appli de l\'autoradio joue, la musique du téléphone se met en pause.</string>
+    <string name="pause_for_other_apps_help">S\'applique à la radio et aux applis de musique de l\'autoradio. Appuyez sur lecture dans Android Auto pour relancer la musique. Les sons courts et les appels ne la mettent pas en pause. Certains autoradios prennent le son un instant pour leur propre usage. Désactivez cette option si votre musique s\'arrête sans raison.</string>
     <string name="playback_focus_mode_static_hint">Avec le focus audio statique activé, cela s\'applique dès que le téléphone se connecte et dure toute la session, plutôt que seulement pendant la lecture audio.</string>
     <string name="separate_audio_streams">Séparer les flux audio</string>
     <string name="separate_audio_streams_description">Attribue aux canaux Multimédia, Guidage et Sons système leurs propres flux de sortie au lieu d\'un seul flux multimédia partagé (peut ne pas fonctionner correctement sur certains appareils).</string>

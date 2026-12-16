@@ -1288,6 +1288,9 @@
     <string name="duck_for_prompts">播报时降低其他应用音量</string>
     <string name="duck_for_prompts_summary">导航播报时，其他应用会降低音量播放，而不是停止。</string>
     <string name="duck_for_prompts_help">仅在只有导航播报时适用。手机上的音乐仍会停止其他应用。部分车机会忽略降低音量的请求，导致播报期间收音机仍保持原音量。出现这种情况时，请关闭此选项。</string>
+    <string name="pause_for_other_apps">其他应用播放时暂停</string>
+    <string name="pause_for_other_apps_summary">车机上的其他应用开始播放时，手机上的音乐会暂停。</string>
+    <string name="pause_for_other_apps_help">适用于收音机和车机上的音乐应用。要继续播放音乐，请在 Android Auto 中点按播放。短提示音和通话不会使其暂停。部分车机会短暂占用声音供自身使用。如果音乐无故停止，请关闭此选项。</string>
     <string name="playback_focus_mode_static_hint">开启“静态音频焦点”后，此设置从手机连接的那一刻起生效，并持续整个会话，而不是只在播放音频时生效。</string>
     <string name="boot_loop_paused_title">无线启动已暂停</string>
     <string name="boot_loop_paused_generic">Open Headunit 启动无线功能后不久，此设备连续重启了三次，因此这次没有开启无线功能。USB 仍可使用。打开应用即可重新开启。</string>

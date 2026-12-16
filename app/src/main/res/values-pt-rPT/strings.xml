@@ -849,6 +849,9 @@
     <string name="duck_for_prompts">Baixar outras aplicações nos avisos</string>
     <string name="duck_for_prompts_summary">Num aviso de navegação, as outras aplicações tocam mais baixo em vez de parar.</string>
     <string name="duck_for_prompts_help">Aplica-se quando só toca um aviso de navegação. A música do telemóvel continua a parar as outras aplicações. Algumas unidades ignoram o pedido para tocar mais baixo, e o rádio fica a todo o volume durante o aviso. Desative esta opção se isso acontecer.</string>
+    <string name="pause_for_other_apps">Pausar quando outra aplicação toca</string>
+    <string name="pause_for_other_apps_summary">Se outra aplicação da unidade tocar, a música do telemóvel faz pausa.</string>
+    <string name="pause_for_other_apps_help">Aplica-se ao rádio e às aplicações de música da unidade. Toque em reproduzir no Android Auto para retomar a música. Os sons curtos e as chamadas não a pausam. Algumas unidades ficam com o som por instantes para uso próprio. Desative esta opção se a música parar sem motivo.</string>
     <string name="playback_focus_mode_static_hint">Com o Foco de áudio estático ativo, isto aplica-se a partir do momento em que o telemóvel se liga e dura toda a sessão.</string>
     <string name="separate_audio_streams">Separar fluxos de áudio</string>
     <string name="separate_audio_streams_description">Atribui aos canais Multimédia, Orientação e Sons do sistema os seus próprios fluxos de saída, em vez de um fluxo multimédia partilhado (pode não funcionar corretamente em alguns dispositivos).</string>

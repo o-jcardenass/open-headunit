@@ -226,6 +226,7 @@ class SettingsFragment : Fragment() {
     private var pendingEnableAudioSink by pending::enableAudioSink
     private var pendingMapsAudioOnly by pending::mapsAudioOnly
     private var pendingDuckForPrompts by pending::duckForPrompts
+    private var pendingPauseForOtherApps by pending::pauseForOtherApps
     private var pendingStaticAudioFocus by pending::staticAudioFocus
     private var pendingPlaybackFocusMode by pending::playbackFocusMode
     private var pendingUseAacAudio by pending::useAacAudio
@@ -742,6 +743,7 @@ class SettingsFragment : Fragment() {
         pendingMapsAudioOnly?.let { if (it != settings.mapsAudioOnly) settings.mapsAudioOnly = it }
         pendingStaticAudioFocus?.let { if (it != settings.staticAudioFocus) settings.staticAudioFocus = it }
         pendingDuckForPrompts?.let { if (it != settings.duckForPrompts) settings.duckForPrompts = it }
+        pendingPauseForOtherApps?.let { if (it != settings.pauseForOtherApps) settings.pauseForOtherApps = it }
         // Re-picking the focus mode is the way back from a wrong verdict: AUTO learns that taking
         // system audio focus stops the phone's own playback and then stops asking for it, and two
         // tracks that happened to end quickly can teach it that wrongly.
@@ -2218,6 +2220,19 @@ class SettingsFragment : Fragment() {
                     searchKeywords = "duck lower quiet volume navigation prompt radio other apps",
                     onCheckedChanged = { isChecked ->
                         pendingDuckForPrompts = isChecked
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                ))
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "pauseForOtherApps",
+                    nameResId = R.string.pause_for_other_apps,
+                    descriptionResId = R.string.pause_for_other_apps_summary,
+                    helpResId = R.string.pause_for_other_apps_help,
+                    isChecked = pendingPauseForOtherApps ?: settings.pauseForOtherApps,
+                    searchKeywords = "pause stop radio music other apps focus bluetooth",
+                    onCheckedChanged = { isChecked ->
+                        pendingPauseForOtherApps = isChecked
                         checkChanges()
                         updateSettingsList()
                     }

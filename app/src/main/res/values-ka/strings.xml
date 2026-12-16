@@ -1213,6 +1213,9 @@
     <string name="duck_for_prompts">სხვა აპების დაწევა მითითებებისას</string>
     <string name="duck_for_prompts_summary">ნავიგაციის მითითებისას სხვა აპები ჩერდება კი არა, ჩუმად უკრავს.</string>
     <string name="duck_for_prompts_help">მოქმედებს, როცა მხოლოდ ნავიგაციის მითითება უკრავს. ტელეფონის მუსიკა სხვა აპებს მაინც აჩერებს. ზოგი მაგნიტოლა ჩუმად დაკვრის მოთხოვნას უგულებელყოფს და მითითებისას რადიო სრული ხმით რჩება. ასეთ შემთხვევაში გამორთეთ ეს პარამეტრი.</string>
+    <string name="pause_for_other_apps">პაუზა, როცა სხვა აპი უკრავს</string>
+    <string name="pause_for_other_apps_summary">როცა მაგნიტოლაზე სხვა აპი იწყებს დაკვრას, ტელეფონის მუსიკას პაუზა ეძლევა.</string>
+    <string name="pause_for_other_apps_help">ეხება რადიოს და მაგნიტოლას მუსიკის აპებს. მუსიკის ხელახლა დასაწყებად Android Auto-ში დააჭირეთ დაკვრას. მოკლე ხმები და ზარები მას პაუზაზე არ აყენებს. ზოგი მაგნიტოლა ხმას ცოტა ხნით საკუთარი საჭიროებისთვის იღებს. თუ მუსიკა უმიზეზოდ ჩერდება, გამორთეთ ეს პარამეტრი.</string>
     <string name="playback_focus_mode_static_hint">როცა სტატიკური აუდიო ფოკუსი ჩართულია, ეს ტელეფონის დაკავშირებიდან მოქმედებს და მთელ სესიას გრძელდება და არა მხოლოდ აუდიოს დაკვრისას.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>
