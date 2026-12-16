@@ -1774,6 +1774,11 @@ class Settings(private val context: Context) {
         )
         set(value) { prefs.edit().putInt("playback-focus-mode", value.value).apply() }
 
+    // Lets a navigation prompt that plays alone ask other apps to play quietly instead of stopping.
+    var duckForPrompts: Boolean
+        get() = prefs.getBoolean("duck-for-prompts", false)
+        set(value) { prefs.edit().putBoolean("duck-for-prompts", value).apply() }
+
     // What AUTO learned: taking system audio focus stops the phone's own playback on this head
     // unit, so stop asking for it. Remembered because the trial that finds it out costs the user a
     // couple of interrupted tracks, and there is no reason to pay that at every connect. Re-picking

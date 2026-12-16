@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.decoder.audio
 
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy.Mode
+import com.andrerinas.openheadunit.aap.protocol.Channel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -313,5 +314,28 @@ class PlaybackFocusPolicyTest {
         assertFalse(notifyLoss(audioSinkEnabled = false))
         assertFalse(notifyLoss(isLoopbackSession = true))
         assertFalse(notifyLoss(heldFocus = false))
+    }
+
+    // --- lowering other apps for prompts ---
+
+    private val transient = android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+    private val mayDuck = android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+
+    @Test
+    fun `a prompt alone is lowered for only when the flag is on`() {
+        val prompt = setOf(Channel.ID_AU1)
+        assertEquals(mayDuck, PlaybackFocusPolicy.playbackGain(true, prompt))
+        assertEquals(transient, PlaybackFocusPolicy.playbackGain(false, prompt))
+    }
+
+    @Test
+    fun `any other channel set takes the full transient gain`() {
+        val sets = listOf(
+            emptySet(), setOf(Channel.ID_AUD), setOf(Channel.ID_AU2),
+            setOf(Channel.ID_AU1, Channel.ID_AUD), setOf(Channel.ID_AU1, Channel.ID_AU2)
+        )
+        for (flag in listOf(false, true)) for (set in sets) {
+            assertEquals("flag=$flag set=$set", transient, PlaybackFocusPolicy.playbackGain(flag, set))
+        }
     }
 }

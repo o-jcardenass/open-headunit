@@ -18,6 +18,7 @@ class Settings {
     var enableAudioSink=true
     var attachHwDspEqualizer=false
     var playbackFocusMode=PlaybackFocusPolicy.Mode.ALWAYS
+    var duckForPrompts=false
     var playbackFocusSelfDefeating=false
     var mapsAudioOnly=false
     var usesCarAudioUsages=false
