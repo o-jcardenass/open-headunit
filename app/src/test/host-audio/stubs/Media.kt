@@ -91,6 +91,8 @@ open class AudioTrack(val stream:Int,rate:Int,channels:Int,encoding:Int,bytes:In
  val byteReplies=ConcurrentLinkedQueue<Int>()
  val samples=CopyOnWriteArrayList<Short>();val replies=ConcurrentLinkedQueue<Int>()
  init {replies.addAll(nextReplies);nextReplies=emptyList();created.add(this)}
+ // Android's write never throws on interrupt; a thrown sleep would look like a device failure and reopen the output.
+ private fun pace(){try{Thread.sleep(1)}catch(_:InterruptedException){Thread.currentThread().interrupt()}}
  class Builder {
   private var bytes=76800
   private var attributes=AudioAttributes()
@@ -102,17 +104,17 @@ open class AudioTrack(val stream:Int,rate:Int,channels:Int,encoding:Int,bytes:In
   fun build()=AudioTrack(attributes.legacyStream,48000,12,2,bytes,1)
  }
  fun setVolume(x:Float){};fun setStereoVolume(l:Float,r:Float){};fun setBufferSizeInFrames(x:Int):Int {check(android.os.Build.VERSION.SDK_INT>=24);bufferRequests.add(x);bufferHook?.invoke(x);bufferSizeInFrames=if(bufferCapacityInFrames<16)bufferCapacityInFrames else x.coerceIn(16,bufferCapacityInFrames);return bufferSizeInFrames};fun setStartThresholdInFrames(x:Int):Int {check(android.os.Build.VERSION.SDK_INT>=31);startThreshold=x;return x};fun play(){playState=3};fun pause(){playState=2};fun flush(){flushCalls++;if(!deferFlush){playbackHeadPosition=0;acceptedFrames=0}};fun stop(){playState=1};fun release(){closed=true}
- fun write(a:ShortArray,offset:Int,count:Int,mode:Int=0):Int {writeCalls++;lastWriteMode=mode;val n=writeHook?.invoke(a,offset,count) ?: if(blockWrites)0 else replies.poll()?:count;if(n>0){samples.addAll(a.slice(offset until offset+n));acceptedFrames+=n/2;if(advancePlayback)playbackHeadPosition+=n/2;Thread.sleep(1)};return n}
+ fun write(a:ShortArray,offset:Int,count:Int,mode:Int=0):Int {writeCalls++;lastWriteMode=mode;val n=writeHook?.invoke(a,offset,count) ?: if(blockWrites)0 else replies.poll()?:count;if(n>0){samples.addAll(a.slice(offset until offset+n));acceptedFrames+=n/2;if(advancePlayback)playbackHeadPosition+=n/2;pace()};return n}
  fun write(a:ByteBuffer,count:Int,mode:Int):Int {
   check(android.os.Build.VERSION.SDK_INT>=21)
   check(a.isDirect && a.order()==java.nio.ByteOrder.nativeOrder())
   byteBufferWriteCalls++;lastWriteMode=mode
   val freeBytes=(bufferSizeInFrames-(acceptedFrames-playbackHeadPosition)).coerceAtLeast(0)*4
   val n=if(blockWrites)0 else byteReplies.poll()?:minOf(count,freeBytes)
-  if(n>0){repeat(n/2){samples.add(a.short)};acceptedFrames+=n/4;if(advancePlayback)playbackHeadPosition+=n/4;Thread.sleep(1)}
+  if(n>0){repeat(n/2){samples.add(a.short)};acceptedFrames+=n/4;if(advancePlayback)playbackHeadPosition+=n/4;pace()}
   return n
  }
- fun write(a:ByteArray,offset:Int,count:Int,mode:Int=0):Int {Thread.sleep(1);return count}
+ fun write(a:ByteArray,offset:Int,count:Int,mode:Int=0):Int {pace();return count}
 }
 class MediaFormat {private val map=mutableMapOf<String,Any>();fun setInteger(k:String,v:Int){map[k]=v};fun getInteger(k:String)=map[k] as Int;fun setByteBuffer(k:String,v:ByteBuffer){map[k]=v};fun containsKey(k:String)=map.containsKey(k);companion object {const val KEY_IS_ADTS="is-adts";const val KEY_AAC_PROFILE="aac-profile";const val KEY_MAX_INPUT_SIZE="max-input-size";const val KEY_SAMPLE_RATE="sample-rate";const val KEY_CHANNEL_COUNT="channel-count";fun createAudioFormat(mime:String,rate:Int,ch:Int)=MediaFormat().apply{setInteger(KEY_SAMPLE_RATE,rate);setInteger(KEY_CHANNEL_COUNT,ch)}} }
 object MediaCodecInfo {object CodecProfileLevel{const val AACObjectLC=2}}
