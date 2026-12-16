@@ -1285,6 +1285,9 @@
     <string name="playback_focus_mode_always">始终</string>
     <string name="playback_focus_mode_never">从不</string>
     <string name="playback_focus_mode_help">自动：Android Auto 播放音频时，暂停车机上的其他播放器（例如收音机）。如果发现这样做反而停掉了手机自身的播放（车机是手机的蓝牙扬声器时会出现这种情况），则不再暂停，并记住这一点。再次选择此模式可让它重新尝试一次。\n\n始终：Android Auto 播放时始终暂停其他音频。如果开启蓝牙后音乐在一两秒后停止，请切换回“自动”。\n\n从不：从不干预系统音频焦点。车机上的其他音频可能会在 Android Auto 之上继续播放。</string>
+    <string name="duck_for_prompts">播报时降低其他应用音量</string>
+    <string name="duck_for_prompts_summary">导航播报时，其他应用会降低音量播放，而不是停止。</string>
+    <string name="duck_for_prompts_help">仅在只有导航播报时适用。手机上的音乐仍会停止其他应用。部分车机会忽略降低音量的请求，导致播报期间收音机仍保持原音量。出现这种情况时，请关闭此选项。</string>
     <string name="playback_focus_mode_static_hint">开启“静态音频焦点”后，此设置从手机连接的那一刻起生效，并持续整个会话，而不是只在播放音频时生效。</string>
     <string name="boot_loop_paused_title">无线启动已暂停</string>
     <string name="boot_loop_paused_generic">Open Headunit 启动无线功能后不久，此设备连续重启了三次，因此这次没有开启无线功能。USB 仍可使用。打开应用即可重新开启。</string>

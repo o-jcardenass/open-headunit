@@ -1284,6 +1284,9 @@
     <string name="playback_focus_mode_always">항상</string>
     <string name="playback_focus_mode_never">사용 안 함</string>
     <string name="playback_focus_mode_help">자동: Android Auto 오디오가 재생되는 동안 헤드유닛의 다른 플레이어(예: 라디오)를 일시중지합니다. 헤드유닛이 휴대전화의 블루투스 스피커로 연결된 경우, 이 동작이 오히려 휴대전화의 재생을 멈추게 할 수 있습니다. 이 문제가 감지되면 이후에는 다른 오디오를 일시중지하지 않습니다. 다시 시도하려면 이 모드를 다시 선택하세요.\n\n항상: Android Auto 재생 중에는 항상 다른 오디오를 일시중지합니다. 블루투스를 켰을 때마다 음악이 1~2초 후에 멈추면 자동 모드로 되돌리세요.\n\n사용 안 함: 시스템 오디오 포커스를 변경하지 않습니다. 헤드유닛의 다른 오디오가 Android Auto 오디오와 동시에 계속 재생될 수 있습니다.</string>
+    <string name="duck_for_prompts">안내 음성 중 다른 앱 볼륨 낮추기</string>
+    <string name="duck_for_prompts_summary">내비게이션 안내 중에는 다른 앱이 멈추지 않고 작게 재생됩니다.</string>
+    <string name="duck_for_prompts_help">내비게이션 안내 음성만 재생될 때 적용됩니다. 휴대전화의 음악은 계속 다른 앱을 중지시킵니다. 일부 헤드유닛은 볼륨을 낮추라는 요청을 무시해 안내 중에도 라디오가 원래 볼륨으로 나옵니다. 이런 경우 이 설정을 끄세요.</string>
     <string name="playback_focus_mode_static_hint">\"오디오 포커스 고정\"을 켜면, 선택한 \"재생 중 다른 오디오 일시중지\" 설정이 오디오 재생 중뿐 아니라 휴대전화가 연결된 순간부터 Android Auto 연결이 끝날 때까지 적용됩니다.</string>
     <string name="boot_loop_paused_title">무선 연결 시작 일시중지</string>
     <string name="boot_loop_paused_generic">Open Headunit이 무선 연결을 시작한 직후 이 기기가 연속으로 세 번 다시 시작되어, 이번에는 무선 연결을 꺼 두었습니다. USB 연결은 계속 사용할 수 있습니다. 앱을 열어 무선 연결을 다시 켜세요.</string>

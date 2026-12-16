@@ -1291,6 +1291,9 @@
     <string name="playback_focus_mode_always">Sempre</string>
     <string name="playback_focus_mode_never">Mai</string>
     <string name="playback_focus_mode_help">Automatico: Mette in pausa un altro player dell\'autoradio (ad esempio la radio) mentre si sente l\'audio di Android Auto. Se si scopre che ferma invece la riproduzione del telefono, cosa che accade quando l\'autoradio è l\'altoparlante Bluetooth del telefono, smette di farlo e lo ricorda. Scegli di nuovo questa modalità per farle riprovare una volta.\n\nSempre: Mette sempre in pausa gli altri audio mentre si sente Android Auto. Se la musica si ferma dopo un secondo o due quando il Bluetooth è attivo, torna ad Automatico.\n\nMai: Non tocca mai il focus audio del sistema. Gli altri audio dell\'autoradio possono continuare a suonare sopra Android Auto.</string>
+    <string name="duck_for_prompts">Abbassa le altre app durante le indicazioni</string>
+    <string name="duck_for_prompts_summary">Durante un\'indicazione di navigazione, le altre app abbassano il volume.</string>
+    <string name="duck_for_prompts_help">Vale quando suona solo un\'indicazione di navigazione. La musica dal telefono ferma comunque le altre app. Alcune autoradio ignorano la richiesta di abbassare il volume, quindi la radio resta al massimo durante l\'indicazione. Disattiva questa opzione se succede.</string>
     <string name="playback_focus_mode_static_hint">Con il focus audio statico attivo, questa impostazione vale dal momento in cui il telefono si connette e per tutta la sessione, non solo mentre l\'audio è in riproduzione.</string>
     <string name="boot_loop_paused_title">Avvio wireless in pausa</string>
     <string name="boot_loop_paused_generic">Questo dispositivo si è riavviato tre volte di fila poco dopo l\'avvio del wireless da parte di Open Headunit, quindi stavolta il wireless è rimasto disattivato. L\'USB funziona comunque. Apri l\'app per riattivarlo.</string>

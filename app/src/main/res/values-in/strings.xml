@@ -845,6 +845,9 @@
     <string name="playback_focus_mode_always">Selalu</string>
     <string name="playback_focus_mode_never">Tidak Pernah</string>
     <string name="playback_focus_mode_help">Otomatis: Menjeda pemutar lain di headunit (misalnya radio) saat audio Android Auto diputar. Jika hal itu justru menghentikan pemutaran di ponsel Anda (terjadi saat headunit berfungsi sebagai speaker Bluetooth ponsel), sistem akan berhenti melakukannya dan mengingatnya. Pilih mode ini lagi untuk mencobanya sekali lagi.\n\nSelalu: Selalu menjeda audio lain saat Android Auto diputar. Jika musik Anda berhenti setelah satu atau dua detik setiap kali Bluetooth aktif, beralihlah kembali ke Otomatis.\n\nTidak Pernah: Tidak pernah menyentuh fokus audio sistem. Audio lain di headunit mungkin tetap diputar bersamaan dengan Android Auto.</string>
+    <string name="duck_for_prompts">Pelankan Aplikasi Lain saat Panduan</string>
+    <string name="duck_for_prompts_summary">Saat panduan navigasi, aplikasi lain diputar pelan, bukan berhenti.</string>
+    <string name="duck_for_prompts_help">Berlaku jika hanya panduan navigasi yang diputar. Musik dari ponsel tetap menghentikan aplikasi lain. Beberapa headunit mengabaikan permintaan untuk memutar pelan, sehingga radio tetap berbunyi keras saat panduan. Matikan opsi ini jika itu terjadi.</string>
     <string name="playback_focus_mode_static_hint">Dengan Fokus Audio Statis aktif, pengaturan ini berlaku sejak ponsel terhubung dan berlangsung sepanjang sesi, bukan hanya saat audio sedang diputar.</string>
     <string name="separate_audio_streams">Pisahkan Aliran Audio</string>
     <string name="separate_audio_streams_description">Berikan saluran Media, Panduan, dan Suara Sistem aliran keluarannya masing-masing alih-alih satu aliran multimedia bersama (mungkin tidak berfungsi optimal pada beberapa perangkat).</string>

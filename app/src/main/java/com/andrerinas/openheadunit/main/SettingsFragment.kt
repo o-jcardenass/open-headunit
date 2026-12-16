@@ -225,6 +225,7 @@ class SettingsFragment : Fragment() {
     private var pendingBluetoothAnnounceSkip by pending::bluetoothAnnounceSkip
     private var pendingEnableAudioSink by pending::enableAudioSink
     private var pendingMapsAudioOnly by pending::mapsAudioOnly
+    private var pendingDuckForPrompts by pending::duckForPrompts
     private var pendingStaticAudioFocus by pending::staticAudioFocus
     private var pendingPlaybackFocusMode by pending::playbackFocusMode
     private var pendingUseAacAudio by pending::useAacAudio
@@ -740,6 +741,7 @@ class SettingsFragment : Fragment() {
         pendingEnableAudioSink?.let { if (it != settings.enableAudioSink) settings.enableAudioSink = it }
         pendingMapsAudioOnly?.let { if (it != settings.mapsAudioOnly) settings.mapsAudioOnly = it }
         pendingStaticAudioFocus?.let { if (it != settings.staticAudioFocus) settings.staticAudioFocus = it }
+        pendingDuckForPrompts?.let { if (it != settings.duckForPrompts) settings.duckForPrompts = it }
         // Re-picking the focus mode is the way back from a wrong verdict: AUTO learns that taking
         // system audio focus stops the phone's own playback and then stops asking for it, and two
         // tracks that happened to end quickly can teach it that wrongly.
@@ -939,6 +941,7 @@ class SettingsFragment : Fragment() {
                           pendingMapsAudioOnly != settings.mapsAudioOnly ||
                           pendingStaticAudioFocus != settings.staticAudioFocus ||
                           pendingPlaybackFocusMode != settings.playbackFocusMode ||
+                          pendingDuckForPrompts != settings.duckForPrompts ||
                           pendingUseAacAudio != settings.useAacAudio ||
                           pendingUseAAudioOutput != settings.useAAudioOutput ||
                           pendingAttachHwDspEqualizer != settings.attachHwDspEqualizer ||
@@ -2203,6 +2206,23 @@ class SettingsFragment : Fragment() {
                     updateSettingsList()
                 }
             ))
+
+            // Only the dynamic path asks for it, and NEVER does not ask at all.
+            if (pendingStaticAudioFocus != true && currentMode != PlaybackFocusPolicy.Mode.NEVER) {
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "duckForPrompts",
+                    nameResId = R.string.duck_for_prompts,
+                    descriptionResId = R.string.duck_for_prompts_summary,
+                    helpResId = R.string.duck_for_prompts_help,
+                    isChecked = pendingDuckForPrompts ?: settings.duckForPrompts,
+                    searchKeywords = "duck lower quiet volume navigation prompt radio other apps",
+                    onCheckedChanged = { isChecked ->
+                        pendingDuckForPrompts = isChecked
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                ))
+            }
 
             // The help above is written for the dynamic path, which takes focus only while
             // audio plays. Static mode takes it for the whole session, so say so rather than

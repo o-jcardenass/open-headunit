@@ -1289,6 +1289,9 @@
     <string name="playback_focus_mode_always">Sempre</string>
     <string name="playback_focus_mode_never">Nunca</string>
     <string name="playback_focus_mode_help">Automático: Pausa outro player da central (por exemplo, o rádio) enquanto o áudio do Android Auto toca. Se isso acabar parando a reprodução do próprio smartphone, o que acontece quando a central é o alto-falante Bluetooth do smartphone, ele deixa de pausar e guarda essa informação. Escolha este modo de novo para tentar mais uma vez.\n\nSempre: Sempre pausa outros áudios enquanto o Android Auto toca. Se a música parar após um ou dois segundos sempre que o Bluetooth estiver ativado, volte para Automático.\n\nNunca: Nunca mexe no foco de áudio do sistema. Outros áudios da central podem continuar tocando sobre o Android Auto.</string>
+    <string name="duck_for_prompts">Baixar outros apps nos avisos</string>
+    <string name="duck_for_prompts_summary">Em um aviso de navegação, outros apps tocam mais baixo em vez de parar.</string>
+    <string name="duck_for_prompts_help">Vale quando só um aviso de navegação toca. A música do smartphone ainda para os outros apps. Algumas centrais ignoram o pedido para tocar mais baixo, e o rádio fica em volume total durante o aviso. Desative esta opção se isso acontecer.</string>
     <string name="playback_focus_mode_static_hint">Com o Foco de áudio estático ativado, isso vale desde o momento em que o smartphone se conecta e dura a sessão toda, e não só enquanto há áudio tocando.</string>
     <string name="boot_loop_paused_title">Início sem fio pausado</string>
     <string name="boot_loop_paused_generic">Este dispositivo reiniciou três vezes seguidas logo após o Open Headunit iniciar o modo sem fio, então ele foi deixado desativado desta vez. O USB continua funcionando. Abra o app para ativá-lo de novo.</string>
