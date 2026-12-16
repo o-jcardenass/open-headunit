@@ -14,9 +14,13 @@ class AudioManager {
     fun interface OnAudioFocusChangeListener { fun onAudioFocusChange(change: Int) }
     val focus = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Any, Boolean>())
     val requestThreads = CopyOnWriteArrayList<String>()
+    val gains = CopyOnWriteArrayList<Int>()
+    var denyGain: ((Int) -> Boolean)? = null
     var onRequest: (() -> Unit)? = null
     var onAbandon: (() -> Unit)? = null
     private fun grant(listener: OnAudioFocusChangeListener, gain: Int): Int {
+        gains.add(gain)
+        if (denyGain?.invoke(gain) == true) return AUDIOFOCUS_REQUEST_FAILED
         if (gain == AUDIOFOCUS_GAIN) {
             focus.filter { it !== listener }.forEach { old ->
                 focus.remove(old)
