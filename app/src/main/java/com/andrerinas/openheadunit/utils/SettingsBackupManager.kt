@@ -215,6 +215,7 @@ object SettingsBackupManager {
         // PlaybackFocusPolicy.Mode.fromInt, which falls back to AUTO for anything out of range.
         "playback-focus-mode" to ValueType.INT,
         "duck-for-prompts" to ValueType.BOOLEAN,
+        "pause-for-other-apps" to ValueType.BOOLEAN,
         // Same reasoning: read through MediaKeyRoutingPolicy.Mode.fromInt, which falls back to
         // ALWAYS for anything out of range.
         "media-key-routing" to ValueType.INT,

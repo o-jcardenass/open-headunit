@@ -859,9 +859,9 @@ class AapTransport(
         }
         // Asked lazily: the session is still connecting here, so the endpoint that decides
         // isLoopbackSession is not readable yet.
-        aapAudio = AapAudio(audioDecoder, audioManager, settings) {
-            App.provide(context).commManager.isLoopbackSession
-        }
+        aapAudio = AapAudio(audioDecoder, audioManager, settings,
+            isLoopbackSession = { App.provide(context).commManager.isLoopbackSession },
+            pausePhoneMedia = ::pausePhoneMedia)
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.
@@ -1584,6 +1584,12 @@ class AapTransport(
             AppLog.e("Handshake failed with exception", e)
             return false
         }
+    }
+
+    /** Sent straight to the phone: user key bindings and media key routing must not change it. */
+    fun pausePhoneMedia() {
+        send(KeyEvent.KEYCODE_MEDIA_PAUSE, true)
+        send(KeyEvent.KEYCODE_MEDIA_PAUSE, false)
     }
 
     fun send(keyCode: Int, isPress: Boolean) {

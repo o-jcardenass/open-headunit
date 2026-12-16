@@ -18,16 +18,27 @@ class AudioManager {
     var denyGain: ((Int) -> Boolean)? = null
     var onRequest: (() -> Unit)? = null
     var onAbandon: (() -> Unit)? = null
+    // Android drops a queued loss when its listener was abandoned before delivery.
+    private val abandons = java.util.concurrent.ConcurrentHashMap<Any, Int>()
+    private fun abandoned(listener: Any?) { if (listener != null) abandons.merge(listener, 1, Int::plus) }
+    private fun deliver(old: Any, change: Int) {
+        val seen = abandons[old] ?: 0
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if ((abandons[old] ?: 0) == seen) (old as OnAudioFocusChangeListener).onAudioFocusChange(change)
+        }
+    }
     private fun grant(listener: OnAudioFocusChangeListener, gain: Int): Int {
         gains.add(gain)
         if (denyGain?.invoke(gain) == true) return AUDIOFOCUS_REQUEST_FAILED
         if (gain == AUDIOFOCUS_GAIN) {
             focus.filter { it !== listener }.forEach { old ->
                 focus.remove(old)
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    (old as OnAudioFocusChangeListener).onAudioFocusChange(AUDIOFOCUS_LOSS)
-                }
+                deliver(old, AUDIOFOCUS_LOSS)
             }
+        }
+        else focus.filter { it !== listener }.forEach { old ->
+            val loss = if (gain == AUDIOFOCUS_GAIN_TRANSIENT) -2 else -3
+            deliver(old, loss)
         }
         focus.add(listener); return 1
     }
@@ -38,8 +49,8 @@ class AudioManager {
     fun requestAudioFocus(listener: OnAudioFocusChangeListener, stream: Int, gain: Int): Int {
         requestThreads.add(Thread.currentThread().name); onRequest?.invoke(); return grant(listener, gain)
     }
-    fun abandonAudioFocusRequest(request: AudioFocusRequest): Int { focus.remove(request.listener); onAbandon?.invoke(); return 1 }
-    fun abandonAudioFocus(listener: OnAudioFocusChangeListener?): Int { if (listener != null) focus.remove(listener); onAbandon?.invoke(); return 1 }
+    fun abandonAudioFocusRequest(request: AudioFocusRequest): Int { focus.remove(request.listener); abandoned(request.listener); onAbandon?.invoke(); return 1 }
+    fun abandonAudioFocus(listener: OnAudioFocusChangeListener?): Int { if (listener != null) { focus.remove(listener); abandoned(listener) }; onAbandon?.invoke(); return 1 }
 }
 class AudioFocusRequest(val listener: AudioManager.OnAudioFocusChangeListener, val gain: Int) {
     class Builder(private val gain: Int) {

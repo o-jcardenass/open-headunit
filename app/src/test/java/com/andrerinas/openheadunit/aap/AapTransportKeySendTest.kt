@@ -79,4 +79,13 @@ class AapTransportKeySendTest {
         assertEquals(0, w.sent.size)
         assertEquals(listOf<String?>(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE), w.broadcasts)
     }
+
+    @Test fun pausePhoneMediaSendsPauseDownThenUp() {
+        val w = Wire()
+        w.transport.pausePhoneMedia()
+        val order = org.mockito.Mockito.inOrder(w.transport)
+        order.verify(w.transport).send(KeyEvent.KEYCODE_MEDIA_PAUSE, true)
+        order.verify(w.transport).send(KeyEvent.KEYCODE_MEDIA_PAUSE, false)
+        assertEquals(2, w.sent.size)
+    }
 }

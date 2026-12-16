@@ -49,6 +49,8 @@ fun main() {
     duckForPromptsRegression()
     duckUpgradeAfterLossRegression()
     duckUpgradeLatchAndDenialRegression()
+    pauseSwitchOffBaselineRegression()
+    pauseForOtherAppRegression()
     staticSessionFocusRegression()
     protocolFocusIdentityRegression()
     throwingSessionClosureRegression()
@@ -1264,6 +1266,61 @@ private fun duckUpgradeLatchAndDenialRegression() {
     }
 }
 
+private fun pauseSwitchOffBaselineRegression() {
+    val handler = android.os.Handler
+    val originalClock = SystemClock.offsetMs
+    val noop = AudioManager.OnAudioFocusChangeListener {}
+    for (api in listOf(16, 33)) {
+        android.os.Build.VERSION.SDK_INT = api; handler.reset()
+        val decoder = AudioDecoder(); val manager = AudioManager()
+        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+            com.andrerinas.openheadunit.utils.Settings().apply {
+                playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS; duckForPrompts = true })
+        try {
+            decoder.start(4, 3, 48000, 16, 2); decoder.start(6, 3, 48000, 16, 2)
+            audio.preparePlayback(4); handler.runAll()
+            SystemClock.offsetMs = originalClock + 6000
+            audio.preparePlayback(6); handler.runAll()
+            audio.postProtocolFocusChange(3, 1, noop); handler.runAll()
+            audio.postProtocolFocusChange(3, 4, noop); handler.runAll()
+            manager.requestAudioFocus(AudioManager.OnAudioFocusChangeListener {}, 3, 1); handler.runAll()
+            audio.preparePlayback(6); handler.runAll()
+            // Recorded before the pause switch existed; the switch off must not change a request.
+            check(manager.gains.toList() == listOf(3, 2, 1, 2, 1)) { "switch off changed focus requests: ${manager.gains}" }
+            println("PASS switch off leaves the focus requests as before on API $api")
+        } finally {
+            SystemClock.offsetMs = originalClock
+            audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset()
+        }
+    }
+    // The radio takes focus 6 s after the media Start; then the phone releases its protocol focus.
+    for (api in listOf(16, 33)) for (switchOn in listOf(false, true)) {
+        android.os.Build.VERSION.SDK_INT = api; handler.reset()
+        val decoder = AudioDecoder(); val manager = AudioManager(); val radio = OtherApp(); var pauses = 0
+        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
+            com.andrerinas.openheadunit.utils.Settings().apply {
+                playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS; duckForPrompts = true
+                pauseForOtherApps = switchOn }, pausePhoneMedia = { pauses++ })
+        try {
+            decoder.start(6, 3, 48000, 16, 2)
+            audio.preparePlayback(6); handler.runAll()
+            SystemClock.offsetMs = originalClock + 6000
+            manager.requestAudioFocus(radio, 3, 1); handler.runAll()
+            val before = manager.gains.size
+            audio.postProtocolFocusChange(3, 4, noop); handler.runAll()
+            val after = manager.gains.drop(before)
+            check(after == (if (switchOn) emptyList() else listOf(2)) && pauses == (if (switchOn) 1 else 0)) {
+                "switchOn=$switchOn api=$api: requests after release $after, pauses $pauses"
+            }
+            println("PASS pause switch ${if (switchOn) "on" else "off"} decides the request after a protocol release on API $api")
+        } finally {
+            SystemClock.offsetMs = originalClock
+            audio.releaseAllFocus(); handler.runAll(); decoder.stop(); handler.reset()
+        }
+    }
+    android.os.Build.VERSION.SDK_INT = 33
+}
+
 private fun staticSessionFocusRegression() {
     val handler = android.os.Handler
     for (api in listOf(16, 19, 25, 33)) {
@@ -1771,4 +1828,104 @@ private fun aacHealthySyncProgressRegression(sdk: Int) {
     } finally {
         finish(track); Build.VERSION.SDK_INT = originalSdk; SystemClock.offsetMs = 0
     }
+}
+
+private class OtherApp : AudioManager.OnAudioFocusChangeListener {
+    val heard = java.util.ArrayList<Int>()
+    override fun onAudioFocusChange(change: Int) { heard.add(change) }
+}
+
+private fun pauseForOtherAppRegression() {
+    val handler = android.os.Handler
+    val clock = SystemClock.offsetMs
+    val noop = AudioManager.OnAudioFocusChangeListener {}
+    var failures = 0
+    class Rig(api: Int, channel: Int = 6, configure: com.andrerinas.openheadunit.utils.Settings.() -> Unit = {}) {
+        val decoder = AudioDecoder(); val manager = AudioManager(); val other = OtherApp(); var pauses = 0
+        val settings = com.andrerinas.openheadunit.utils.Settings().apply { pauseForOtherApps = true; configure() }
+        val audio: com.andrerinas.openheadunit.aap.AapAudio
+        init {
+            Build.VERSION.SDK_INT = api; handler.reset()
+            audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings, pausePhoneMedia = { pauses++ })
+            audio.noteSinkCodec(channel, 1); audio.precreateAudioTrack(channel)
+            audio.preparePlayback(channel); handler.runAll()
+        }
+        fun later(ms: Long) { SystemClock.offsetMs += ms }
+        fun protocol(type: Int) = audio.postProtocolFocusChange(3, type, noop)
+        fun otherTakes(gain: Int) { manager.requestAudioFocus(other, 3, gain); handler.runAll() }
+    }
+    fun case(name: String, rig: Rig, body: Rig.() -> Unit) {
+        try { rig.body(); println("CASE ok   $name") } catch (e: IllegalStateException) { failures++; println("CASE FAIL $name: ${e.message}") }
+        finally { rig.audio.releaseAllFocus(); handler.runAll(); rig.decoder.stop(); handler.reset(); SystemClock.offsetMs = clock }
+    }
+    for (api in listOf(16, 33)) {
+        case("$api radio pauses media once", Rig(api)) { later(6000); otherTakes(1); check(pauses == 1) { "$pauses" } }
+        case("$api radio over both clients pauses once", Rig(api)) {
+            protocol(1); handler.runAll(); protocol(4); handler.runAll(); protocol(2); handler.runAll()
+            later(6000); otherTakes(1); check(pauses == 1) { "$pauses" } }
+        case("$api our protocol GAIN never pauses", Rig(api)) { later(6000); protocol(1); handler.runAll(); check(pauses == 0) { "$pauses" }
+            otherTakes(1); check(pauses == 1) { "after radio $pauses" } }
+        case("$api GAIN and RELEASE before the callback never pause", Rig(api)) { later(6000); protocol(1); protocol(4); handler.runAll(); check(pauses == 0) { "$pauses" } }
+        case("$api release after loss leaves focus with the radio", Rig(api)) { later(6000); otherTakes(1); protocol(4); handler.runAll()
+            check(other.heard.isEmpty() && manager.focus.single() === other) { "radio heard ${other.heard}" } }
+        case("$api a short loss does not pause", Rig(api)) { later(6000); otherTakes(2); otherTakes(3); check(pauses == 0) { "$pauses" } }
+        case("$api a loss at media start does not pause", Rig(api)) { later(1000); otherTakes(1); check(pauses == 0) { "$pauses" } }
+        case("$api a prompt alone does not pause", Rig(api, 4)) { later(6000); otherTakes(1); check(pauses == 0) { "$pauses" } }
+        case("$api off does not pause", Rig(api) { pauseForOtherApps = false }) { later(6000); otherTakes(1); check(pauses == 0) { "$pauses" } }
+        case("$api static does not pause", Rig(api) { staticAudioFocus = true }) { protocol(1); handler.runAll(); later(6000); otherTakes(1); check(pauses == 0) { "$pauses" } }
+        case("$api NEVER takes no focus and does not pause", Rig(api) { playbackFocusMode = PlaybackFocusPolicy.Mode.NEVER }) { later(6000); otherTakes(1); check(pauses == 0) { "$pauses" } }
+        case("$api our pause does not arm the latch", Rig(api) { playbackFocusMode = PlaybackFocusPolicy.Mode.AUTO }) {
+            repeat(2) {
+                later(6000); protocol(1); protocol(4); handler.runAll(); later(1000)
+                otherTakes(1); audio.stopAudio(6); later(3000)
+                check((field(audio, "selfDefeatingStops") as Int) == 0) { "our own pause counted as self-defeating" }
+                waitFor("drain") { handler.delayed.poll()?.run(); handler.runAll(); (field(audio, "playbackLease") as PlaybackFocusLease).snapshot().isEmpty() }
+                audio.preparePlayback(6); handler.runAll()
+                check(other.heard.last() == -2) { "play did not take focus back: ${other.heard}" }
+            }
+            check(!settings.playbackFocusSelfDefeating && pauses == 2) { "latched=${settings.playbackFocusSelfDefeating} pauses=$pauses" } }
+
+        case("$api upgrade after a loss neither pauses nor takes the focus back", Rig(api, 4) { duckForPrompts = true; playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS }) {
+            decoder.start(6, 3, 48000, 16, 2); audio.preparePlayback(6); later(6000)
+            manager.requestAudioFocus(other, 3, 1) // the radio; its loss tasks queue behind the upgrade
+            (field(audio, "playbackFocusListener") as AudioManager.OnAudioFocusChangeListener).onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+            (field(audio, "protocolFocusListener") as AudioManager.OnAudioFocusChangeListener).onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+            handler.runAll()
+            check(pauses == 1) { "pauses=$pauses" }
+            check(other.heard.isEmpty() && manager.focus.contains(other)) { "radio lost focus: ${other.heard}" }
+            check(manager.gains.toList() == listOf(3, 1)) { "gains ${manager.gains}" } }
+        case("$api a late loss of our own keeps the held gain for the media upgrade", Rig(api, 4) { duckForPrompts = true; playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS }) {
+            decoder.start(6, 3, 48000, 16, 2)
+            protocol(1); protocol(4); handler.runAll()
+            audio.preparePlayback(6); handler.runAll()
+            check(manager.gains.toList() == listOf(3, 1, 3, 2)) { "gains ${manager.gains}" } }
+        case("$api two GAINs before the first callback pause once at most", Rig(api)) {
+            later(6000); protocol(1); protocol(4); protocol(1); handler.runAll()
+            check(pauses == 0) { "our second loss paused: $pauses" } }
+        case("$api an abandoned client leaves no stale eviction", Rig(api)) {
+            later(6000); protocol(1); protocol(4)
+            handler.tasks.poll().run(); handler.tasks.poll().run() // GAIN and RELEASE; the GAIN's loss is queued
+            val loss = handler.tasks.poll()
+            audio.pauseAllAudio(); handler.runAll() // abandons the playback client; its loss is dropped
+            handler.tasks.add(loss); handler.runAll()
+            audio.preparePlayback(6); handler.runAll(); later(6000)
+            otherTakes(1); check(pauses == 1) { "stale flag hid the radio: $pauses" } }
+        case("$api a media Start after our pause asks for focus again", Rig(api, 4) { playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS }) {
+            decoder.start(6, 3, 48000, 16, 2); audio.preparePlayback(6); handler.runAll(); later(6000)
+            otherTakes(1); check(pauses == 1) { "pauses $pauses" }
+            val before = manager.gains.size
+            audio.process(com.andrerinas.openheadunit.aap.AapMessage(6, 0, ByteArray(72))); handler.runAll()
+            check(manager.gains.size == before) { "in-flight music asked for focus: ${manager.gains.drop(before)}" }
+            audio.preparePlayback(6); handler.runAll()
+            check(manager.gains.drop(before) == listOf(2) && field(audio, "lostFocusToOtherApp") == false) { "after Start ${manager.gains.drop(before)}" }
+            audio.preparePlayback(6); handler.runAll()
+            check(manager.gains.size == before + 1) { "second Start asked again" } }
+        case("$api our own upgrade never pauses", Rig(api, 4) { duckForPrompts = true; playbackFocusMode = PlaybackFocusPolicy.Mode.ALWAYS }) {
+            decoder.start(6, 3, 48000, 16, 2); later(6000); audio.preparePlayback(6); later(6000); handler.runAll()
+            check(manager.gains.toList() == listOf(3, 2)) { "no upgrade ran: ${manager.gains}" }
+            check(pauses == 0) { "our upgrade paused: $pauses" } }
+    }
+    Build.VERSION.SDK_INT = 33
+    check(failures == 0) { "$failures cases failed" }
+    println("PASS another app's permanent focus gain pauses the phone's media once and our own requests never do")
 }

@@ -133,6 +133,13 @@ object PlaybackFocusPolicy {
     fun countsAsSelfDefeating(isMediaChannel: Boolean, msSinceAcquire: Long): Boolean =
         isMediaChannel && msSinceAcquire in 0L until SELF_DEFEATING_WINDOW_MS
 
+    /** Only a permanent loss that another app caused counts. One right after media starts is the
+     *  Bluetooth sink's answer to our own music, and a pause then could repeat at every Start. */
+    fun pausesPhoneMedia(enabled: Boolean, change: Int, causedByOurRequest: Boolean,
+                         mediaActive: Boolean, msSinceMediaStart: Long): Boolean =
+        enabled && change == AudioManager.AUDIOFOCUS_LOSS && !causedByOurRequest &&
+            mediaActive && msSinceMediaStart >= SELF_DEFEATING_WINDOW_MS
+
     /** Consecutive self-defeating stops before we stop taking focus. Remembered across sessions, so
      *  a unit that behaves this way pays for the trial once rather than at every connect. */
     const val SELF_DEFEATING_LIMIT = 2

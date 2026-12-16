@@ -1776,6 +1776,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("duck-for-prompts", false)
         set(value) { prefs.edit().putBoolean("duck-for-prompts", value).apply() }
 
+    // Pauses the phone's media when another head unit app takes audio focus for good.
+    var pauseForOtherApps: Boolean
+        get() = prefs.getBoolean("pause-for-other-apps", false)
+        set(value) { prefs.edit().putBoolean("pause-for-other-apps", value).apply() }
+
     // What AUTO learned: taking system audio focus stops the phone's own playback on this head
     // unit, so stop asking for it. Remembered because the trial that finds it out costs the user a
     // couple of interrupted tracks, and there is no reason to pay that at every connect. Re-picking

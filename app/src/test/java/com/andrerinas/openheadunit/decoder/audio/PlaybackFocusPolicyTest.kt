@@ -302,4 +302,31 @@ class PlaybackFocusPolicyTest {
             assertEquals("flag=$flag set=$set", transient, PlaybackFocusPolicy.playbackGain(flag, set))
         }
     }
+
+    // --- pausing the phone's media for another app ---
+
+    private fun pauses(
+        enabled: Boolean = true,
+        change: Int = android.media.AudioManager.AUDIOFOCUS_LOSS,
+        ours: Boolean = false,
+        mediaActive: Boolean = true,
+        msSinceMediaStart: Long = 6_000L
+    ) = PlaybackFocusPolicy.pausesPhoneMedia(enabled, change, ours, mediaActive, msSinceMediaStart)
+
+    @Test
+    fun `a permanent loss to another app pauses the phone media`() {
+        assertTrue(pauses())
+        assertTrue(pauses(msSinceMediaStart = PlaybackFocusPolicy.SELF_DEFEATING_WINDOW_MS))
+    }
+
+    @Test
+    fun `nothing else pauses it`() {
+        assertFalse(pauses(enabled = false))
+        assertFalse(pauses(change = android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT))
+        assertFalse(pauses(change = android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK))
+        assertFalse(pauses(change = android.media.AudioManager.AUDIOFOCUS_GAIN))
+        assertFalse(pauses(ours = true))
+        assertFalse(pauses(mediaActive = false))
+        assertFalse(pauses(msSinceMediaStart = PlaybackFocusPolicy.SELF_DEFEATING_WINDOW_MS - 1))
+    }
 }

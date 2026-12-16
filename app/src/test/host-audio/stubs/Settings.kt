@@ -19,6 +19,7 @@ class Settings {
     var attachHwDspEqualizer=false
     var playbackFocusMode=PlaybackFocusPolicy.Mode.ALWAYS
     var duckForPrompts=false
+    var pauseForOtherApps=false
     var playbackFocusSelfDefeating=false
     var mapsAudioOnly=false
     var usesCarAudioUsages=false

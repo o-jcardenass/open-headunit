@@ -109,6 +109,7 @@ class SettingsBackupManagerTest {
             "hide-battery-level" to true,
             "use-aaudio-output" to true,
             "duck-for-prompts" to true,
+            "pause-for-other-apps" to true,
             "native-driver-selection-timeout" to 20,
             "external-bt-zbt-transport" to true,
             "device-specific-head-unit-model" to "adayo_haval",
@@ -139,6 +140,7 @@ class SettingsBackupManagerTest {
         assertEquals(setOf("auto-start-bt-macs"), exported.values.keys - values.keys)
         assertTrue(Settings(context).showHomeClock)
         assertTrue(Settings(context).duckForPrompts)
+        assertTrue(Settings(context).pauseForOtherApps)
         assertEquals(51.123456789, Settings(context).fixedSunriseLatitude, 0.0)
         assertEquals(-122.123456789, Settings(context).fixedSunriseLongitude, 0.0)
     }

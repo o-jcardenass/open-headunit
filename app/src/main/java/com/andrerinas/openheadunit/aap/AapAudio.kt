@@ -30,7 +30,8 @@ internal class AapAudio(
         private val audioManager: AudioManager,
         private val settings: Settings,
         /** Self Mode. A lambda, not a flag: the session is not connected when this is constructed. */
-        private val isLoopbackSession: () -> Boolean = { false }) {
+        private val isLoopbackSession: () -> Boolean = { false },
+        private val pausePhoneMedia: () -> Unit = {}) {
 
     internal val sessionConfig = AudioSessionConfig.from(settings)
     private val staticAudioFocus = sessionConfig.staticFocus
@@ -110,6 +111,8 @@ internal class AapAudio(
     private val protocolFocusListener = object : AudioManager.OnAudioFocusChangeListener {
         override fun onAudioFocusChange(change: Int) {
             protocolFocusCallback?.onAudioFocusChange(change)
+            // Our playback request is never permanent, so a permanent loss here is another app's.
+            onSystemFocusChange(change, causedByOurRequest = false)
         }
     }
 
@@ -192,9 +195,33 @@ internal class AapAudio(
     private val playbackFocusListener = object : AudioManager.OnAudioFocusChangeListener {
         override fun onAudioFocusChange(change: Int) {
             AppLog.i("AapAudio: playback audio focus changed: $change")
+            val ours = change == AudioManager.AUDIOFOCUS_LOSS && evictedPlaybackClients > 0
+            if (ours) evictedPlaybackClients--
             // Another app took focus for good: a queued upgrade must not take it back.
-            if (change == AudioManager.AUDIOFOCUS_LOSS) heldPlaybackGain = 0
+            else if (change == AudioManager.AUDIOFOCUS_LOSS) heldPlaybackGain = 0
+            onSystemFocusChange(change, ours)
         }
+    }
+
+    // Main thread only. Each protocol GAIN that evicts our playback client queues one loss for it.
+    // Abandoning the client drops those losses, so the count restarts there.
+    private var evictedPlaybackClients = 0
+    // Written on main; the media Start reads it on the receive thread.
+    @Volatile
+    private var lostFocusToOtherApp = false
+    @Volatile
+    private var mediaStartedAtMs = 0L
+
+    private fun onSystemFocusChange(change: Int, causedByOurRequest: Boolean) {
+        if (!settings.pauseForOtherApps || lostFocusToOtherApp || !playbackLease.isOpen() ||
+            !PlaybackFocusPolicy.pausesPhoneMedia(true, change, causedByOurRequest,
+                playbackLease.snapshot().containsKey(Channel.ID_AUD),
+                SystemClock.elapsedRealtime() - mediaStartedAtMs)) return
+        AppLog.i("AapAudio: another app took audio focus, pausing the phone's media")
+        // The Stop that follows is ours, so it must not count towards the self-defeating latch.
+        holdingPlaybackFocus = false
+        lostFocusToOtherApp = true
+        pausePhoneMedia()
     }
 
     @Volatile
@@ -343,13 +370,19 @@ internal class AapAudio(
             AppLog.i("Audio focus request result (legacy): ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "GRANTED" else "FAILED"}")
         }
         if (!isRelease && focusRequest == AudioManager.AUDIOFOCUS_GAIN &&
-                result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) holdingPlaybackFocus = false
+                result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            if (holdingPlaybackFocus) evictedPlaybackClients++
+            holdingPlaybackFocus = false
+            lostFocusToOtherApp = false
+        }
         if (isRelease) protocolFocusCallback = null
         return result
     }
 
     private fun retainPlaybackFocusBeforeProtocolRelease() {
         releaseDrainedPlaybackFocus(SystemClock.elapsedRealtime())
+        // The tail of the paused music must not take focus back from the app that has it now.
+        if (lostFocusToOtherApp) return
         if (playbackLease.snapshot().isEmpty() || !PlaybackFocusPolicy.shouldAcquire(
                 playbackFocusMode, staticAudioFocus, enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())) return
         // A protocol permanent GAIN removes the separate playback client from Android's stack.
@@ -421,6 +454,7 @@ internal class AapAudio(
         expectedRequest: AudioFocusRequest? = playbackFocusRequest,
         expectedLegacyListener: AudioManager.OnAudioFocusChangeListener? = legacyPlaybackFocusListener
     ) {
+        evictedPlaybackClients = 0
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             expectedRequest?.let {
                 AppLog.i("AapAudio: Releasing playback transient audio focus")
@@ -458,6 +492,7 @@ internal class AapAudio(
         // clearing: a unit that pauses the phone when we take focus does it on every connection,
         // and re-running the trial each time would cost the user the same interrupted tracks again.
         holdingPlaybackFocus = false
+        evictedPlaybackClients = 0
         focusAcquiredAtMs = 0L
         selfDefeatingStops = 0
         selfDefeatingLatched = settings.playbackFocusSelfDefeating
@@ -615,6 +650,7 @@ internal class AapAudio(
                 if (holdingPlaybackFocus && canReuseHeldPlaybackFocus()) granted = true
                 else {
                     focusAcquiredAtMs = SystemClock.elapsedRealtime()
+                    lostFocusToOtherApp = false
                     try { granted = requestPlaybackFocus(channel) }
                     catch (e: Exception) { AppLog.e("AapAudio: playback focus request failed", e) }
                 }
@@ -770,8 +806,27 @@ internal class AapAudio(
     fun preparePlayback(channel: Int) {
         finishPcmTiming(channel, "Start")
         if (Channel.isAudio(channel)) hasSourceTime[channel] = false
+        if (channel == Channel.ID_AUD) mediaStartedAtMs = SystemClock.elapsedRealtime()
         if (!enableAudioSink || !Channel.isAudio(channel)) return
         audioDecoder.preparePlayback(channel, decoderSession)?.let { onAudioPlaybackStarted(channel, it) }
+        if (channel == Channel.ID_AUD && lostFocusToOtherApp) mainHandler.post { retakeFocusAfterPause() }
+    }
+
+    /** Our pause can leave the lease open, so the next media Start must ask for focus itself. */
+    private fun retakeFocusAfterPause() {
+        if (!lostFocusToOtherApp || !playbackLease.isOpen() || !PlaybackFocusPolicy.shouldAcquire(
+                playbackFocusMode, staticAudioFocus, enableAudioSink, true, selfDefeatingLatched, isLoopbackSession())) return
+        lostFocusToOtherApp = false
+        focusAcquiredAtMs = SystemClock.elapsedRealtime()
+        try { holdingPlaybackFocus = requestPlaybackFocus(Channel.ID_AUD) }
+        catch (e: Exception) {
+            holdingPlaybackFocus = false
+            AppLog.e("AapAudio: cannot retake playback focus after the pause", e)
+        }
+        if (!playbackLease.isOpen() || playbackLease.snapshot().isEmpty()) {
+            holdingPlaybackFocus = false
+            releasePlaybackFocus()
+        }
     }
 
     private fun decode(channel: Int, start: Int, buf: ByteArray, len: Int) {
