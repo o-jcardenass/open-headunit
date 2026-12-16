@@ -1298,6 +1298,9 @@
     <string name="playback_focus_mode_always">Siempre</string>
     <string name="playback_focus_mode_never">Nunca</string>
     <string name="playback_focus_mode_help">Automático: Pausa otro reproductor de la unidad (por ejemplo, la radio) mientras suena el audio de Android Auto. Si esto acaba deteniendo la reproducción del propio móvil, algo que ocurre cuando la unidad es el altavoz Bluetooth del móvil, deja de hacerlo y lo recuerda. Elige este modo otra vez para que lo intente de nuevo.\n\nSiempre: Pausa siempre otro audio mientras suena Android Auto. Si la música se detiene al cabo de uno o dos segundos cuando el Bluetooth está activado, vuelve a Automático.\n\nNunca: No toca nunca el enfoque de audio del sistema. Es posible que otro audio de la unidad siga sonando sobre Android Auto.</string>
+    <string name="duck_for_prompts">Bajar otras apps en los avisos</string>
+    <string name="duck_for_prompts_summary">En un aviso de navegación, otras apps suenan más bajo en vez de pararse.</string>
+    <string name="duck_for_prompts_help">Se aplica cuando solo suena un aviso de navegación. La música del móvil sigue parando otras apps. Algunas unidades ignoran la petición de sonar más bajo, y la radio sigue a todo volumen durante el aviso. Desactiva esta opción si ocurre.</string>
     <string name="playback_focus_mode_static_hint">Con el enfoque de audio estático activado, esto se aplica desde que se conecta el móvil y dura toda la sesión, no solo mientras suena el audio.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>

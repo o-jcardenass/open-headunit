@@ -1291,6 +1291,9 @@
     <string name="playback_focus_mode_always">常に一時停止</string>
     <string name="playback_focus_mode_never">一時停止しない</string>
     <string name="playback_focus_mode_help">自動：Android Auto の音声が再生されている間、ヘッドユニット上の他のプレーヤー（ラジオなど）を一時停止します。これによってスマートフォン自体の再生が止まってしまう場合（ヘッドユニットがスマートフォンの Bluetooth スピーカーであるときに起こります）は、一時停止をやめ、その状態を記憶します。もう一度試すには、このモードを選び直してください。\n\n常に一時停止：Android Auto の再生中は、常に他の音声を一時停止します。Bluetooth がオンのときに音楽が 1、2 秒で止まる場合は、「自動」に戻してください。\n\n一時停止しない：システムのオーディオフォーカスには触れません。ヘッドユニット上の他の音声が、Android Auto と重なって流れ続ける場合があります。</string>
+    <string name="duck_for_prompts">案内中は他のアプリの音量を下げる</string>
+    <string name="duck_for_prompts_summary">ナビの案内中、他のアプリは停止せずに小さい音量で再生されます。</string>
+    <string name="duck_for_prompts_help">ナビの案内音声だけが再生されるときに適用されます。スマートフォンの音楽は、引き続き他のアプリを停止します。ヘッドユニットによっては音量を下げる要求を無視し、案内中もラジオが通常の音量で流れます。その場合は、この設定をオフにしてください。</string>
     <string name="playback_focus_mode_static_hint">「静的オーディオフォーカス」がオンの場合、この設定はスマートフォンの接続時から適用され、音声の再生中だけでなくセッション全体で続きます。</string>
     <string name="boot_loop_paused_title">ワイヤレス起動を一時停止しました</string>
     <string name="boot_loop_paused_generic">Open Headunitがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。USBは引き続き使用できます。オンに戻すには、アプリを開いてください。</string>

@@ -1289,6 +1289,9 @@
     <string name="playback_focus_mode_always">Luôn luôn</string>
     <string name="playback_focus_mode_never">Không bao giờ</string>
     <string name="playback_focus_mode_help">Tự động: Tạm dừng trình phát khác trên đầu máy (ví dụ radio) khi âm thanh Android Auto đang phát. Nếu việc này lại làm dừng chính trình phát trên điện thoại, như khi đầu máy là loa Bluetooth của điện thoại, chế độ này sẽ ngừng làm vậy và ghi nhớ. Hãy chọn lại chế độ này để thử một lần nữa.\n\nLuôn luôn: Luôn tạm dừng âm thanh khác khi Android Auto đang phát. Nếu nhạc của bạn dừng sau một hai giây mỗi khi bật Bluetooth, hãy chuyển lại sang Tự động.\n\nKhông bao giờ: Không bao giờ can thiệp vào tiêu điểm âm thanh của hệ thống. Âm thanh khác trên đầu máy có thể vẫn phát chồng lên Android Auto.</string>
+    <string name="duck_for_prompts">Hạ âm ứng dụng khác khi có hướng dẫn</string>
+    <string name="duck_for_prompts_summary">Khi có hướng dẫn dẫn đường, ứng dụng khác phát nhỏ lại thay vì dừng.</string>
+    <string name="duck_for_prompts_help">Áp dụng khi chỉ có hướng dẫn dẫn đường đang phát. Nhạc từ điện thoại vẫn dừng các ứng dụng khác. Một số đầu máy bỏ qua yêu cầu phát nhỏ, nên radio vẫn to hết cỡ trong lúc có hướng dẫn. Hãy tắt tùy chọn này nếu điều đó xảy ra.</string>
     <string name="playback_focus_mode_static_hint">Khi bật Tiêu điểm âm thanh tĩnh, chế độ này áp dụng từ lúc điện thoại kết nối và kéo dài suốt phiên, chứ không chỉ khi đang phát âm thanh.</string>
     <string name="boot_loop_paused_title">Đã tạm dừng khởi động không dây</string>
     <string name="boot_loop_paused_generic">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi Open Headunit bật chế độ không dây, nên lần này chế độ không dây được để tắt. USB vẫn hoạt động. Hãy mở ứng dụng để bật lại.</string>

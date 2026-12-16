@@ -1210,6 +1210,9 @@
     <string name="playback_focus_mode_always">ყოველთვის</string>
     <string name="playback_focus_mode_never">არასოდეს</string>
     <string name="playback_focus_mode_help">ავტომატურად: Android Auto-ს ხმის დაკვრისას აჩერებს მაგნიტოლას სხვა ფლეერს (მაგალითად, რადიოს). თუ აღმოჩნდება, რომ ამით ტელეფონის საკუთარი დაკვრა ჩერდება, რაც ხდება, როცა მაგნიტოლა ტელეფონის Bluetooth დინამიკია, ამას აღარ აკეთებს და ამას იმახსოვრებს. ხელახლა საცდელად ეს რეჟიმი კვლავ აირჩიეთ.\n\nყოველთვის: Android Auto-ს დაკვრისას სხვა აუდიოს ყოველთვის აჩერებს. თუ Bluetooth-ის ჩართვისას მუსიკა ერთ-ორ წამში ჩერდება, დაუბრუნდით რეჟიმს „ავტომატურად“.\n\nარასოდეს: სისტემის აუდიო ფოკუსს არასოდეს ეხება. მაგნიტოლას სხვა აუდიო შეიძლება Android Auto-ს გვერდით გაგრძელდეს.</string>
+    <string name="duck_for_prompts">სხვა აპების დაწევა მითითებებისას</string>
+    <string name="duck_for_prompts_summary">ნავიგაციის მითითებისას სხვა აპები ჩერდება კი არა, ჩუმად უკრავს.</string>
+    <string name="duck_for_prompts_help">მოქმედებს, როცა მხოლოდ ნავიგაციის მითითება უკრავს. ტელეფონის მუსიკა სხვა აპებს მაინც აჩერებს. ზოგი მაგნიტოლა ჩუმად დაკვრის მოთხოვნას უგულებელყოფს და მითითებისას რადიო სრული ხმით რჩება. ასეთ შემთხვევაში გამორთეთ ეს პარამეტრი.</string>
     <string name="playback_focus_mode_static_hint">როცა სტატიკური აუდიო ფოკუსი ჩართულია, ეს ტელეფონის დაკავშირებიდან მოქმედებს და მთელ სესიას გრძელდება და არა მხოლოდ აუდიოს დაკვრისას.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">All posts in English</string>

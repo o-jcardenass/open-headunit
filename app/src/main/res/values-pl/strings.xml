@@ -1288,6 +1288,9 @@
     <string name="playback_focus_mode_always">Zawsze</string>
     <string name="playback_focus_mode_never">Nigdy</string>
     <string name="playback_focus_mode_help">Automatycznie: Wstrzymuje inne odtwarzacze w stacji (np. radio FM) na czas odtwarzania dźwięku z Android Auto. Jeśli spowoduje to zatrzymanie muzyki na samym telefonie (gdy stacja służy jako głośnik Bluetooth), aplikacja przestanie to robić i zapamięta to zachowanie. Wybierz ten tryb ponownie, aby ponowić próbę.\n\nZawsze: Zawsze wstrzymuje inny dźwięk, gdy gra Android Auto. Jeśli muzyka urywa się po sekundzie lub dwóch przy włączonym Bluetooth, wróć do trybu Automatycznie.\n\nNigdy: Nigdy nie zmienia systemowego skupienia dźwięku. Inny dźwięk w radiu może dalej grać razem z Android Auto.</string>
+    <string name="duck_for_prompts">Ścisz inne aplikacje podczas komunikatów</string>
+    <string name="duck_for_prompts_summary">Podczas komunikatu nawigacji inne aplikacje grają ciszej zamiast się zatrzymać.</string>
+    <string name="duck_for_prompts_help">Działa, gdy odtwarzany jest tylko komunikat nawigacji. Muzyka z telefonu nadal zatrzymuje inne aplikacje. Niektóre stacje multimedialne ignorują prośbę o cichsze granie, więc radio gra na pełnej głośności podczas komunikatu. Wyłącz tę opcję, jeśli tak się dzieje.</string>
     <string name="playback_focus_mode_static_hint">Gdy włączone jest Stałe skupienie dźwięku, ustawienie działa od połączenia telefonu przez całą sesję, a nie tylko podczas odtwarzania dźwięku.</string>
     <string name="github_issues_url">https://github.com/andreknieriem/open-headunit/issues</string>
     <string name="support_rules_english_title">Wszystkie zgłoszenia w języku angielskim</string>

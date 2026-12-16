@@ -1289,6 +1289,9 @@
     <string name="playback_focus_mode_always">Vždy</string>
     <string name="playback_focus_mode_never">Nikdy</string>
     <string name="playback_focus_mode_help">Automaticky: Pozastaví jiný přehrávač v autorádiu (například rádio), když hraje zvuk z Android Auto. Pokud se ukáže, že tím zastaví přehrávání samotného telefonu, což se stane, když je autorádio Bluetooth reproduktorem telefonu, přestane to dělat a zapamatuje si to. Chcete-li to zkusit znovu, zvolte tento režim znovu.\n\nVždy: Vždy pozastaví ostatní zvuk, když hraje Android Auto. Pokud se hudba po sekundě či dvou zastaví pokaždé, když je zapnutý Bluetooth, přepněte zpět na Automaticky.\n\nNikdy: Nikdy nezasahuje do zvukového zaměření systému. Ostatní zvuk v autorádiu může hrát přes Android Auto dál.</string>
+    <string name="duck_for_prompts">Ztišit ostatní aplikace při pokynech</string>
+    <string name="duck_for_prompts_summary">Při navigačním pokynu hrají ostatní aplikace tišeji, místo aby se zastavily.</string>
+    <string name="duck_for_prompts_help">Platí, když zní jen navigační pokyn. Hudba z telefonu ostatní aplikace stále zastaví. Některá autorádia žádost o tišší přehrávání ignorují, takže rádio hraje během pokynu naplno. Pokud se to stane, tuto možnost vypněte.</string>
     <string name="playback_focus_mode_static_hint">Když je zapnuté Statické zvukové zaměření, platí to od připojení telefonu po celou relaci, ne jen během přehrávání zvuku.</string>
     <string name="boot_loop_paused_title">Bezdrátové spuštění pozastaveno</string>
     <string name="boot_loop_paused_generic">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co Open Headunit spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. USB funguje dál. Znovu ho zapnete v aplikaci.</string>

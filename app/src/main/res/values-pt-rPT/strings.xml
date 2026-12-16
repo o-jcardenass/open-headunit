@@ -846,6 +846,9 @@
     <string name="playback_focus_mode_always">Sempre</string>
     <string name="playback_focus_mode_never">Nunca</string>
     <string name="playback_focus_mode_help">Automático: Pausa outro leitor na unidade (por exemplo, o rádio) enquanto o áudio do Android Auto é reproduzido. Se isso acabar por parar a reprodução do próprio telemóvel, o que acontece quando a unidade é a coluna Bluetooth do telemóvel, deixa de o fazer e memoriza-o. Escolha este modo novamente para tentar outra vez.\n\nSempre: Pausa sempre outro áudio enquanto o Android Auto é reproduzido. Se a música parar ao fim de um ou dois segundos quando o Bluetooth está ativo, volte ao modo Automático.\n\nNunca: Nunca mexe no foco de áudio do sistema. Outro áudio na unidade pode continuar a tocar por cima do Android Auto.</string>
+    <string name="duck_for_prompts">Baixar outras aplicações nos avisos</string>
+    <string name="duck_for_prompts_summary">Num aviso de navegação, as outras aplicações tocam mais baixo em vez de parar.</string>
+    <string name="duck_for_prompts_help">Aplica-se quando só toca um aviso de navegação. A música do telemóvel continua a parar as outras aplicações. Algumas unidades ignoram o pedido para tocar mais baixo, e o rádio fica a todo o volume durante o aviso. Desative esta opção se isso acontecer.</string>
     <string name="playback_focus_mode_static_hint">Com o Foco de áudio estático ativo, isto aplica-se a partir do momento em que o telemóvel se liga e dura toda a sessão.</string>
     <string name="separate_audio_streams">Separar fluxos de áudio</string>
     <string name="separate_audio_streams_description">Atribui aos canais Multimédia, Orientação e Sons do sistema os seus próprios fluxos de saída, em vez de um fluxo multimédia partilhado (pode não funcionar corretamente em alguns dispositivos).</string>

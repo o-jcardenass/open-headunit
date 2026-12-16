@@ -922,6 +922,9 @@
     <string name="playback_focus_mode_always">Always</string>
     <string name="playback_focus_mode_never">Never</string>
     <string name="playback_focus_mode_help">Automatic: Pauses another player on the headunit (for example the radio) while Android Auto audio plays. If that turns out to stop your phone\'s own playback instead, which happens when the headunit is the phone\'s Bluetooth speaker, it stops doing it and remembers. Choose this mode again to let it try once more.\n\nAlways: Always pauses other audio while Android Auto plays. If your music stops after a second or two whenever Bluetooth is on, switch back to Automatic.\n\nNever: Never touches system audio focus. Other audio on the headunit may keep playing over Android Auto.</string>
+    <string name="duck_for_prompts">Lower Other Apps for Prompts</string>
+    <string name="duck_for_prompts_summary">During a navigation prompt, other apps play quietly instead of stopping.</string>
+    <string name="duck_for_prompts_help">Applies when only a navigation prompt plays. Music from the phone still stops other apps. Some headunits ignore the request to play quietly, so the radio stays at full volume during the prompt. Turn this off if that happens.</string>
     <string name="playback_focus_mode_static_hint">With Static Audio Focus on, this applies from the moment the phone connects and lasts the whole session, rather than only while audio is playing.</string>
     <string name="separate_audio_streams">Separate Audio Streams</string>
     <string name="separate_audio_streams_description">Give the Media, Guidance and System Sounds channels their own output streams instead of one shared multimedia stream (may not work correctly on some devices).</string>
