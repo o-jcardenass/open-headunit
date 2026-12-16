@@ -1284,11 +1284,11 @@
     <string name="speed_volume_low">Nízká</string>
     <string name="speed_volume_high">Vysoká</string>
     <string name="speed_volume_help">Zvyšuje hlasitost po jednom stupni, jak vůz zrychluje, podle GPS této jednotky, a při zpomalení stupně zase ubírá.\n\nVypnuto: Hlasitost zůstane tam, kde jste ji nastavili.\n\nNízká: Jeden stupeň každých 30 km/h, nejvýše 3 stupně.\n\nVysoká: Jeden stupeň každých 20 km/h, nejvýše 5 stupňů.\n\nStupně jdou do telefonu, když je zapnuté Odesílat tlačítka hlasitosti do telefonu, jinak do hlasitosti médií této jednotky.</string>
-    <string name="playback_focus_mode">Pozastavit ostatní zvuk při přehrávání</string>
+    <string name="playback_focus_mode">Ztlumit ostatní aplikace při přehrávání</string>
     <string name="playback_focus_mode_auto">Automaticky</string>
     <string name="playback_focus_mode_always">Vždy</string>
     <string name="playback_focus_mode_never">Nikdy</string>
-    <string name="playback_focus_mode_help">Automaticky: Pozastaví jiný přehrávač v autorádiu (například rádio), když hraje zvuk z Android Auto. Pokud se ukáže, že tím zastaví přehrávání samotného telefonu, což se stane, když je autorádio Bluetooth reproduktorem telefonu, přestane to dělat a zapamatuje si to. Chcete-li to zkusit znovu, zvolte tento režim znovu.\n\nVždy: Vždy pozastaví ostatní zvuk, když hraje Android Auto. Pokud se hudba po sekundě či dvou zastaví pokaždé, když je zapnutý Bluetooth, přepněte zpět na Automaticky.\n\nNikdy: Nikdy nezasahuje do zvukového zaměření systému. Ostatní zvuk v autorádiu může hrát přes Android Auto dál.</string>
+    <string name="playback_focus_mode_help">Automaticky: Pozastaví ostatní aplikace v autorádiu, například rádio, když hraje zvuk z Android Auto. Pokud se ukáže, že tím zastaví přehrávání samotného telefonu, což se stane, když je autorádio Bluetooth reproduktorem telefonu, přestane to dělat a zapamatuje si to. Chcete-li to zkusit znovu, zvolte tento režim znovu.\n\nVždy: Vždy pozastaví ostatní zvuk, když hraje Android Auto. Pokud se hudba po sekundě či dvou zastaví pokaždé, když je zapnutý Bluetooth, přepněte zpět na Automaticky.\n\nNikdy: Nikdy nezasahuje do zvukového zaměření systému. Ostatní zvuk v autorádiu může hrát přes Android Auto dál.</string>
     <string name="duck_for_prompts">Ztišit ostatní aplikace při pokynech</string>
     <string name="duck_for_prompts_summary">Při navigačním pokynu hrají ostatní aplikace tišeji, místo aby se zastavily.</string>
     <string name="duck_for_prompts_help">Platí, když zní jen navigační pokyn. Hudba z telefonu ostatní aplikace stále zastaví. Některá autorádia žádost o tišší přehrávání ignorují, takže rádio hraje během pokynu naplno. Pokud se to stane, tuto možnost vypněte.</string>

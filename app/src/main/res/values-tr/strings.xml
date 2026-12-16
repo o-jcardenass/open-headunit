@@ -1277,11 +1277,11 @@
     <string name="speed_volume_low">Düşük</string>
     <string name="speed_volume_high">Yüksek</string>
     <string name="speed_volume_help">Bu ünitenin GPS\'ini kullanarak araç hızlandıkça sesi birer adım yükseltir ve yavaşladıkça bu adımları geri alır.\n\nKapalı: Ses, ayarladığınız yerde kalır.\n\nDüşük: Hız her 30 km/sa arttığında bir adım, en fazla 3 adım.\n\nYüksek: Hız her 20 km/sa arttığında bir adım, en fazla 5 adım.\n\nSes düğmelerini telefona gönder açıksa adımlar telefona, değilse bu ünitenin medya ses seviyesine gider.</string>
-    <string name="playback_focus_mode">Oynatma sırasında diğer sesleri duraklat</string>
+    <string name="playback_focus_mode">Oynatma sırasında diğer uygulamaları sessize al</string>
     <string name="playback_focus_mode_auto">Otomatik</string>
     <string name="playback_focus_mode_always">Her zaman</string>
     <string name="playback_focus_mode_never">Hiçbir zaman</string>
-    <string name="playback_focus_mode_help">Otomatik: Android Auto sesi çalarken ana ünitedeki başka bir oynatıcıyı (örneğin radyoyu) duraklatır. Bunun yerine telefonun kendi oynatmasını durdurduğu anlaşılırsa, ki ana ünite telefonun Bluetooth hoparlörü olduğunda böyle olur, bunu yapmayı bırakır ve hatırlar. Yeniden denemesi için bu modu tekrar seçin.\n\nHer zaman: Android Auto çalarken diğer sesleri her zaman duraklatır. Bluetooth açıkken müziğiniz bir iki saniye sonra duruyorsa Otomatik\'e dönün.\n\nHiçbir zaman: Sistem ses odağına hiç dokunmaz. Ana ünitedeki diğer sesler Android Auto\'nun üzerinde çalmaya devam edebilir.</string>
+    <string name="playback_focus_mode_help">Otomatik: Android Auto sesi çalarken ana ünitedeki diğer uygulamaları, örneğin radyoyu, duraklatır. Bunun yerine telefonun kendi oynatmasını durdurduğu anlaşılırsa, ki ana ünite telefonun Bluetooth hoparlörü olduğunda böyle olur, bunu yapmayı bırakır ve hatırlar. Yeniden denemesi için bu modu tekrar seçin.\n\nHer zaman: Android Auto çalarken diğer sesleri her zaman duraklatır. Bluetooth açıkken müziğiniz bir iki saniye sonra duruyorsa Otomatik\'e dönün.\n\nHiçbir zaman: Sistem ses odağına hiç dokunmaz. Ana ünitedeki diğer sesler Android Auto\'nun üzerinde çalmaya devam edebilir.</string>
     <string name="duck_for_prompts">Yönlendirmelerde diğer uygulamaları kıs</string>
     <string name="duck_for_prompts_summary">Navigasyon yönlendirmesinde diğer uygulamalar durmak yerine kısık sesle çalar.</string>
     <string name="duck_for_prompts_help">Yalnızca bir navigasyon yönlendirmesi çalarken geçerlidir. Telefondaki müzik diğer uygulamaları yine durdurur. Bazı ana üniteler kısık çalma isteğini yok sayar, bu yüzden radyo yönlendirme sırasında tam sesle çalmaya devam eder. Bu olursa bu seçeneği kapatın.</string>

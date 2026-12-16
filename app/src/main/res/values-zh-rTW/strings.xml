@@ -1280,11 +1280,11 @@
     <string name="speed_volume_low">低</string>
     <string name="speed_volume_high">高</string>
     <string name="speed_volume_help">使用本車機的 GPS，隨著車速提高逐級調高音量，減速時再將調高的級數降回來。\n\n關閉：音量維持在您設定的位置。\n\n低：每 30 km/h 調高一級，最多 3 級。\n\n高：每 20 km/h 調高一級，最多 5 級。\n\n開啟「將音量按鍵傳送至手機」時，調整會作用於手機；否則作用於本車機的媒體音量。</string>
-    <string name="playback_focus_mode">播放時暫停其他音訊</string>
+    <string name="playback_focus_mode">播放時靜音其他應用程式</string>
     <string name="playback_focus_mode_auto">自動</string>
     <string name="playback_focus_mode_always">一律</string>
     <string name="playback_focus_mode_never">永不</string>
-    <string name="playback_focus_mode_help">自動：Android Auto 播放音訊時，暫停車機上的其他播放器（例如收音機）。如果發現這反而會停止手機本身的播放（車機是手機的藍牙喇叭時會發生），就會停止這麼做並記住結果。再次選擇此模式，即可讓系統重新嘗試一次。\n\n一律：Android Auto 播放時，一律暫停其他音訊。如果開啟藍牙後，音樂在一兩秒後就停止，請改回「自動」。\n\n永不：永不變更系統音訊焦點。車機上的其他音訊可能會繼續與 Android Auto 同時播放。</string>
+    <string name="playback_focus_mode_help">自動：Android Auto 播放音訊時，暫停車機上的其他應用程式（例如收音機）。如果發現這反而會停止手機本身的播放（車機是手機的藍牙喇叭時會發生），就會停止這麼做並記住結果。再次選擇此模式，即可讓系統重新嘗試一次。\n\n一律：Android Auto 播放時，一律暫停其他音訊。如果開啟藍牙後，音樂在一兩秒後就停止，請改回「自動」。\n\n永不：永不變更系統音訊焦點。車機上的其他音訊可能會繼續與 Android Auto 同時播放。</string>
     <string name="duck_for_prompts">語音提示時降低其他應用程式音量</string>
     <string name="duck_for_prompts_summary">導航語音提示時，其他應用程式會降低音量播放，不會停止。</string>
     <string name="duck_for_prompts_help">僅在只有導航語音提示播放時適用。手機的音樂仍會停止其他應用程式。部分車機會忽略降低音量的要求，導致提示期間收音機仍維持原音量。發生這種情況時，請關閉此選項。</string>
