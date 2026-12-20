@@ -85,6 +85,7 @@ class MicRecorder(
         var bytes = 0L
         var emptyReads = 0
         var peak = 0
+        var firstSoundLogged = false
     }
     @Volatile private var activeCapture: CaptureRun? = null
     var listener: Listener? = null
@@ -93,6 +94,11 @@ class MicRecorder(
     // Tracks whether this instance started Bluetooth SCO so we can clean it up
     private var bluetoothScoStarted = false
     private var scoReceiver: BroadcastReceiver? = null
+
+    // The audio mode is ours to restore; separate from SCO because the mode-only arm sets no route.
+    private var modeSet = false
+    // The mic-input-source value of the current capture attempt, for the arm log lines.
+    private var armValue = 0
 
     companion object {
         // One hardware lifecycle FIFO also spans transport replacement: old cleanup precedes reopen.
@@ -181,8 +187,9 @@ class MicRecorder(
         cleanup("AGC") { oldAgc?.release() }
         // Receiver ownership can precede a failed startBluetoothSco/setCommunicationDevice call.
         val ownedSco = bluetoothScoStarted
+        val ownedMode = modeSet
         cleanupSco()
-        if (ownedSco) holdsCommunicationMode = false
+        if (ownedSco || ownedMode) holdsCommunicationMode = false
         val claim = claimedForeground
         claimedForeground = null
         cleanup("foreground claim") { claim?.release() }
@@ -214,20 +221,24 @@ class MicRecorder(
         scoReceiver = null // Invalidate callbacks even when unregister or route cleanup throws.
         val ownedRouting = bluetoothScoStarted
         bluetoothScoStarted = false
+        val ownedMode = modeSet
+        modeSet = false
         cleanup("SCO receiver") { receiver?.let { context.unregisterReceiver(it) } }
-        if (!ownedRouting) return
+        if (!ownedRouting && !ownedMode) return
         cleanup("SCO routing") {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                cleanup("communication device") { audioManager.clearCommunicationDevice() }
-            } else {
-                cleanup("Bluetooth SCO") { audioManager.stopBluetoothSco() }
-                cleanup("SCO routing flag") {
-                    @Suppress("DEPRECATION")
-                    audioManager.isBluetoothScoOn = false
+            if (ownedRouting) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    cleanup("communication device") { audioManager.clearCommunicationDevice() }
+                } else {
+                    cleanup("Bluetooth SCO") { audioManager.stopBluetoothSco() }
+                    cleanup("SCO routing flag") {
+                        @Suppress("DEPRECATION")
+                        audioManager.isBluetoothScoOn = false
+                    }
                 }
             }
-            cleanup("audio mode") { audioManager.mode = AudioManager.MODE_NORMAL }
+            if (ownedMode) cleanup("audio mode") { audioManager.mode = AudioManager.MODE_NORMAL }
         }
     }
 
@@ -245,6 +256,15 @@ class MicRecorder(
         if (wireLen > 0) {
             val peak = peakAmplitude(bytes, wireLen)
             run.peak = maxOf(run.peak, peak)
+            if (peak > 0 && !run.firstSoundLogged) {
+                run.firstSoundLogged = true
+                try {
+                    val routed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                        run.record.routedDevice?.type ?: -1 else -1
+                    AppLog.i("MicRecorder: [DEBUG-1492] first sound after " +
+                        "${SystemClock.elapsedRealtime() - run.startedMs}ms peak=$peak routed=$routed")
+                } catch (_: Exception) { }
+            }
             run.listener?.onMicDataAvailable(bytes, wireLen, peak)
         }
         return len
@@ -275,7 +295,8 @@ class MicRecorder(
             1 -> MediaRecorder.AudioSource.MIC
             2 -> MediaRecorder.AudioSource.VOICE_RECOGNITION
             3 -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
-            4, SOURCE_BLUETOOTH_SCO -> SOURCE_BLUETOOTH_SCO
+            4, SOURCE_BLUETOOTH_SCO, MicRouteArm.ROUTE_ONLY -> SOURCE_BLUETOOTH_SCO
+            MicRouteArm.MODE_ONLY -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
             else -> MediaRecorder.AudioSource.DEFAULT
         }
     }
@@ -309,12 +330,39 @@ class MicRecorder(
         if (!claim.claim()) return ERROR_NO_FOREGROUND_TYPE
         claimedForeground = claim
 
-        val configuredSource = getAudioSource(settings.micInputSource)
+        val arm = settings.micInputSource
+        armValue = arm
+        try {
+            val modeBefore = (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode
+            AppLog.i("MicRecorder: [DEBUG-1492] arm=$arm setsMode=${MicRouteArm.setsMode(arm)} " +
+                "setsRoute=${MicRouteArm.setsRoute(arm)} modeBefore=$modeBefore")
+        } catch (_: Exception) { }
+        val configuredSource = getAudioSource(arm)
 
-        return if (configuredSource == SOURCE_BLUETOOTH_SCO) {
+        return if (arm == MicRouteArm.MODE_ONLY) {
+            startModeOnlyAndRecord()
+        } else if (configuredSource == SOURCE_BLUETOOTH_SCO) {
             startScoAndRecord()
         } else {
             startRecording(configuredSource)
+        }
+    }
+
+    /** Hidden arm 102: the communication mode alone, no device and no SCO. */
+    private fun startModeOnlyAndRecord(): Int {
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        setCommunicationMode(audioManager)
+        return startRecording(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+    }
+
+    private fun setCommunicationMode(audioManager: AudioManager) {
+        // Cleanup owns the restore before the first mutation, including a partial failure.
+        modeSet = true
+        try {
+            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+            holdsCommunicationMode = true
+        } catch (e: Exception) {
+            AppLog.e("MicRecorder: Failed to set audio mode to MODE_IN_COMMUNICATION", e)
         }
     }
 
@@ -331,13 +379,8 @@ class MicRecorder(
         // Own cleanup before the first external mutation, including partially failed setup.
         bluetoothScoStarted = true
         val attemptListener = listener
-        // Set audio mode to MODE_IN_COMMUNICATION to force SCO routing
-        try {
-            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
-            holdsCommunicationMode = true
-        } catch (e: Exception) {
-            AppLog.e("MicRecorder: Failed to set audio mode to MODE_IN_COMMUNICATION", e)
-        }
+        // MODE_IN_COMMUNICATION forces SCO routing; the route-only test arm skips it.
+        if (MicRouteArm.setsMode(armValue)) setCommunicationMode(audioManager)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hasBluetoothPermission) {
             AppLog.i("MicRecorder: API 31+. Using setCommunicationDevice for Bluetooth routing.")
@@ -446,6 +489,7 @@ class MicRecorder(
             }
             
             audioRecord?.startRecording()
+            logRecordingStarted()
 
             val run = CaptureRun(audioRecord!!, source, micBufferSize, decimationFactor, listener)
             run.thread = Thread({
@@ -476,6 +520,15 @@ class MicRecorder(
             AppLog.e("MicRecorder: Error during startRecording", e)
             return ERROR_RECORDER_FAILED
         }
+    }
+
+    private fun logRecordingStarted() {
+        try {
+            val mode = (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode
+            val routed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                audioRecord?.routedDevice?.type ?: -1 else -1
+            AppLog.i("MicRecorder: [DEBUG-1492] recording arm=$armValue mode=$mode routed=$routed")
+        } catch (_: Exception) { }
     }
 
     private fun getAudioSourceName(source: Int): String {

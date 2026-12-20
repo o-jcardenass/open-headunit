@@ -309,4 +309,46 @@ class MicRecorderSessionTest {
         } finally { next.close(shutdown = true); f.workAll() }
     }
 
+    @Test fun `route-only arm starts SCO but never sets or restores the audio mode`() = Fixture(source = 101).use { f ->
+        f.open(); f.state(AudioManager.SCO_AUDIO_STATE_CONNECTED)
+        verify(f.audio).startBluetoothSco()
+        verify(f.audio, never()).mode = AudioManager.MODE_IN_COMMUNICATION
+        assertFalse(MicRecorder.holdsCommunicationMode)
+        assertEquals(1, f.records.constructed().size)
+        f.recorder.stop()
+        verify(f.audio).stopBluetoothSco()
+        verify(f.audio, never()).mode = AudioManager.MODE_NORMAL
+        assertFalse(MicRecorder.holdsCommunicationMode)
+    }
+
+    @Test fun `mode-only arm sets the mode, starts no SCO and restores the mode on stop`() = Fixture(source = 102).use { f ->
+        f.open()
+        verify(f.audio).mode = AudioManager.MODE_IN_COMMUNICATION
+        verify(f.audio, never()).startBluetoothSco()
+        verify(f.audio, never()).clearCommunicationDevice()
+        assertTrue(f.receivers.isEmpty())
+        assertEquals(1, f.records.constructed().size)
+        assertTrue(MicRecorder.holdsCommunicationMode)
+        f.recorder.stop()
+        verify(f.audio).mode = AudioManager.MODE_NORMAL
+        verify(f.audio, never()).stopBluetoothSco()
+        verify(f.audio, never()).clearCommunicationDevice()
+        assertFalse(MicRecorder.holdsCommunicationMode)
+    }
+
+    @Test fun `mode-only arm restores the mode when the recorder fails to start`() = Fixture(source = 102).use { f ->
+        f.initialized = false
+        f.open()
+        verify(f.audio).mode = AudioManager.MODE_NORMAL
+        assertFalse(MicRecorder.holdsCommunicationMode)
+        assertEquals(listOf(1 to false), f.responses)
+    }
+
+    @Test fun `plain source touches neither the mode nor the route`() = Fixture(source = 1).use { f ->
+        f.open(); f.recorder.stop()
+        verify(f.audio, never()).mode = AudioManager.MODE_IN_COMMUNICATION
+        verify(f.audio, never()).mode = AudioManager.MODE_NORMAL
+        verify(f.audio, never()).startBluetoothSco()
+    }
+
 }
