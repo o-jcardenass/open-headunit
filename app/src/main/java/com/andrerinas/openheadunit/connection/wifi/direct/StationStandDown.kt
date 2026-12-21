@@ -409,6 +409,16 @@ object StationStandDown {
         }
     }
 
+    /** A new service start: restore only a record that no live holder in this process owns. */
+    fun restoreOrphan(context: Context) = synchronized(this) {
+        val record = try { App.provide(context).settings.stationStandDownNetworkId } catch (e: Exception) { -1 }
+        if (StationStandDownPolicy.restoresAtServiceStart(record, book.holders)) {
+            restoreLocked(context)
+        } else if (record >= 0) {
+            AppLog.i("StationStandDown: ${book.holders} still owns the stand-down; the start does not restore it.")
+        }
+    }
+
     /** One group host is done: rejoin only when no other host still needs the station off. */
     fun release(context: Context, holder: StationStandDownPolicy.Holder, token: Long = 0L) = synchronized(this) {
         if (!book.release(holder, token)) {

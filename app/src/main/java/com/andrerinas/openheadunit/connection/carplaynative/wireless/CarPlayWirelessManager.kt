@@ -82,13 +82,7 @@ class CarPlayWirelessManager(
 
     private val running = AtomicBoolean(false)
 
-    /** Advanced by [stopAll]. A [start] that a stop overtook during its waits builds nothing, so no listener is orphaned. */
-    private val generation = java.util.concurrent.atomic.AtomicInteger()
     private val sessionLock = Any()
-
-    /** The stand-down token of the latest group start; 0 when that start took no hold. */
-    @Volatile
-    private var holdToken = 0L
 
     private val phaseFlow = MutableStateFlow<Phase>(Phase.Idle)
     val phase: StateFlow<Phase> = phaseFlow.asStateFlow()
@@ -201,22 +195,27 @@ class CarPlayWirelessManager(
             return false
         }
         stoppedByUser = false
-        val startedAt = generation.get()
+        val startedAt = generation.incrementAndGet()
         val config = link()
         activeConfig = config
         val token = newHoldToken(config.link)
-        val wifi = if (config.link == CarPlayWirelessLink.WIFI_DIRECT) {
-            holdToken = token
-            startLocalHotspotIfSupported(token)
-            waitForWifiNetwork().also { if (it == null) stopLocalHotspot(token) }
-        } else {
-            waitForNamedNetwork(config)
+        val wifi = synchronized(groupLock) {
+            val turn = CarPlayWirelessLinkPolicy.turn(startedAt, generation.get(), true, token)
+            if (turn == CarPlayWirelessLinkPolicy.Turn.NONE) {
+                AppLog.i("CarPlayWireless: start overtaken by a stop; this one builds nothing")
+                return false
+            }
+            tearDownLocked(keepHold = turn == CarPlayWirelessLinkPolicy.Turn.HAND_OVER, mine = startedAt)
+            if (config.link == CarPlayWirelessLink.WIFI_DIRECT) {
+                holdToken = token
+                startLocalHotspotIfSupported(token)
+                waitForWifiNetwork().also { if (it == null) tearDownLocked(keepHold = false, mine = startedAt) }
+            } else {
+                waitForNamedNetwork(config)
+            }
         }
         if (generation.get() != startedAt) {
             AppLog.i("CarPlayWireless: start overtaken by a stop; this one builds nothing")
-            if (!running.get()) {
-                removeGroup { releaseHold(token) }
-            }
             return false
         }
         if (wifi == null) {
@@ -336,7 +335,7 @@ class CarPlayWirelessManager(
     }
 
     fun stopAll() {
-        generation.incrementAndGet()
+        val mine = generation.incrementAndGet()
         running.set(false)
         stopSession("wireless manager stopped")
         activeIap2Runner?.stop()
@@ -347,7 +346,13 @@ class CarPlayWirelessManager(
         mdns = null
         runCatching { server?.close() }
         server = null
-        stopLocalHotspot(holdToken)
+        Thread({
+            synchronized(groupLock) {
+                if (CarPlayWirelessLinkPolicy.turn(mine, generation.get(), false, 0L) != CarPlayWirelessLinkPolicy.Turn.NONE) {
+                    tearDownLocked(keepHold = false, mine = mine)
+                }
+            }
+        }, "carplay-p2p-teardown").apply { isDaemon = true; start() }
         releaseMulticastLock()
     }
 
@@ -462,20 +467,19 @@ class CarPlayWirelessManager(
      * the Settings screen stopped the wireless stack) while [CarPlayWirelessManager] stayed armed.
      */
     private fun ensureWifiDirectApReady() {
-        val current = resolveWifiNetwork()
-        if (current != null && !current.passphrase.isNullOrEmpty()) return
-        AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (current ssid='${current?.ssid ?: "none"}', wpa=${current?.passphrase != null}); recreating group before dialing")
-        hotspotSsid = null
-        hotspotFrequencyMhz = null
-        hotspotPassphrase = null
         val startedAt = generation.get()
-        if (!running.get()) return
-        val token = newHoldToken(CarPlayWirelessLink.WIFI_DIRECT)
-        holdToken = token
-        startLocalHotspotIfSupported(token)
-        waitForWifiNetwork()
-        if (!running.get() || generation.get() != startedAt) {
-            removeGroup { releaseHold(token) }
+        synchronized(groupLock) {
+            if (!running.get() || generation.get() != startedAt) return
+            val current = resolveWifiNetwork()
+            if (current != null && !current.passphrase.isNullOrEmpty()) return
+            AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (current ssid='${current?.ssid ?: "none"}', wpa=${current?.passphrase != null}); recreating group before dialing")
+            hotspotSsid = null
+            hotspotFrequencyMhz = null
+            hotspotPassphrase = null
+            val token = newHoldToken(CarPlayWirelessLink.WIFI_DIRECT)
+            holdToken = token
+            startLocalHotspotIfSupported(token)
+            waitForWifiNetwork()
         }
     }
 
@@ -494,11 +498,15 @@ class CarPlayWirelessManager(
 
     /** The wireless settings changed: give the station back when Android Auto now needs it. */
     fun reconsiderStandDown() {
-        val token = holdToken
-        if (CarPlayWirelessLinkPolicy.releasesHold(token, androidAutoNeedsStation())) {
-            AppLog.i("CarPlayWireless: Android Auto now needs the house network; leaving the stand-down.")
-            releaseHold(token)
-        }
+        Thread({
+            synchronized(groupLock) {
+                val token = holdToken
+                if (CarPlayWirelessLinkPolicy.releasesHold(token, androidAutoNeedsStation())) {
+                    AppLog.i("CarPlayWireless: Android Auto now needs the house network; leaving the stand-down.")
+                    releaseHold(token)
+                }
+            }
+        }, "carplay-standdown").apply { isDaemon = true; start() }
     }
 
     @SuppressLint("MissingPermission")
@@ -582,54 +590,85 @@ class CarPlayWirelessManager(
         }
     }
 
-    // A start that a newer one replaced leaves the newer group and hold alone.
-    private fun stopLocalHotspot(token: Long) {
-        // Group first: a rejoin while the group runs loads the multi-role firmware on single-radio chips.
-        if (token == holdToken) removeGroup { releaseHold(token) } else releaseHold(token)
-    }
-
     private fun releaseHold(token: Long) {
         if (token != 0L) StationStandDown.release(appContext, StationStandDownPolicy.Holder.CARPLAY, token)
     }
 
-    // removeGroup is async: onDone runs once, after the group is gone, or after a bounded wait if no answer comes.
-    private fun removeGroup(onDone: () -> Unit = {}) {
+    /**
+     * Removes this manager's group until it is gone, then gives the hold back unless [keepHold] or a
+     * newer turn owns it. Call under [groupLock], off the main thread.
+     */
+    private fun tearDownLocked(keepHold: Boolean, mine: Int) {
         val mgr = p2pManager
         val ch = p2pChannel
+        val ours = hotspotSsid
         p2pManager = null
         p2pChannel = null
-        holdToken = 0L
         hotspotSsid = null
         hotspotFrequencyMhz = null
         hotspotPassphrase = null
-        if (mgr == null || ch == null) {
-            onDone()
-            return
-        }
-        val done = AtomicBoolean(false)
-        val finish = { why: String ->
-            if (done.compareAndSet(false, true)) {
-                AppLog.i("CarPlayWireless: P2P group removal ended ($why); releasing the hold")
-                onDone()
+        if (mgr != null && ch != null) {
+            val began = clock()
+            val result = try {
+                CarPlayWirelessLinkPolicy.removeUntilGone(
+                    remove = { removeGroupOnce(mgr, ch) },
+                    ourGroupUp = { ourGroupUp(mgr, ch, ours) },
+                    now = clock,
+                    sleep = { Thread.sleep(it) },
+                )
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                CarPlayWirelessLinkPolicy.Removal.BOUND
+            }
+            val ms = clock() - began
+            if (result == CarPlayWirelessLinkPolicy.Removal.GONE) {
+                AppLog.i("CarPlayWireless: P2P group removal ended (gone after ${ms}ms)")
+            } else {
+                AppLog.w("CarPlayWireless: P2P group removal ended (still up after ${ms}ms; releasing the hold anyway)")
             }
         }
+        if (!keepHold && CarPlayWirelessLinkPolicy.turn(mine, generation.get(), false, 0L) != CarPlayWirelessLinkPolicy.Turn.NONE) {
+            releaseHold(holdToken)
+            holdToken = 0L
+        }
+    }
+
+    // Waits up to 1 s for the platform's answer; the answer arrives on the main looper.
+    private fun removeGroupOnce(mgr: WifiP2pManager, ch: WifiP2pManager.Channel) {
+        val latch = java.util.concurrent.CountDownLatch(1)
         try {
             mgr.removeGroup(ch, object : WifiP2pManager.ActionListener {
-                override fun onSuccess() = finish("success")
-                override fun onFailure(reason: Int) = finish("failure $reason")
+                override fun onSuccess() = latch.countDown()
+                override fun onFailure(reason: Int) {
+                    AppLog.d("CarPlayWireless: removeGroup failed (reason=$reason)")
+                    latch.countDown()
+                }
             })
+            latch.await(1, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (e: InterruptedException) {
+            throw e
         } catch (e: Exception) {
             AppLog.w("CarPlayWireless: removeGroup threw (${e.javaClass.simpleName}: ${e.message})")
-            finish("threw")
-            return
         }
-        val deadline = clock() + REMOVE_GROUP_WAIT_MS
-        Thread({
-            while (!done.get() && clock() < deadline) {
-                try { Thread.sleep(100) } catch (_: InterruptedException) { break }
+    }
+
+    /** Whether a group of ours is up: null when the platform does not answer, false for another name. */
+    private fun ourGroupUp(mgr: WifiP2pManager, ch: WifiP2pManager.Channel, ours: String?): Boolean? {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val up = java.util.concurrent.atomic.AtomicReference<Boolean?>(null)
+        try {
+            mgr.requestGroupInfo(ch) { group ->
+                val name = group?.networkName
+                up.set(!name.isNullOrEmpty() && (ours == null || name == ours))
+                latch.countDown()
             }
-            finish("no answer")
-        }, "carplay-p2p-remove-wait").apply { isDaemon = true; start() }
+            latch.await(1, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (e: InterruptedException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.w("CarPlayWireless: requestGroupInfo threw (${e.javaClass.simpleName}: ${e.message})")
+        }
+        return up.get()
     }
 
     private fun waitForWifiNetwork(): WifiNetworkInfo? {
@@ -1028,7 +1067,16 @@ class CarPlayWirelessManager(
     }
 
     companion object {
-        private const val REMOVE_GROUP_WAIT_MS = 4_000L
+        /** Advanced by start and stopAll: each takes a turn number, and only the latest acts on the group. */
+        private val generation = java.util.concurrent.atomic.AtomicInteger()
+
+        // Process-wide, so a restarted service waits for the old teardown. Never take it on the main thread.
+        private val groupLock = Any()
+
+        /** Stand-down token of the latest group start, process-wide so a restarted service can free it. */
+        @Volatile
+        private var holdToken = 0L
+
         const val PREFS_NAME = "carplay_wireless"
         const val KEY_BT_MAC = "generated_bt_mac"
         const val KEY_LAST_PHONE_BT = "last_phone_bt"

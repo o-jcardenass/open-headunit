@@ -1418,8 +1418,8 @@ class AapService : Service() {
         fillBluetoothAddressIfUnset()
         // A force-stop or a crash runs no teardown, so a station stand-down can outlive the process
         // that made it. Putting the network back here is what keeps that from stranding the unit off
-        // its own WiFi. No-op unless one is standing.
-        StationStandDown.restore(this)
+        // its own WiFi. A live holder in this process releases its own record.
+        StationStandDown.restoreOrphan(this)
         setupCarMode()
         setupNightMode()
         commManager.onSessionFailure = { reason ->

@@ -135,6 +135,9 @@ object StationStandDownPolicy {
     fun shouldRestore(networkId: Int, stillHeldBy: Set<Holder> = emptySet()): Boolean =
         networkId >= 0 && stillHeldBy.isEmpty()
 
+    /** A new service restores only an orphan: a record that no live holder in this process owns. */
+    fun restoresAtServiceStart(networkId: Int, heldBy: Set<Holder>): Boolean = shouldRestore(networkId, heldBy)
+
     /**
      * Android 4.x scans only after a select. The select disables the other saved networks, so they
      * are enabled again after the join.

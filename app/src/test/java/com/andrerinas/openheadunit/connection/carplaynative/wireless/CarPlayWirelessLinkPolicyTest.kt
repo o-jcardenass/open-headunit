@@ -159,6 +159,60 @@ class CarPlayWirelessLinkPolicyTest {
         assertFalse(CarPlayWirelessLinkPolicy.releasesHold(0L, androidAutoNeedsStation = true))
     }
 
+    private fun removal(reads: List<Boolean?>, stepMs: Long): Triple<CarPlayWirelessLinkPolicy.Removal, Int, Int> {
+        var removes = 0
+        var i = 0
+        var t = 0L
+        var sleeps = 0
+        val r = CarPlayWirelessLinkPolicy.removeUntilGone(
+            remove = { removes++ },
+            ourGroupUp = { reads.getOrElse(i++) { reads.last() } },
+            now = { t },
+            sleep = { t += stepMs; sleeps++ },
+        )
+        return Triple(r, removes, sleeps)
+    }
+
+    @Test
+    fun `a failed removal is not counted as gone`() {
+        val (r, removes, _) = removal(listOf(true, false, false), 500)
+        assertEquals(CarPlayWirelessLinkPolicy.Removal.GONE, r)
+        assertEquals(2, removes)
+    }
+
+    @Test
+    fun `no group at the first read is gone after two clean reads`() {
+        val (r, removes, _) = removal(listOf(false, false), 500)
+        assertEquals(CarPlayWirelessLinkPolicy.Removal.GONE, r)
+        assertEquals(1, removes)
+    }
+
+    @Test
+    fun `a group still up gives up at the bound on elapsed time`() {
+        val (r, _, sleeps) = removal(listOf(true), 1_000)
+        assertEquals(CarPlayWirelessLinkPolicy.Removal.BOUND, r)
+        assertEquals(10, sleeps)
+    }
+
+    @Test
+    fun `an unanswered read never counts as gone`() {
+        val (r, _, _) = removal(listOf(null), 500)
+        assertEquals(CarPlayWirelessLinkPolicy.Removal.BOUND, r)
+    }
+
+    @Test
+    fun `only the latest start or stop acts`() {
+        assertEquals(CarPlayWirelessLinkPolicy.Turn.NONE, CarPlayWirelessLinkPolicy.turn(3, 4, true, 5))
+        assertEquals(CarPlayWirelessLinkPolicy.Turn.NONE, CarPlayWirelessLinkPolicy.turn(3, 4, false, 0))
+        assertEquals(CarPlayWirelessLinkPolicy.Turn.TEAR_DOWN, CarPlayWirelessLinkPolicy.turn(4, 4, false, 0))
+    }
+
+    @Test
+    fun `a start that stands down again keeps the stopped start's hold`() {
+        assertEquals(CarPlayWirelessLinkPolicy.Turn.HAND_OVER, CarPlayWirelessLinkPolicy.turn(4, 4, true, 5))
+        assertEquals(CarPlayWirelessLinkPolicy.Turn.TEAR_DOWN, CarPlayWirelessLinkPolicy.turn(4, 4, true, 0))
+    }
+
     @Test
     fun `an unknown stored id falls back to WiFi Direct`() {
         assertEquals(CarPlayWirelessLink.WIFI_DIRECT, CarPlayWirelessLink.byIdOrDefault(-1))

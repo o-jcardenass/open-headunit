@@ -380,4 +380,11 @@ class StationStandDownPolicyTest {
         assertTrue(book.release(carPlay, 5))
         assertTrue(StationStandDownPolicy.shouldRestore(3, book.holders))
     }
+
+    @Test
+    fun `a new service restores an orphan but not a record a live holder owns`() {
+        assertTrue(StationStandDownPolicy.restoresAtServiceStart(3, emptySet()))
+        assertFalse(StationStandDownPolicy.restoresAtServiceStart(3, setOf(carPlay)))
+        assertFalse(StationStandDownPolicy.restoresAtServiceStart(-1, emptySet()))
+    }
 }

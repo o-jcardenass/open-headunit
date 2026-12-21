@@ -104,6 +104,51 @@ object CarPlayWirelessLinkPolicy {
             else -> true
         }
 
+    enum class Turn { NONE, TEAR_DOWN, HAND_OVER }
+
+    /**
+     * Only the latest start or stop acts. A start that takes its own hold keeps the old one,
+     * so the station is not rejoined between groups.
+     */
+    fun turn(mine: Int, latest: Int, isStart: Boolean, nextToken: Long): Turn = when {
+        mine != latest -> Turn.NONE
+        isStart && nextToken != 0L -> Turn.HAND_OVER
+        else -> Turn.TEAR_DOWN
+    }
+
+    enum class Removal { GONE, BOUND }
+
+    const val REMOVAL_POLL_MS = 500L
+    const val REMOVAL_BOUND_MS = 10_000L
+
+    /**
+     * Removes the group until two clean reads in a row find none; a null read (no answer) never counts.
+     * The bound is elapsed time from [now], so a unit that sleeps cannot stretch it.
+     */
+    fun removeUntilGone(
+        remove: () -> Unit,
+        ourGroupUp: () -> Boolean?,
+        now: () -> Long,
+        sleep: (Long) -> Unit,
+    ): Removal {
+        val began = now()
+        var clean = 0
+        var needRemove = true
+        while (true) {
+            if (needRemove) remove()
+            if (ourGroupUp() == false) {
+                clean++
+                needRemove = false
+                if (clean >= 2) return Removal.GONE
+            } else {
+                clean = 0
+                needRemove = true
+            }
+            if (now() - began >= REMOVAL_BOUND_MS) return Removal.BOUND
+            sleep(REMOVAL_POLL_MS)
+        }
+    }
+
     /** A hold that Android Auto now needs the station for is given back; no hold means nothing to give. */
     fun releasesHold(holdToken: Long, androidAutoNeedsStation: Boolean): Boolean =
         holdToken != 0L && androidAutoNeedsStation
