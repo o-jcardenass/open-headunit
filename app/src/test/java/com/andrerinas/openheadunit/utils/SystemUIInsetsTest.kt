@@ -185,11 +185,15 @@ class SystemUIInsetsTest {
         val portrait = android.content.res.Configuration.ORIENTATION_PORTRAIT
         assertEquals(
             HeadUnitScreenConfig.computeSettingsHash(settings),
-            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700, multiWindow = false),
         )
         assertNotEquals(
-            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700),
-            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 599),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 700, multiWindow = false),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 599, multiWindow = false),
+        )
+        assertNotEquals(
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 400, multiWindow = true),
+            HeadUnitScreenConfig.computeSettingsHash(settings, portrait, 400, multiWindow = false),
         )
     }
 
@@ -925,8 +929,10 @@ class SystemUIInsetsTest {
         orientation: Settings.ScreenOrientation,
         serviceSmallestDp: Int,
         expectPortrait: Boolean,
+        inMultiWindow: Boolean = true,
     ) {
         val activity = controller.get()
+        org.robolectric.Shadows.shadowOf(activity).setInMultiWindowMode(inMultiWindow)
         val settings = prepareProjection(600, 1000, orientation = orientation)
         val windowConfig = activity.resources.configuration
         val serviceConfig = android.content.res.Configuration(windowConfig).apply {
@@ -942,9 +948,13 @@ class SystemUIInsetsTest {
         HeadUnitScreenConfig.announceGeometry(Any(), service, activity.resources.displayMetrics, settings)
 
         val window = ScreenOrientationPolicy.Normalisation.PORTRAIT
-        if (expectPortrait) assertEquals(window, HeadUnitScreenConfig.announcedShape())
+        assertEquals(
+            if (expectPortrait) window else ScreenOrientationPolicy.Normalisation.LANDSCAPE,
+            HeadUnitScreenConfig.announcedShape(),
+        )
         val setting = ScreenOrientationPolicy.effective(
             settings.screenOrientation, Build.VERSION.SDK_INT, windowConfig.smallestScreenWidthDp,
+            HeadUnitScreenConfig.isSplitOrFreeform(activity),
         )
         assertFalse(
             ScreenOrientationPolicy.redrawsSession(setting, HeadUnitScreenConfig.announcedShape(), window, true, null),
@@ -966,7 +976,19 @@ class SystemUIInsetsTest {
     @Test
     @Config(sdk = [36], qualifiers = "w500dp-h1000dp-port-mdpi")
     fun `split screen small window under forced landscape keeps its session on Android 16`() {
-        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = false)
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `split screen narrow window under forced landscape announces portrait on Android 15`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = true)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w500dp-h1000dp-port-mdpi")
+    fun `a full screen window under forced landscape on Android 15 stays landscape`() {
+        assertSplitScreenKeepsSession(Settings.ScreenOrientation.LANDSCAPE, 700, expectPortrait = false, inMultiWindow = false)
     }
 
     @Test

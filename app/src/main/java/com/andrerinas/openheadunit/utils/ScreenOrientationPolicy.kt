@@ -23,17 +23,25 @@ object ScreenOrientationPolicy {
     const val LARGE_SCREEN_MIN_SW_DP = 600
     const val FORCED_ORIENTATION_IGNORED_SDK = 36
 
+    const val MULTI_WINDOW_SDK = 24
+
+    /** Whether the window is a split screen or free form pane: multi-window from Android 7, never picture-in-picture. */
+    fun splitOrFreeform(sdkInt: Int, inMultiWindowMode: Boolean, inPictureInPicture: Boolean): Boolean =
+        sdkInt >= MULTI_WINDOW_SDK && inMultiWindowMode && !inPictureInPicture
+
     /**
-     * The setting the window will really follow. Android 16+ ignores a forced orientation on a large
-     * screen, so the session is negotiated as SYSTEM there, or a landscape stream is stretched into a portrait window.
+     * The setting the window will really follow. Android ignores a forced orientation in a split or free form
+     * pane, and Android 16+ on a large screen, so those sessions are negotiated as SYSTEM, not stretched.
      */
-    fun effective(setting: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int): Settings.ScreenOrientation =
+    fun effective(
+        setting: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int, multiWindow: Boolean,
+    ): Settings.ScreenOrientation =
         when (setting) {
             Settings.ScreenOrientation.LANDSCAPE,
             Settings.ScreenOrientation.LANDSCAPE_REVERSE,
             Settings.ScreenOrientation.PORTRAIT,
             Settings.ScreenOrientation.PORTRAIT_REVERSE ->
-                if (sdkInt >= FORCED_ORIENTATION_IGNORED_SDK && smallestWidthDp >= LARGE_SCREEN_MIN_SW_DP)
+                if (multiWindow || (sdkInt >= FORCED_ORIENTATION_IGNORED_SDK && smallestWidthDp >= LARGE_SCREEN_MIN_SW_DP))
                     Settings.ScreenOrientation.SYSTEM else setting
             else -> setting
         }

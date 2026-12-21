@@ -309,23 +309,40 @@ class ScreenOrientationPolicyTest {
     @Test
     fun `a forced orientation acts as system on a large screen from Android 16`() {
         for (setting in forced) {
-            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 36, 600))
-            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 37, 800))
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 36, 600, multiWindow = false))
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 37, 800, multiWindow = false))
         }
+    }
+
+    @Test
+    fun `a forced orientation in split screen or free form acts as system`() {
+        for (setting in forced) {
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 35, 400, multiWindow = true))
+            assertEquals("$setting", Settings.ScreenOrientation.SYSTEM, ScreenOrientationPolicy.effective(setting, 24, 320, multiWindow = true))
+        }
+    }
+
+    @Test
+    fun `split screen counts from Android 7 and never in picture-in-picture`() {
+        assertFalse(ScreenOrientationPolicy.splitOrFreeform(23, inMultiWindowMode = true, inPictureInPicture = false))
+        assertTrue(ScreenOrientationPolicy.splitOrFreeform(24, inMultiWindowMode = true, inPictureInPicture = false))
+        assertFalse(ScreenOrientationPolicy.splitOrFreeform(30, inMultiWindowMode = true, inPictureInPicture = true))
+        assertFalse(ScreenOrientationPolicy.splitOrFreeform(30, inMultiWindowMode = false, inPictureInPicture = false))
     }
 
     @Test
     fun `a forced orientation stays on Android 15 or a screen under 600dp`() {
         for (setting in forced) {
-            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 35, 800))
-            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 36, 599))
+            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 35, 800, multiWindow = false))
+            assertEquals("$setting", setting, ScreenOrientationPolicy.effective(setting, 36, 599, multiWindow = false))
         }
     }
 
     @Test
     fun `auto and system never change`() {
         for (setting in listOf(Settings.ScreenOrientation.AUTO, Settings.ScreenOrientation.SYSTEM)) {
-            assertEquals(setting, ScreenOrientationPolicy.effective(setting, 36, 800))
+            assertEquals(setting, ScreenOrientationPolicy.effective(setting, 36, 800, multiWindow = false))
+            assertEquals(setting, ScreenOrientationPolicy.effective(setting, 36, 800, multiWindow = true))
         }
     }
 
@@ -333,7 +350,15 @@ class ScreenOrientationPolicyTest {
     @Test
     fun `a forced landscape session in a portrait large window is announced portrait and kept`() {
         val portrait = ScreenOrientationPolicy.Normalisation.PORTRAIT
-        val effective = ScreenOrientationPolicy.effective(Settings.ScreenOrientation.LANDSCAPE, 36, 700)
+        val effective = ScreenOrientationPolicy.effective(Settings.ScreenOrientation.LANDSCAPE, 36, 700, multiWindow = false)
+        assertEquals(portrait, ScreenOrientationPolicy.normalisation(effective, configLandscape = false, configPortrait = true))
+        assertFalse(redraws(negotiated = portrait, window = portrait, setting = effective))
+    }
+
+    @Test
+    fun `a forced landscape session in a split screen pane is announced portrait and kept`() {
+        val portrait = ScreenOrientationPolicy.Normalisation.PORTRAIT
+        val effective = ScreenOrientationPolicy.effective(Settings.ScreenOrientation.LANDSCAPE, 35, 400, multiWindow = true)
         assertEquals(portrait, ScreenOrientationPolicy.normalisation(effective, configLandscape = false, configPortrait = true))
         assertFalse(redraws(negotiated = portrait, window = portrait, setting = effective))
     }
