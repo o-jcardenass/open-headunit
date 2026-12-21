@@ -17,6 +17,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.GroupIdentityStability
 import com.andrerinas.openheadunit.connection.wifi.direct.GroupIdentityStabilityPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pTeardownTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDown
+import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownSettlePolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
@@ -144,7 +145,8 @@ class WifiLauncherNative : WifiLauncher {
                 // Before the group, not after: wpa_supplicant only honours a channel while no group
                 // exists, and an associated station is what leaves it none to give. A no-op on a
                 // unit that is not joined to anything.
-                val stoodDown = StationStandDown.standDown(service)
+                val stoodDown = StationStandDown.standDown(service, StationStandDownPolicy.Holder.NATIVE_AA)
+                if (stoodDown) ConnectionStageTracker.report(ConnectionStage.PREPARING_NETWORK)
 
                 // Start WiFi Direct as a "quiet host" (P2P Group for phone to join)
                 // We let WifiDirectManager handle the WiFi state (enabling if needed)
@@ -243,7 +245,7 @@ class WifiLauncherNative : WifiLauncher {
             refusedModuleAtStart = false
             // Whatever the mode is switching to, this unit gets its own network back. AapService
             // restores as well, because a force-stop never reaches here at all.
-            StationStandDown.restore(service)
+            StationStandDown.release(service, StationStandDownPolicy.Holder.NATIVE_AA)
         }
     }
 

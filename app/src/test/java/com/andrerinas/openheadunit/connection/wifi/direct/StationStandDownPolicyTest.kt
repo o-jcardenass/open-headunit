@@ -258,4 +258,82 @@ class StationStandDownPolicyTest {
     fun `nothing to restore when no record is standing`() {
         assertFalse(StationStandDownPolicy.shouldRestore(-1))
     }
+
+    @Test
+    fun `a record another group still holds is kept`() {
+        assertFalse(StationStandDownPolicy.shouldRestore(3, setOf(StationStandDownPolicy.Holder.NATIVE_AA)))
+        assertFalse(StationStandDownPolicy.shouldRestore(3, setOf(StationStandDownPolicy.Holder.CARPLAY)))
+    }
+
+    @Test
+    fun `the last holder out restores`() {
+        assertTrue(StationStandDownPolicy.shouldRestore(3, emptySet()))
+        assertFalse(StationStandDownPolicy.shouldRestore(-1, emptySet()))
+    }
+
+    // --- holder book: who keeps the station off, and which start took the hold ---
+
+    private val native = StationStandDownPolicy.Holder.NATIVE_AA
+    private val carPlay = StationStandDownPolicy.Holder.CARPLAY
+
+    @Test
+    fun `a hold adds its holder before any decision is read`() {
+        val book = StationHoldBook()
+        book.hold(carPlay, 1)
+        assertEquals(setOf(carPlay), book.holders)
+        assertFalse(StationStandDownPolicy.shouldRestore(3, book.holders))
+    }
+
+    @Test
+    fun `releasing one of two holders keeps the stand-down`() {
+        val book = StationHoldBook()
+        book.hold(native, 0)
+        book.hold(carPlay, 1)
+        assertTrue(book.release(native, 0))
+        assertFalse(StationStandDownPolicy.shouldRestore(3, book.holders))
+    }
+
+    @Test
+    fun `releasing the last holder restores`() {
+        val book = StationHoldBook()
+        book.hold(native, 0)
+        book.hold(carPlay, 1)
+        book.release(native, 0)
+        book.release(carPlay, 1)
+        assertTrue(StationStandDownPolicy.shouldRestore(3, book.holders))
+    }
+
+    @Test
+    fun `clear drops every holder`() {
+        val book = StationHoldBook()
+        book.hold(native, 0)
+        book.hold(carPlay, 1)
+        book.clear()
+        assertTrue(book.holders.isEmpty())
+    }
+
+    @Test
+    fun `a release from an older start frees nothing`() {
+        val book = StationHoldBook()
+        book.hold(carPlay, 1)
+        book.hold(carPlay, 2)
+        assertFalse(book.release(carPlay, 1))
+        assertEquals(setOf(carPlay), book.holders)
+        assertTrue(book.release(carPlay, 2))
+        assertTrue(book.holders.isEmpty())
+    }
+
+    @Test
+    fun `a second host joins a standing stand-down without a new outcome`() {
+        assertTrue(StationStandDownPolicy.joinsStandingStandDown(setOf(native), 3))
+        assertFalse(StationStandDownPolicy.joinsStandingStandDown(emptySet(), 3))
+        assertFalse(StationStandDownPolicy.joinsStandingStandDown(setOf(native), -1))
+    }
+
+    @Test
+    fun `a release with no hold left still lets the record be restored`() {
+        val book = StationHoldBook()
+        assertTrue(book.release(carPlay, 5))
+        assertTrue(StationStandDownPolicy.shouldRestore(3, book.holders))
+    }
 }

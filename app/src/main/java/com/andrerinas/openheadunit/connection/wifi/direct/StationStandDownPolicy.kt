@@ -127,6 +127,43 @@ object StationStandDownPolicy {
      * Unconditional on purpose. A record with no matching restore leaves the unit unable to rejoin
      * the owner's home network with nothing in the app saying why, which is the worst outcome this
      * whole feature can produce - so every teardown restores, and so does the next start.
+     * The one exception is a group host that still needs the station off.
      */
-    fun shouldRestore(networkId: Int): Boolean = networkId >= 0
+    fun shouldRestore(networkId: Int, stillHeldBy: Set<Holder> = emptySet()): Boolean =
+        networkId >= 0 && stillHeldBy.isEmpty()
+
+    /** The group hosts that need the station off. A record another one still needs is kept. */
+    enum class Holder { NATIVE_AA, CARPLAY }
+
+    /**
+     * Whether a second host joins a stand-down that already stands, so it adds its holder and
+     * leaves the outcome and the re-assert state of the first host alone.
+     */
+    fun joinsStandingStandDown(heldBefore: Set<Holder>, record: Int): Boolean =
+        heldBefore.isNotEmpty() && record >= 0
+}
+
+/**
+ * Who holds the stand-down, and which start took each hold. A token of 0 is an untokened hold
+ * (Native AA) that any release frees; a newer hold by the same holder replaces the token, so a
+ * release from an overtaken start frees nothing.
+ */
+class StationHoldBook {
+    private val tokens = mutableMapOf<StationStandDownPolicy.Holder, Long>()
+
+    val holders: Set<StationStandDownPolicy.Holder> get() = tokens.keys.toSet()
+
+    fun hold(holder: StationStandDownPolicy.Holder, token: Long) {
+        tokens[holder] = token
+    }
+
+    /** @return false when a newer start holds [holder] under another token, so that hold stays. */
+    fun release(holder: StationStandDownPolicy.Holder, token: Long): Boolean {
+        val current = tokens[holder]
+        if (token != 0L && current != null && current != token) return false
+        tokens.remove(holder)
+        return true
+    }
+
+    fun clear() = tokens.clear()
 }

@@ -29,4 +29,14 @@ object StationStandDownSettlePolicy {
      */
     fun step(stillAssociated: Boolean?, waitedMs: Long): Step =
         if (stillAssociated == true && waitedMs < CEILING_MS) Step.WAIT else Step.CREATE
+
+    /**
+     * Blocks a worker thread until the station has left or [CEILING_MS] passes; returns the time waited.
+     * Time comes from [now], not from counting polls, so a unit that sleeps cannot stretch the bound.
+     */
+    fun awaitLeft(isStillAssociated: () -> Boolean?, now: () -> Long, sleep: (Long) -> Unit): Long {
+        val began = now()
+        while (step(isStillAssociated(), now() - began) == Step.WAIT) sleep(POLL_MS)
+        return now() - began
+    }
 }

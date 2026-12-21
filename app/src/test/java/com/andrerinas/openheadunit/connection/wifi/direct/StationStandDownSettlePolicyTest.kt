@@ -44,4 +44,37 @@ class StationStandDownSettlePolicyTest {
     fun `the ceiling is the verify delay it replaces`() {
         assertEquals(StationStandDown.VERIFY_DELAY_MS, StationStandDownSettlePolicy.CEILING_MS)
     }
+
+    @Test
+    fun `awaitLeft creates as soon as the station is gone`() {
+        val reads = ArrayDeque(listOf<Boolean?>(true, true, false))
+        var clock = 0L
+        var sleeps = 0
+        val waited = StationStandDownSettlePolicy.awaitLeft({ reads.removeFirst() }, { clock }) {
+            sleeps++
+            clock += 100
+        }
+        assertEquals(200L, waited)
+        assertEquals(2, sleeps)
+    }
+
+    @Test
+    fun `awaitLeft stops at the ceiling on elapsed time, not on poll count`() {
+        var clock = 0L
+        var sleeps = 0
+        val waited = StationStandDownSettlePolicy.awaitLeft({ true }, { clock }) {
+            sleeps++
+            clock += 1000
+        }
+        assertEquals(2, sleeps)
+        assertEquals(2000L, waited)
+    }
+
+    @Test
+    fun `an unreadable station never holds the group`() {
+        var sleeps = 0
+        val waited = StationStandDownSettlePolicy.awaitLeft({ null }, { 0L }) { sleeps++ }
+        assertEquals(0, sleeps)
+        assertEquals(0L, waited)
+    }
 }

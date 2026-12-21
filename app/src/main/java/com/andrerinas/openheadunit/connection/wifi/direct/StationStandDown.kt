@@ -8,8 +8,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.connection.ConnectionStage
-import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.AppPermissions
 import com.andrerinas.openheadunit.utils.ConnectionIssue
@@ -47,6 +45,13 @@ object StationStandDown {
     private fun record(outcome: StationStandDownOutcome) {
         lastOutcome = outcome
     }
+
+    // Group hosts that need the station off; guarded by synchronized(this).
+    private val book = StationHoldBook()
+    private val tokenSeq = java.util.concurrent.atomic.AtomicLong()
+
+    /** A fresh token for one start, so a late release from an older start frees nothing. */
+    fun newToken(): Long = tokenSeq.incrementAndGet()
 
     // Per stand-down: reset in standDown, cleared in restore.
     private var reassertCount = 0
@@ -255,15 +260,27 @@ object StationStandDown {
      * The record is written before the call, not after: a crash between the two would otherwise
      * leave the unit unable to rejoin the owner's home network with nothing anywhere saying why.
      *
+     * @param token the start's [newToken]; 0 for a hold that any release frees.
      * @return true when the unit was asked to leave, so the caller can give it [VERIFY_DELAY_MS].
+     *   The caller reports the connection stage: CarPlay must not show an Android Auto pill.
      */
-    fun standDown(context: Context): Boolean {
+    fun standDown(context: Context, holder: StationStandDownPolicy.Holder, token: Long = 0L): Boolean {
+        val heldBefore = synchronized(this) {
+            val before = book.holders
+            // Held whatever the decision: a second host that finds the station gone still needs it kept off.
+            book.hold(holder, token)
+            before
+        }
         val settings = try {
             App.provide(context).settings
         } catch (e: Exception) {
             // Without somewhere to record the network id there is no way back to it, and a
             // stand-down we cannot undo is worse than one that never happened.
             AppLog.d("StationStandDown: no store for the restore record, not standing down: ${e.message}")
+            return false
+        }
+        if (StationStandDownPolicy.joinsStandingStandDown(heldBefore, settings.stationStandDownNetworkId)) {
+            AppLog.i("StationStandDown: $heldBefore already holds the stand-down; $holder is added.")
             return false
         }
 
@@ -328,7 +345,6 @@ object StationStandDown {
                 return false
             }
 
-            ConnectionStageTracker.report(ConnectionStage.PREPARING_NETWORK)
             record(StationStandDownOutcome.STOOD_DOWN)
             synchronized(this) {
                 clearReassertState()
@@ -343,7 +359,7 @@ object StationStandDown {
                 "StationStandDown: asked this unit to leave its WiFi network so the group can have " +
                     "the radio to itself (mode=$mode, station on ${stationFrequency}MHz, " +
                     "5GHz=$supports5Ghz, group asking for $groupBand, disableNetwork returned " +
-                    "$disabled). It is rejoined when the wireless stack stops."
+                    "$disabled). It is rejoined when the wireless stack stops; stand-down for $holder"
             )
 
             verifyLeft(context, wm, networkId, again = false)
@@ -362,7 +378,27 @@ object StationStandDown {
      * stand-downs: a force-stop or a crash runs no teardown, so the next service start restores too.
      */
     fun restore(context: Context) = synchronized(this) {
+        book.clear()
         restoreLocked(context)
+    }
+
+    /** One group host is done: rejoin only when no other host still needs the station off. */
+    fun release(context: Context, holder: StationStandDownPolicy.Holder, token: Long = 0L) = synchronized(this) {
+        if (!book.release(holder, token)) {
+            AppLog.i("StationStandDown: a release by $holder from an older start is ignored.")
+            return@synchronized
+        }
+        val holders = book.holders
+        val record = try {
+            App.provide(context).settings.stationStandDownNetworkId
+        } catch (e: Exception) {
+            -1
+        }
+        if (StationStandDownPolicy.shouldRestore(record, holders)) {
+            restoreLocked(context)
+        } else if (record >= 0) {
+            AppLog.i("StationStandDown: $holder is done; $holders still needs this unit off its WiFi network.")
+        }
     }
 
     private fun restoreLocked(context: Context) {
