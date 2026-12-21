@@ -3788,6 +3788,7 @@ class SettingsFragment : Fragment() {
         val portrait = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.previewPortrait(
             pendingScreenOrientation ?: settings.screenOrientation, android.os.Build.VERSION.SDK_INT,
             resources.configuration.smallestScreenWidthDp,
+            com.andrerinas.openheadunit.utils.HeadUnitScreenConfig.isSplitOrFreeform(requireActivity()),
             resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
         )
         val (ow, oh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.orientPanel(pw, ph, portrait)

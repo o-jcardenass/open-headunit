@@ -218,6 +218,7 @@ class DpiSettingsFragment : Fragment() {
             m.widthPixels, m.heightPixels, AnnouncedDensityPolicy.previewPortrait(
                 settings.screenOrientation, android.os.Build.VERSION.SDK_INT,
                 resources.configuration.smallestScreenWidthDp,
+                com.andrerinas.openheadunit.utils.HeadUnitScreenConfig.isSplitOrFreeform(requireActivity()),
                 resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
             )
         )

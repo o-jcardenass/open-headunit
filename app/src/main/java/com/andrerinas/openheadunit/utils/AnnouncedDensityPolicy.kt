@@ -90,8 +90,10 @@ object AnnouncedDensityPolicy {
         o == Settings.ScreenOrientation.PORTRAIT || o == Settings.ScreenOrientation.PORTRAIT_REVERSE
 
     /** [projectsPortrait], but a forced setting the system ignores follows the window it really gets. */
-    fun previewPortrait(o: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int, windowPortrait: Boolean): Boolean =
-        if (ScreenOrientationPolicy.effective(o, sdkInt, smallestWidthDp, multiWindow = false) != o) windowPortrait else projectsPortrait(o)
+    fun previewPortrait(
+        o: Settings.ScreenOrientation, sdkInt: Int, smallestWidthDp: Int, multiWindow: Boolean, windowPortrait: Boolean,
+    ): Boolean =
+        if (ScreenOrientationPolicy.effective(o, sdkInt, smallestWidthDp, multiWindow) != o) windowPortrait else projectsPortrait(o)
 
     /**
      * The area Android Auto draws in for a resolution on this panel: turned to the panel's

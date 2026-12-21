@@ -516,8 +516,10 @@ class AnnouncedDensityPolicyTest {
     @Test
     fun `a forced setting the system ignores previews the window orientation`() {
         for (o in listOf(Settings.ScreenOrientation.LANDSCAPE, Settings.ScreenOrientation.PORTRAIT_REVERSE)) {
-            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, windowPortrait = true))
-            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, windowPortrait = false))
+            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = false))
+            assertTrue(o.name, AnnouncedDensityPolicy.previewPortrait(o, 35, 400, multiWindow = true, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 35, 400, multiWindow = true, windowPortrait = false))
         }
     }
 
@@ -525,11 +527,11 @@ class AnnouncedDensityPolicyTest {
     fun `every other case previews as the setting says`() {
         for (o in Settings.ScreenOrientation.values()) {
             val expected = AnnouncedDensityPolicy.projectsPortrait(o)
-            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 35, 700, windowPortrait = !expected))
-            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 36, 599, windowPortrait = !expected))
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 35, 700, multiWindow = false, windowPortrait = !expected))
+            assertEquals(o.name, expected, AnnouncedDensityPolicy.previewPortrait(o, 36, 599, multiWindow = false, windowPortrait = !expected))
         }
         for (o in listOf(Settings.ScreenOrientation.AUTO, Settings.ScreenOrientation.SYSTEM)) {
-            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, windowPortrait = true))
+            assertFalse(o.name, AnnouncedDensityPolicy.previewPortrait(o, 36, 700, multiWindow = false, windowPortrait = true))
         }
     }
 }
