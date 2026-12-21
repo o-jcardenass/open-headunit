@@ -63,6 +63,9 @@ object StationStandDown {
     private var sessionLiveSeen = false
     private var platformWon = false
     private var deferredCheck: Runnable? = null
+    // Set by a select restore; cleared when the others are enabled again.
+    private var othersToEnable: List<Int> = emptyList()
+    private var rejoinWatch: Runnable? = null
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     private fun clearReassertState() {
@@ -291,8 +294,12 @@ object StationStandDown {
             // supplicantState rather than the SSID or the network id alone, for the reason
             // logStationCoexistence gives: both of those are redacted whenever the location gate is
             // unsatisfied, which on a head unit is routine.
-            val associated = info?.supplicantState == SupplicantState.COMPLETED
-            val networkId = info?.networkId ?: -1
+            val state = info?.supplicantState
+            val restoredId = settings.stationRestoredNetworkId
+            val restoredAgo = if (restoredId >= 0) SystemClock.elapsedRealtime() - settings.stationRestoredAtMs else null
+            val target = StationStandDownPolicy.standDownTarget(state?.name, info?.networkId ?: -1, restoredId, restoredAgo)
+            val associated = state == SupplicantState.COMPLETED || target != null
+            val networkId = target?.networkId ?: info?.networkId ?: -1
             val overlay = AppPermissions.isOverlayGranted(context)
             val mode = StationStandDownMode.fromSetting(settings.stationStandDownMode)
             val supports5Ghz = WifiBandCapability.supports5Ghz(context)
@@ -345,8 +352,17 @@ object StationStandDown {
                 return false
             }
 
+            if (target != null && target.station != StationStandDownPolicy.Station.JOINED) {
+                val ago = if (target.station == StationStandDownPolicy.Station.AFTER_RESTORE) ", ${restoredAgo}ms after a restore" else ""
+                AppLog.i(
+                    "StationStandDown: this unit is rejoining its WiFi network (state=$state, " +
+                        "network=${target.networkId}, named by ${target.station}$ago); standing it down before the group."
+                )
+            }
             record(StationStandDownOutcome.STOOD_DOWN)
             synchronized(this) {
+                finishRejoinWatch(wm)
+                settings.noteStationRestored(-1, 0L)
                 clearReassertState()
                 standDownAtMs = SystemClock.elapsedRealtime()
             }
@@ -382,6 +398,17 @@ object StationStandDown {
         restoreLocked(context)
     }
 
+    /** Process exit: restore, then enable the other saved networks now, as no watch will run. */
+    fun restoreForExit(context: Context) = synchronized(this) {
+        book.clear()
+        restoreLocked(context)
+        try {
+            finishRejoinWatch(context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
+        } catch (e: Exception) {
+            AppLog.w("StationStandDown: could not enable the saved networks before exit: ${e.message}")
+        }
+    }
+
     /** One group host is done: rejoin only when no other host still needs the station off. */
     fun release(context: Context, holder: StationStandDownPolicy.Holder, token: Long = 0L) = synchronized(this) {
         if (!book.release(holder, token)) {
@@ -399,6 +426,68 @@ object StationStandDown {
         } else if (record >= 0) {
             AppLog.i("StationStandDown: $holder is done; $holders still needs this unit off its WiFi network.")
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readEnabledNetworks(wm: WifiManager): List<Int> = try {
+        wm.configuredNetworks?.filter { it.status != android.net.wifi.WifiConfiguration.Status.DISABLED }
+            ?.map { it.networkId } ?: emptyList()
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    // The select disabled the other saved networks; enable them once the station joined or at the ceiling.
+    private fun watchRejoin(context: Context, wm: WifiManager, restoredAt: Long) {
+        val watch = object : Runnable {
+            override fun run() {
+                synchronized(this@StationStandDown) {
+                    if (rejoinWatch !== this) return
+                    val waited = SystemClock.elapsedRealtime() - restoredAt
+                    val joined = isStillAssociated(context)
+                    if (!StationStandDownSettlePolicy.enablesOthers(joined, waited)) {
+                        mainHandler.postDelayed(this, StationStandDownSettlePolicy.REJOIN_POLL_MS)
+                        return
+                    }
+                    rejoinWatch = null
+                    val n = enableOthers(wm)
+                    if (joined == true) {
+                        AppLog.i(
+                            "StationStandDown: this unit rejoined its WiFi network ${waited}ms after the " +
+                                "restore; $n other saved networks are enabled again."
+                        )
+                    } else {
+                        AppLog.w(
+                            "StationStandDown: this unit did not rejoin its WiFi network within " +
+                                "${StationStandDownSettlePolicy.REJOIN_CEILING_MS / 1000}s of the restore; " +
+                                "$n other saved networks are enabled again."
+                        )
+                    }
+                }
+            }
+        }
+        rejoinWatch = watch
+        mainHandler.postDelayed(watch, StationStandDownSettlePolicy.REJOIN_POLL_MS)
+    }
+
+    private fun enableOthers(wm: WifiManager): Int {
+        val ids = othersToEnable
+        othersToEnable = emptyList()
+        for (id in ids) {
+            try {
+                @Suppress("DEPRECATION")
+                wm.enableNetwork(id, false)
+            } catch (e: Exception) {
+                AppLog.w("StationStandDown: could not enable saved network $id again: ${e.message}")
+            }
+        }
+        return ids.size
+    }
+
+    /** Ends a pending rejoin watch and enables its pending networks now. */
+    private fun finishRejoinWatch(wm: WifiManager) {
+        rejoinWatch?.let { mainHandler.removeCallbacks(it) }
+        if (rejoinWatch != null || othersToEnable.isNotEmpty()) enableOthers(wm)
+        rejoinWatch = null
     }
 
     private fun restoreLocked(context: Context) {
@@ -423,15 +512,23 @@ object StationStandDown {
         try {
             val wm = context.applicationContext
                 .getSystemService(Context.WIFI_SERVICE) as WifiManager
+            finishRejoinWatch(wm)
+            val restoredAt = SystemClock.elapsedRealtime()
+            settings.noteStationRestored(networkId, restoredAt)
+            val select = StationStandDownPolicy.restoreSelects(Build.VERSION.SDK_INT)
+            if (select) {
+                othersToEnable = StationStandDownPolicy.othersToEnable(readEnabledNetworks(wm), networkId)
+            }
             @Suppress("DEPRECATION")
-            val enabled = wm.enableNetwork(networkId, false)
+            val enabled = wm.enableNetwork(networkId, select)
             @Suppress("DEPRECATION")
             wm.reconnect()
             if (enabled) {
                 AppLog.i(
-                    "StationStandDown: this unit's WiFi network is enabled again and should rejoin " +
-                        "in a few seconds."
+                    "StationStandDown: this unit's WiFi network is enabled again (selected=$select) " +
+                        "and should rejoin in a few seconds."
                 )
+                if (select) watchRejoin(context, wm, restoredAt)
             } else {
                 AppLog.w(
                     "StationStandDown: the platform refused to re-enable this unit's WiFi network. " +

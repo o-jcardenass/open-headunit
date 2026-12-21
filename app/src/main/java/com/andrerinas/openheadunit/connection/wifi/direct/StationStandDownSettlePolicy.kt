@@ -15,6 +15,13 @@ object StationStandDownSettlePolicy {
     /** Longest to wait; past this the group is created regardless, as it always was. */
     const val CEILING_MS = StationStandDown.VERIFY_DELAY_MS
 
+    /** Longest to wait for the rejoin after a restore, and how often to read the station. */
+    const val REJOIN_CEILING_MS = 30_000L
+    const val REJOIN_POLL_MS = 500L
+
+    /** The other saved networks are enabled again once the station joined, or at the ceiling. */
+    fun enablesOthers(joined: Boolean?, waitedMs: Long): Boolean = joined == true || waitedMs >= REJOIN_CEILING_MS
+
     enum class Step {
         /** Still associated and there is time left. Ask again. */
         WAIT,

@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.connection.wifi.direct
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StationStandDownSettlePolicyTest {
@@ -76,5 +78,12 @@ class StationStandDownSettlePolicyTest {
         val waited = StationStandDownSettlePolicy.awaitLeft({ null }, { 0L }) { sleeps++ }
         assertEquals(0, sleeps)
         assertEquals(0L, waited)
+    }
+
+    @Test
+    fun `the others are enabled again at the join or at the ceiling`() {
+        assertTrue(StationStandDownSettlePolicy.enablesOthers(true, 0))
+        assertFalse(StationStandDownSettlePolicy.enablesOthers(false, 29_999))
+        assertTrue(StationStandDownSettlePolicy.enablesOthers(null, 30_000))
     }
 }

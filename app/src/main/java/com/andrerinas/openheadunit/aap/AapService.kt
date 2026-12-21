@@ -4031,7 +4031,7 @@ class AapService : Service() {
             com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.beforeProcessExit()
             AppLog.i("AapService: killProcessOnDestroy is true. Triggering System.exit(0).")
             // The CarPlay hold is released on an async callback that the exit would skip.
-            StationStandDown.restore(this)
+            StationStandDown.restoreForExit(this)
             System.exit(0)
         }
     }

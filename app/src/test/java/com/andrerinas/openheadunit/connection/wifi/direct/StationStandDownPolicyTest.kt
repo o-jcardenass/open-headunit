@@ -246,7 +246,51 @@ class StationStandDownPolicyTest {
         }
     }
 
+    // --- standDownTarget: which network to leave when the station is not yet COMPLETED ---
+
+    @Test
+    fun `a station rejoining after a restore is stood down`() {
+        assertEquals(
+            StationStandDownPolicy.Target(3, StationStandDownPolicy.Station.AFTER_RESTORE),
+            StationStandDownPolicy.standDownTarget("SCANNING", -1, 3, 800)
+        )
+    }
+
+    @Test
+    fun `a joining station names its own network`() {
+        for (s in listOf("AUTHENTICATING", "ASSOCIATING", "ASSOCIATED", "FOUR_WAY_HANDSHAKE", "GROUP_HANDSHAKE")) {
+            assertEquals(
+                StationStandDownPolicy.Target(3, StationStandDownPolicy.Station.JOINING),
+                StationStandDownPolicy.standDownTarget(s, 3, -1, null)
+            )
+        }
+        assertEquals(
+            StationStandDownPolicy.Target(3, StationStandDownPolicy.Station.JOINED),
+            StationStandDownPolicy.standDownTarget("COMPLETED", 3, -1, null)
+        )
+    }
+
+    @Test
+    fun `an old restore or none leaves an idle station alone`() {
+        assertNull(StationStandDownPolicy.standDownTarget("SCANNING", -1, 3, 30_000))
+        assertNull(StationStandDownPolicy.standDownTarget("SCANNING", -1, 3, -5))
+        assertNull(StationStandDownPolicy.standDownTarget("DISCONNECTED", -1, -1, null))
+    }
+
     // --- shouldRestore: a record with no restore is the one harmful outcome ---
+
+    @Test
+    fun `the restore selects the network below Lollipop`() {
+        assertTrue(StationStandDownPolicy.restoreSelects(17))
+        assertTrue(StationStandDownPolicy.restoreSelects(19))
+        assertFalse(StationStandDownPolicy.restoreSelects(21))
+    }
+
+    @Test
+    fun `the other saved networks that were enabled are enabled again`() {
+        assertEquals(listOf(5, 8), StationStandDownPolicy.othersToEnable(listOf(3, 5, 8), 3))
+        assertTrue(StationStandDownPolicy.othersToEnable(listOf(3), 3).isEmpty())
+    }
 
     @Test
     fun `restores whenever a record is standing`() {

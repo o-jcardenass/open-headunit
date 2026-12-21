@@ -35,6 +35,9 @@ object StationStandDownPolicy {
         else -> false
     }
 
+    /** From here `enableNetwork(id, false)` is trusted to make the platform rejoin. */
+    private const val FIRST_API_WITH_PLAIN_ENABLE = 21
+
     /** Below this a station is on 2.4 GHz; the 5 GHz band starts at 5170 MHz. */
     private const val MAX_24GHZ_FREQUENCY_MHZ = 4000
 
@@ -131,6 +134,34 @@ object StationStandDownPolicy {
      */
     fun shouldRestore(networkId: Int, stillHeldBy: Set<Holder> = emptySet()): Boolean =
         networkId >= 0 && stillHeldBy.isEmpty()
+
+    /**
+     * Android 4.x scans only after a select. The select disables the other saved networks, so they
+     * are enabled again after the join.
+     */
+    fun restoreSelects(sdkInt: Int): Boolean = sdkInt < FIRST_API_WITH_PLAIN_ENABLE
+
+    fun othersToEnable(enabled: List<Int>, restored: Int): List<Int> = enabled.filter { it != restored }
+
+    enum class Station { JOINED, JOINING, AFTER_RESTORE }
+
+    data class Target(val networkId: Int, val station: Station)
+
+    private val JOINING_STATES = setOf(
+        "AUTHENTICATING", "ASSOCIATING", "ASSOCIATED", "FOUR_WAY_HANDSHAKE", "GROUP_HANDSHAKE"
+    )
+
+    /**
+     * AOSP names the network only while it connects. Right after a restore it scans with no id,
+     * so the restore's own record names it. [state] is `SupplicantState.name`.
+     */
+    fun standDownTarget(state: String?, networkId: Int, restoredId: Int, restoredAgoMs: Long?): Target? = when {
+        state == "COMPLETED" && networkId >= 0 -> Target(networkId, Station.JOINED)
+        state in JOINING_STATES && networkId >= 0 -> Target(networkId, Station.JOINING)
+        restoredId >= 0 && restoredAgoMs != null && restoredAgoMs in 0 until StationStandDownSettlePolicy.REJOIN_CEILING_MS ->
+            Target(restoredId, Station.AFTER_RESTORE)
+        else -> null
+    }
 
     /** The group hosts that need the station off. A record another one still needs is kept. */
     enum class Holder { NATIVE_AA, CARPLAY }

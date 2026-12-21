@@ -1046,6 +1046,16 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("station-stand-down-network-id", -1)
         set(value) { prefs.edit().putInt("station-stand-down-network-id", value).apply() }
 
+    /** The network the last restore re-enabled and when (elapsedRealtime); read by the next stand-down. */
+    val stationRestoredNetworkId: Int
+        get() = prefs.getInt("station-restored-network-id", -1)
+    val stationRestoredAtMs: Long
+        get() = prefs.getLong("station-restored-at-ms", 0L)
+
+    fun noteStationRestored(id: Int, atMs: Long) {
+        prefs.edit().putInt("station-restored-network-id", id).putLong("station-restored-at-ms", atMs).apply()
+    }
+
     /**
      * Keeps the Native AA WiFi Direct group's name and passphrase between bring-ups.
      *
