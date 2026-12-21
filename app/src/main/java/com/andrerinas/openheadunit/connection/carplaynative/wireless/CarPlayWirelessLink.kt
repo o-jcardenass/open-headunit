@@ -1,5 +1,9 @@
 package com.andrerinas.openheadunit.connection.carplaynative.wireless
 
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
+
 /** Which network wireless CarPlay puts the iPhone on. */
 enum class CarPlayWirelessLink(val id: Int) {
 
@@ -87,4 +91,27 @@ object CarPlayWirelessLinkPolicy {
     /** The network the iPhone is told about comes from the link the listener started on, at start and at each iAP2 connect. */
     fun <T> networkFor(link: CarPlayWirelessLink, wifiDirect: () -> T?, named: () -> T?): T? =
         if (link == CarPlayWirelessLink.WIFI_DIRECT) wifiDirect() else named()
+
+    /**
+     * Whether Android Auto runs over the house network as a station: Headunit Server, Manual, and
+     * the Helper unless it hosts a group or a hotspot. Native AA hosts its own network.
+     */
+    fun androidAutoNeedsStation(showsAndroidAuto: Boolean, mode: WifiLauncherMode, helper: HelperStrategy): Boolean =
+        showsAndroidAuto && when (mode) {
+            WifiLauncherMode.NATIVE -> false
+            WifiLauncherMode.HELPER ->
+                helper != HelperStrategy.WIFI_DIRECT && helper != HelperStrategy.HEADUNIT_HOTSPOT
+            else -> true
+        }
+
+    /** A hold that Android Auto now needs the station for is given back; no hold means nothing to give. */
+    fun releasesHold(holdToken: Long, androidAutoNeedsStation: Boolean): Boolean =
+        holdToken != 0L && androidAutoNeedsStation
+
+    /**
+     * Who asks the station to leave: the WiFi Direct group does, unless Android Auto needs the station.
+     * The named link runs on the house network and never leaves it.
+     */
+    fun standDownHolder(link: CarPlayWirelessLink, androidAutoNeedsStation: Boolean): StationStandDownPolicy.Holder? =
+        if (link == CarPlayWirelessLink.WIFI_DIRECT && !androidAutoNeedsStation) StationStandDownPolicy.Holder.CARPLAY else null
 }

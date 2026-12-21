@@ -3668,7 +3668,7 @@ class SettingsFragment : Fragment() {
                     } else if (settings.showsWifi() && CarPlayNativeWiring.enabled(requireContext())) {
                         AapService.instance?.let { svc ->
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                                svc.carPlayWirelessManager?.start()
+                                svc.carPlayWirelessManager?.let { it.reconsiderStandDown(); it.start() }
                             }
                         }
                     }
@@ -3872,7 +3872,7 @@ class SettingsFragment : Fragment() {
                     } else if (settings.showsCarPlay() && CarPlayNativeWiring.enabled(requireContext())) {
                         AapService.instance?.let { svc ->
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                                svc.carPlayWirelessManager?.start()
+                                svc.carPlayWirelessManager?.let { it.reconsiderStandDown(); it.start() }
                             }
                         }
                     }

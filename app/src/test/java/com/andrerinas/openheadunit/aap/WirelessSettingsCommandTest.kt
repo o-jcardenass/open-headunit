@@ -21,6 +21,8 @@ class WirelessSettingsCommandTest {
             .set(service, lazy<com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctWppOwner> {
                 error("Settings cleanup must not initialize an unused HCT owner")
             })
+        AapService::class.java.getDeclaredField("carPlayWirelessLazy").apply { isAccessible = true }
+            .set(service, lazy<Any?> { error("Settings cleanup must not create an unused CarPlay manager") })
         return service
     }
 

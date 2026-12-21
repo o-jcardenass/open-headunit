@@ -3,6 +3,9 @@ package com.andrerinas.openheadunit.connection.carplaynative.wireless
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Interface
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Pick
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.Refusal
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -112,6 +115,48 @@ class CarPlayWirelessLinkPolicyTest {
         assertEquals("named", named)
         val direct = CarPlayWirelessLinkPolicy.networkFor(CarPlayWirelessLink.WIFI_DIRECT, { "p2p" }) { error("named resolver") }
         assertEquals("p2p", direct)
+    }
+
+    @Test
+    fun `only the WiFi Direct link leaves the house network`() {
+        assertEquals(
+            StationStandDownPolicy.Holder.CARPLAY,
+            CarPlayWirelessLinkPolicy.standDownHolder(CarPlayWirelessLink.WIFI_DIRECT, androidAutoNeedsStation = false)
+        )
+        assertNull(CarPlayWirelessLinkPolicy.standDownHolder(CarPlayWirelessLink.NAMED_NETWORK, androidAutoNeedsStation = false))
+    }
+
+    @Test
+    fun `CarPlay does not leave the house network while Android Auto needs it`() {
+        assertNull(CarPlayWirelessLinkPolicy.standDownHolder(CarPlayWirelessLink.WIFI_DIRECT, androidAutoNeedsStation = true))
+    }
+
+    @Test
+    fun `Headunit Server, Manual and the Helper on the house or phone network need the station`() {
+        val need = { mode: WifiLauncherMode, h: HelperStrategy -> CarPlayWirelessLinkPolicy.androidAutoNeedsStation(true, mode, h) }
+        assertTrue(need(WifiLauncherMode.AUTO, HelperStrategy.WIFI_DIRECT))
+        assertTrue(need(WifiLauncherMode.MANUAL, HelperStrategy.WIFI_DIRECT))
+        assertTrue(need(WifiLauncherMode.HELPER, HelperStrategy.COMMON_WIFI))
+        assertTrue(need(WifiLauncherMode.HELPER, HelperStrategy.PHONE_HOTSPOT))
+        assertTrue(need(WifiLauncherMode.HELPER, HelperStrategy.NEARBY_DEVICES))
+    }
+
+    @Test
+    fun `Native AA, a hosting Helper and CarPlay alone leave the station free`() {
+        val need = { shows: Boolean, mode: WifiLauncherMode, h: HelperStrategy ->
+            CarPlayWirelessLinkPolicy.androidAutoNeedsStation(shows, mode, h)
+        }
+        assertFalse(need(true, WifiLauncherMode.NATIVE, HelperStrategy.COMMON_WIFI))
+        assertFalse(need(true, WifiLauncherMode.HELPER, HelperStrategy.WIFI_DIRECT))
+        assertFalse(need(true, WifiLauncherMode.HELPER, HelperStrategy.HEADUNIT_HOTSPOT))
+        assertFalse(need(false, WifiLauncherMode.AUTO, HelperStrategy.COMMON_WIFI))
+    }
+
+    @Test
+    fun `a hold is given back only when one is held and Android Auto needs the station`() {
+        assertTrue(CarPlayWirelessLinkPolicy.releasesHold(4L, androidAutoNeedsStation = true))
+        assertFalse(CarPlayWirelessLinkPolicy.releasesHold(4L, androidAutoNeedsStation = false))
+        assertFalse(CarPlayWirelessLinkPolicy.releasesHold(0L, androidAutoNeedsStation = true))
     }
 
     @Test

@@ -4030,6 +4030,8 @@ class AapService : Service() {
         if (killProcessOnDestroy) {
             com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession.beforeProcessExit()
             AppLog.i("AapService: killProcessOnDestroy is true. Triggering System.exit(0).")
+            // The CarPlay hold is released on an async callback that the exit would skip.
+            StationStandDown.restore(this)
             System.exit(0)
         }
     }
@@ -4040,6 +4042,7 @@ class AapService : Service() {
         // rather than silently ignoring them.
         Settings.clearBootLoopState(this)
         wifiLauncherManager.liftUserCancel("a wireless setting was saved")
+        carPlayWirelessManagerIfMade?.reconsiderStandDown()
         // Save does not close the screen, so arming now would put the stack up under it.
         if (wirelessPausedForSettings) {
             wirelessRearmPendingForSettings = true
@@ -4056,6 +4059,9 @@ class AapService : Service() {
         // latter revokes an audio settings retry that may still be waiting for retirement.
         if (!fromSettings) {
             commManager.cancelPendingSettingsRestart()
+        } else {
+            // A save to a station mode (Manual) lands here, not in startWirelessForSettings.
+            carPlayWirelessManagerIfMade?.reconsiderStandDown()
         }
         wirelessRearmPendingForSettings = false
         wifiLauncherManager.stop()
