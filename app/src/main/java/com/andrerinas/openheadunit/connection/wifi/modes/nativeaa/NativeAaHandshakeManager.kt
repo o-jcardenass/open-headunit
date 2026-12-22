@@ -2084,6 +2084,16 @@ class NativeAaHandshakeManager(
         }
     }
 
+    // Not everAcceptedAaConnection alone: it dies with the process, and a radio that
+    // auto-connects hands-free at boot stands every poke down before anything can set it.
+    private fun pairingMayBeWoken(device: BluetoothDevice): Boolean =
+        HandsFreeWakeEscalationPolicy.pairingMayBeWoken(
+            acceptedThisProcess = everAcceptedAaConnection,
+            targetMac = device.address,
+            explicitPickMac = if (chosenExplicit) pendingSelectionTargetMac else null,
+            lastConnectedNativeMac = settings.lastConnectedNativeMac,
+        )
+
     /**
      * Whether to wake a phone the hands-free guard stood down, and say so when it happens.
      *
@@ -2103,13 +2113,7 @@ class NativeAaHandshakeManager(
                 verdict, settings.nativeAaWakeArmingsWithoutSession
             ),
             reason = reason,
-            // Not everAcceptedAaConnection alone: it dies with the process, and a radio that
-            // auto-connects hands-free at boot stands every poke down before anything can set it.
-            phoneEverOpenedAaChannel = HandsFreeWakeEscalationPolicy.pairingHasRunAaHere(
-                acceptedThisProcess = everAcceptedAaConnection,
-                targetMac = device.address,
-                lastConnectedNativeMac = settings.lastConnectedNativeMac,
-            ),
+            phoneEverOpenedAaChannel = pairingMayBeWoken(device),
             sessionInProgress = commManager.isConnected || isHandshakeInFlight() || isHandoffSettling(),
             standDownSinceMs = standDownSince,
             lastEscalationMs = lastEscalatedWakeAt,
@@ -2174,11 +2178,7 @@ class NativeAaHandshakeManager(
         sdkInt = Build.VERSION.SDK_INT,
         verdict = BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict),
         reason = reason,
-        pairingHasRunAaHere = HandsFreeWakeEscalationPolicy.pairingHasRunAaHere(
-            acceptedThisProcess = everAcceptedAaConnection,
-            targetMac = device.address,
-            lastConnectedNativeMac = settings.lastConnectedNativeMac,
-        ),
+        pairingHasRunAaHere = pairingMayBeWoken(device),
         callActive = isCallActiveNow(),
         sessionInProgress = commManager.isConnected || isHandshakeInFlight() || isHandoffSettling(),
         standDownSinceMs = standDownSince,
