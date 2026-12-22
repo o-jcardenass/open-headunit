@@ -309,4 +309,46 @@ class MicRecorderSessionTest {
         } finally { next.close(shutdown = true); f.workAll() }
     }
 
+    @Test fun `each capture logs one start and one end line under its own number`() = Fixture(source = 1).use { f ->
+        val lines = ConcurrentLinkedQueue<String>()
+        val logger = AppLog.LOGGER
+        val level = AppLog::class.java.getDeclaredField("cachedLogLevel").apply { isAccessible = true }
+        level.setInt(null, android.util.Log.INFO)
+        AppLog.LOGGER = object : AppLog.Logger {
+            override fun println(priority: Int, tag: String, msg: String) {
+                if ("[DEBUG-1492]" in msg) lines.add(msg.substringAfter("[DEBUG-1492] "))
+            }
+        }
+        try {
+            repeat(2) { f.open(); f.controller.close(reply = true); f.workAll(); f.sendAll() }
+            f.recorder.stop()
+        } finally { AppLog.LOGGER = logger; level.setInt(null, Int.MAX_VALUE) }
+        val own = lines.filter { " start " in it || " end after " in it }
+        val first = own.first().substringAfter("cap=").substringBefore(' ').toInt()
+        assertEquals(
+            listOf("cap=$first start", "cap=$first end", "cap=${first + 1} start", "cap=${first + 1} end"),
+            own.map { it.split(' ').take(2).joinToString(" ") })
+        assertTrue(own.filter { " end after " in it }.all { it.endsWith("error=0") })
+    }
+
+    @Test fun `terminal read error logs one end line with the code`() = Fixture(source = 1).use { f ->
+        f.readError = -6
+        val lines = ConcurrentLinkedQueue<String>()
+        val logger = AppLog.LOGGER
+        val level = AppLog::class.java.getDeclaredField("cachedLogLevel").apply { isAccessible = true }
+        level.setInt(null, android.util.Log.INFO)
+        AppLog.LOGGER = object : AppLog.Logger {
+            override fun println(priority: Int, tag: String, msg: String) {
+                if ("[DEBUG-1492]" in msg) lines.add(msg)
+            }
+        }
+        try {
+            f.open()
+            assertTrue(f.failure.await(3, TimeUnit.SECONDS))
+            f.workAll(); f.sendAll()
+        } finally { AppLog.LOGGER = logger; level.setInt(null, Int.MAX_VALUE) }
+        val end = lines.single { " end after " in it }
+        assertTrue(end, end.endsWith("error=-6"))
+    }
+
 }

@@ -114,4 +114,18 @@ class MicCaptureRetirementTest {
         } finally { level.setInt(null, oldLevel) }
     }
 
+    @Test fun `a read hands its converted peak to the capture's log`() =
+        Mockito.mockStatic(SystemClock::class.java).use {
+            val recorder = mock<MicRecorder>(defaultAnswer = Mockito.CALLS_REAL_METHODS)
+            val capture = run(pcm(900, 900, 900), mutableListOf())
+            val lines = mutableListOf<String>()
+            field(capture, "captureLog").set(capture, MicCaptureLog({ 0L }, { 7 }, { lines.add(it) }))
+            activate(recorder, capture)
+            read(recorder, capture); read(recorder, capture)
+            assertEquals(2, lines.size)
+            assertTrue(lines[0], lines[0].endsWith("first sound after 0ms peak=900 routed=7"))
+            assertTrue(lines[1], lines[1].endsWith("loud after 0ms peak=900 routed=7"))
+        }
+
 }
+

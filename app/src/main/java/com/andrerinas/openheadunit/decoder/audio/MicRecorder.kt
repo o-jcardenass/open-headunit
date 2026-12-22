@@ -14,6 +14,8 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
@@ -85,6 +87,7 @@ class MicRecorder(
         var bytes = 0L
         var emptyReads = 0
         var peak = 0
+        var captureLog: MicCaptureLog? = null
     }
     @Volatile private var activeCapture: CaptureRun? = null
     var listener: Listener? = null
@@ -170,6 +173,7 @@ class MicRecorder(
         activeCapture = null
         run?.thread?.interrupt()
         if (run != null) logCaptureSummary(run)
+        run?.captureLog?.ended(run.bytes, run.peak, 0)
         val record = audioRecord
         audioRecord = null
         cleanup("AudioRecord stop") { record?.stop() }
@@ -250,6 +254,7 @@ class MicRecorder(
             val peak = peakAmplitude(bytes, wireLen)
             run.peak = maxOf(run.peak, peak)
             run.listener?.onMicDataAvailable(bytes, wireLen, peak)
+            run.captureLog?.read(peak)
         }
         return len
     }
@@ -474,6 +479,7 @@ class MicRecorder(
 
     /** Returns 0 once capture is running, or [ERROR_RECORDER_FAILED] if it never started. */
     private fun startRecording(source: Int, preferredInput: Any? = null): Int {
+        var captureLog: MicCaptureLog? = null
         try {
             // Legacy SCO can connect much later than Open and the foreground claim.
             if (!settings.useHeadUnitMicrophone) return ERROR_DISABLED
@@ -522,12 +528,15 @@ class MicRecorder(
                 }
             }
             
+            captureLog = audioRecord?.let { watchCapture(it) }
             audioRecord?.startRecording()
+            captureLog?.let { logCaptureStart(it) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 logRoutedDevice(audioRecord)
             }
 
             val run = CaptureRun(audioRecord!!, source, micBufferSize, decimationFactor, listener)
+            run.captureLog = captureLog
             run.thread = Thread({
                 requestAudioThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
                 try {
@@ -536,6 +545,7 @@ class MicRecorder(
                         if (result < 0) {
                             if (activeCapture === run) {
                                 AppLog.e("MicRecorder: terminal capture read error $result")
+                                run.captureLog?.ended(run.bytes, run.peak, result)
                                 run.listener?.onMicCaptureFailed(result)
                             }
                             break
@@ -544,6 +554,7 @@ class MicRecorder(
                 } catch (e: Exception) {
                     if (activeCapture === run) {
                         AppLog.e("MicRecorder: capture read failed", e)
+                        run.captureLog?.ended(run.bytes, run.peak, ERROR_RECORDER_FAILED)
                         run.listener?.onMicCaptureFailed(ERROR_RECORDER_FAILED)
                     }
                 }
@@ -553,9 +564,39 @@ class MicRecorder(
 
             return 0
         } catch (e: Exception) {
+            captureLog?.close()
             AppLog.e("MicRecorder: Error during startRecording", e)
             return ERROR_RECORDER_FAILED
         }
+    }
+
+    /** [DEBUG-1492] Listens for this capture's route changes. Logging only. */
+    private fun watchCapture(record: AudioRecord): MicCaptureLog {
+        val log = MicCaptureLog(SystemClock::elapsedRealtime, { routedType(record) }, { AppLog.i(it) })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            runCatching {
+                val handler = Handler(Looper.getMainLooper())
+                runCatching { log.onClose(MicRoutingWatch.watch(record, handler, log::routeChanged)) }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                    runCatching { log.onClose(MicCommDeviceWatch.watch(audio, handler, log::commChanged)) }
+                }
+            }
+        }
+        return log
+    }
+
+    private fun logCaptureStart(log: MicCaptureLog) {
+        val audio = runCatching { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }.getOrNull()
+        val comm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { audio?.communicationDevice?.type }.getOrNull() ?: -1
+        } else -1
+        log.started(comm, runCatching { audio?.mode }.getOrNull() ?: -1)
+    }
+
+    private fun routedType(record: AudioRecord): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return -1
+        return runCatching { record.routedDevice?.type }.getOrNull() ?: -1
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.M)
