@@ -243,7 +243,12 @@ object CarPlayNativeWiring {
         if (!settings.showsCarPlay() || !settings.carPlayNativeEnabled) return false
         val sdk = android.os.Build.VERSION.SDK_INT
         // Two small file checks, no I2C and no key parse: the session opens the signer when it starts.
-        val signer = CarPlaySignerPolicy.choose(chipConfirmed = MfiChipFile.read(context) != null, linkReachable = false, identityFileValid = CarPlayIdentityFile.present(context, sdk))
+        val signer = CarPlaySignerPolicy.choose(
+            chipConfirmed = MfiChipFile.read(context) != null,
+            linkReachable = false,
+            identityFileValid = CarPlayIdentityFile.present(context, sdk),
+            chipSignFailed = CarPlaySigners.chipSignFailed,
+        )
         val unavailable = CarPlayNativeAvailability.check(sdk, tunAvailable = true, signerChoice = signer)
         return CarPlayNativeAvailability.effectiveEnabled(true, unavailable)
     }

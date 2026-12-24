@@ -885,7 +885,7 @@
     <string name="carplay_box_description">Otwiera podłączony box CarPlay. Pozostaw tę aplikację otwartą. Nie testowano z iPhonem.</string>
     <string name="carplay_native_header">Natywny CarPlay (eksperymentalne)</string>
     <string name="carplay_native_title">Natywny CarPlay przez USB</string>
-    <string name="carplay_native_description">Eksperymentalne. iOS 17 i Twoja własna tożsamość Apple. Zajmuje miejsce VPN.</string>
+    <string name="carplay_native_description">Eksperymentalne. iOS 17 i chip MFi lub własna tożsamość Apple. Zajmuje slot VPN.</string>
     <string name="carplay_native_unavailable_api">Wymaga Androida 5.0 lub nowszego</string>
     <string name="carplay_native_unavailable_floor">Wymaga Androida 4.2 lub nowszego</string>
     <string name="carplay_wireless_link">Bezprzewodowa sieć CarPlay</string>
@@ -897,7 +897,7 @@
     <string name="carplay_network_password">Hasło sieci</string>
     <string name="carplay_network_password_message">Hasło tej sieci. Stacja wysyła je do iPhone\'a przez Bluetooth. Nie jest częścią eksportu ustawień.</string>
     <string name="carplay_native_unavailable_tunnel">Ta wersja nie ma tunelu VPN dla CarPlay</string>
-    <string name="carplay_native_unavailable_signer">Najpierw zaimportuj własną tożsamość Apple</string>
+    <string name="carplay_native_unavailable_signer">Wymaga chipa MFi lub własnej tożsamości Apple</string>
     <string name="carplay_native_consent_denied">Odmówiono zgody VPN. Natywny CarPlay pozostaje wyłączony.</string>
     <string name="carplay_native_tunnel_checking">Sprawdzanie tunelu VPN...</string>
     <string name="carplay_native_status">Podpis Apple</string>
@@ -906,7 +906,11 @@
     <string name="carplay_native_signer_file">Podpis: zaimportowany plik</string>
     <string name="carplay_native_signer_link">Podpis: LIVI Link</string>
     <string name="carplay_native_signer_none">Podpis: brak</string>
-    <string name="carplay_native_chip_none">Brak ścieżki MFi (%1$s)</string>
+    <string name="carplay_native_chip_none">Brak chipa MFi</string>
+    <string name="carplay_native_chip_search">Dotknij, aby wyszukać chip MFi</string>
+    <string name="carplay_native_chip_found">Znaleziono chip MFi</string>
+    <string name="carplay_native_chip_needs_root">Nie można sprawdzić chipa MFi: wymagany dostęp root</string>
+    <string name="carplay_native_chip_unread">Nie można sprawdzić chipa MFi. Dotknij, aby spróbować ponownie</string>
     <string name="carplay_native_import">Importuj certyfikat i klucz</string>
     <string name="carplay_native_import_hint">Wybierz jeden plik PEM z własnym certyfikatem i kluczem albo wybierz razem plik certyfikatu i plik klucza.</string>
     <string name="carplay_native_import_ok">Zaimportowano certyfikat i klucz</string>
@@ -2080,8 +2084,9 @@
     <string name="onb_platform_title">Jakich telefonów używasz?</string>
     <string name="onb_platform_help">Wybierz Android Auto, Apple CarPlay lub oba. Dostosujemy kroki konfiguracji i ustawienia.</string>
     <string name="onb_carplay_title">Apple CarPlay</string>
-    <string name="onb_carplay_help">Wybierz sposób podłączenia iPhone\'a. Adaptery USB CarPlay działają bez certyfikatu; natywny CarPlay wymaga własnej tożsamości MFi.</string>
+    <string name="onb_carplay_help">Wybierz sposób podłączenia iPhone\'a. Adaptery USB CarPlay działają bez certyfikatu; natywny CarPlay wymaga chipa MFi w tej stacji lub własnej tożsamości MFi.</string>
     <string name="onb_carplay_hint">Wskazówka: upewnij się, że Siri jest włączona na iPhonie. Dla bezprzewodowego CarPlay w Androidzie 9+ wpisz adres Bluetooth w Ustawieniach.</string>
+    <string name="onb_carplay_chip_search">Wyszukaj chip MFi</string>
     <string name="onb_carplay_identity_loaded">Tożsamość MFi zaimportowana i gotowa.</string>
     <string name="onb_carplay_identity_missing">Nie zaimportowano jeszcze tożsamości MFi (opcjonalne dla adapterów USB CarPlay).</string>
     <string name="home_title_carplay_ready">Podłącz iPhone\'a</string>
