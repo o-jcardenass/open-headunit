@@ -1,7 +1,9 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
+import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Location
 import com.andrerinas.openheadunit.connection.carplaynative.MfiChipLocationPolicy.Verdict
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,9 +22,15 @@ class MfiChipLocationPolicyTest {
     private val calls = FakeI2cCalls()
     private var now = 0L
 
-    private fun probe(propertyBus: Int? = null) = MfiChipProbe.probe(
-        calls, calls.buses.keys.map { it.substringAfterLast('-').toInt() }, propertyBus, { now }, { now += it },
+    private fun scan(propertyBus: Int? = null, sleep: (Long) -> Unit = { now += it }) = MfiChipProbe.probe(
+        calls, calls.buses.keys.map { it.substringAfterLast('-').toInt() }, propertyBus, { now }, sleep,
     )
+
+    private fun probe(propertyBus: Int? = null) = scan(propertyBus).verdict
+
+    private val saved = Location(5, 0x10)
+
+    private fun kept() = MfiChipLocationPolicy.remember(scan(), saved)
 
     private fun opened() = calls.opens.map { it.substringAfterLast('-').toInt() }
 
@@ -36,7 +44,7 @@ class MfiChipLocationPolicyTest {
     @Test
     fun `the most telling result of all buses is the verdict`() {
         val found = Verdict.Found(5, 0x10, 3)
-        val ranked = listOf(found, Verdict.NeedsRoot, Verdict.InUse, Verdict.NoChip, Verdict.Absent)
+        val ranked = listOf(found, Verdict.NeedsRoot, Verdict.InUse, Verdict.ReadFailed, Verdict.NoChip, Verdict.Absent)
         for (i in ranked.indices) {
             assertEquals(ranked[i], MfiChipLocationPolicy.choose(ranked.drop(i).reversed()))
         }
@@ -48,8 +56,92 @@ class MfiChipLocationPolicyTest {
         assertNull(MfiChipLocationPolicy.reason(Verdict.Found(5, 0x10, 3)))
         assertEquals("permission denied", MfiChipLocationPolicy.reason(Verdict.NeedsRoot))
         assertEquals("in use", MfiChipLocationPolicy.reason(Verdict.InUse))
+        assertEquals("read failed", MfiChipLocationPolicy.reason(Verdict.ReadFailed))
         assertEquals("no chip", MfiChipLocationPolicy.reason(Verdict.NoChip))
         assertEquals("absent", MfiChipLocationPolicy.reason(Verdict.Absent))
+    }
+
+    @Test
+    fun `a probe saves a found chip, a busy saved bus keeps it and every clear miss forgets it`() {
+        fun remember(own: Verdict, saved: Location?) =
+            MfiChipLocationPolicy.remember(MfiChipLocationPolicy.Scan(own, mapOf(5 to own)), saved)
+        assertEquals(Location(5, 0x11), remember(Verdict.Found(5, 0x11, 3), saved))
+        assertEquals(saved, remember(Verdict.InUse, saved))
+        assertEquals(saved, remember(Verdict.ReadFailed, saved))
+        assertNull(remember(Verdict.InUse, null))
+        for (miss in listOf(Verdict.NeedsRoot, Verdict.NoChip, Verdict.Absent)) {
+            assertNull(remember(miss, saved))
+        }
+    }
+
+    @Test
+    fun `the saved bus's own result decides, not the unit's verdict`() {
+        calls.bus(5).claimed.add(0x10)
+        calls.bus(0, openError = 13)
+        assertEquals(saved, kept())
+        calls.bus(5).claimed.clear()
+        calls.bus(0).openError = 0
+        calls.bus(0).claimed.add(0x10)
+        assertEquals(Verdict.InUse, probe())
+        assertNull(kept())
+    }
+
+    @Test
+    fun `a saved bus that is denied, absent, silent, unlisted or holds no certificate forgets the chip`() {
+        val bus = calls.bus(5)
+        assertNull(kept())
+        for (errno in listOf(13, 19)) {
+            bus.openError = errno
+            assertNull("errno $errno", kept())
+        }
+        bus.openError = 0
+        bus.chips[0x10] = mfiChip(certificate = ByteArray(608) { 1 })
+        assertNull(kept())
+        bus.chips[0x10] = mfiChip().also { it.registers[0x30] = byteArrayOf(0, 0) }
+        assertNull(kept())
+        calls.buses.clear()
+        assertNull(kept())
+    }
+
+    @Test
+    fun `a saved bus that fails to open otherwise or stops after it answers keeps the chip`() {
+        val bus = calls.bus(5, openError = 5)
+        assertEquals(Verdict.ReadFailed, probe())
+        assertEquals(saved, kept())
+        bus.openError = 0
+        // The part answers the one-byte probe and then stops.
+        val chip = mfiChip()
+        bus.chips[0x10] = chip
+        chip.readsBeforeSilent = 1
+        assertEquals(Verdict.ReadFailed, probe())
+        chip.readsBeforeSilent = 1
+        assertEquals(saved, kept())
+    }
+
+    @Test
+    fun `an interrupted probe keeps the chip`() {
+        calls.bus(5)
+        val scan = scan(sleep = { throw SignerInterruptedException() })
+        assertTrue(scan.interrupted)
+        assertEquals(saved, MfiChipLocationPolicy.remember(scan, saved))
+        assertEquals(0, calls.openCount)
+    }
+
+    @Test
+    fun `settings probes on open only for a saved chip or a named bus, with CarPlay shown`() {
+        assertTrue(MfiChipLocationPolicy.probeOnOpen(chipSaved = true, propertyBus = null, carPlayShown = true))
+        assertTrue(MfiChipLocationPolicy.probeOnOpen(chipSaved = false, propertyBus = 5, carPlayShown = true))
+        assertFalse(MfiChipLocationPolicy.probeOnOpen(chipSaved = false, propertyBus = null, carPlayShown = true))
+        assertFalse(MfiChipLocationPolicy.probeOnOpen(chipSaved = true, propertyBus = 5, carPlayShown = false))
+        assertFalse(MfiChipLocationPolicy.probeOnOpen(chipSaved = false, propertyBus = -1, carPlayShown = true))
+    }
+
+    @Test
+    fun `a stored location reads back and a malformed one reads as absent`() {
+        assertEquals(Location(5, 0x11), Location.parse(Location(5, 0x11).stored()))
+        for (bad in listOf(null, "", "5", "5:", ":16", "5:18", "-1:16", "a:16", "5:16:1")) {
+            assertNull("$bad", Location.parse(bad))
+        }
     }
 
     @Test

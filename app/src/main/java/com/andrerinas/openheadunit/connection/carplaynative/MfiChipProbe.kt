@@ -18,19 +18,27 @@ object MfiChipProbe {
     fun probe(
         calls: I2cBusCalls = NativeI2cCalls,
         buses: List<Int> = devBuses(),
-        propertyBus: Int? = SystemProperties.get(CHANNEL_PROPERTY)?.trim()?.toIntOrNull(),
+        propertyBus: Int? = propertyBus(),
         nanoClock: () -> Long = System::nanoTime,
-        sleepNanos: (Long) -> Unit = { Thread.sleep(it / 1_000_000, (it % 1_000_000).toInt()) },
-    ): Verdict {
+        sleepNanos: (Long) -> Unit = ::sleep,
+        userAsked: Boolean = false,
+    ): MfiChipLocationPolicy.Scan {
         val vendor = listOf(MfiChipLocationPolicy.SOFT_I2C, MfiChipLocationPolicy.MCU_DIRECTORY).filter { File(it).exists() }
         if (vendor.isNotEmpty()) AppLog.i("CarPlayNative: MFi vendor paths present, not opened: ${vendor.joinToString(",")}")
-        val results = ArrayList<Verdict>()
-        for (bus in MfiChipLocationPolicy.order(buses, propertyBus)) {
-            val result = I2cBus.visit(calls, bus, ::refused) { look(it, bus, nanoClock, sleepNanos) }
-            results.add(result)
-            if (result is Verdict.Found) break
+        val results = LinkedHashMap<Int, Verdict>()
+        var interrupted = false
+        try {
+            for (bus in MfiChipLocationPolicy.order(buses, propertyBus)) {
+                val result = I2cBus.visit(calls, bus, ::refused) { look(it, bus, nanoClock, sleepNanos) }
+                results[bus] = result
+                if (result is Verdict.Found) break
+            }
+        } catch (e: SignerInterruptedException) {
+            interrupted = true
         }
-        val verdict = MfiChipLocationPolicy.choose(results)
+        val verdict = MfiChipLocationPolicy.choose(results.values + listOfNotNull(Verdict.ReadFailed.takeIf { interrupted }))
+        // A certificate proves no signature, so only a probe the user asked for tries the chip again.
+        if (userAsked && verdict is Verdict.Found) CarPlaySigners.chipSignFailed = false
         AppLog.i(
             if (verdict is Verdict.Found) {
                 "CarPlayNative: MFi chip on i2c-${verdict.bus} at 0x${verdict.address.toString(16)}, protocol major ${verdict.major}"
@@ -38,18 +46,31 @@ object MfiChipProbe {
                 "CarPlayNative: no MFi chip (${MfiChipLocationPolicy.reason(verdict)})"
             },
         )
-        return verdict
+        return MfiChipLocationPolicy.Scan(verdict, results, interrupted)
+    }
+
+    /** The bus the unit's property names, or null. */
+    fun propertyBus(): Int? = SystemProperties.get(CHANNEL_PROPERTY)?.trim()?.toIntOrNull()
+
+    fun sleep(nanos: Long) {
+        try {
+            Thread.sleep(nanos / 1_000_000, (nanos % 1_000_000).toInt())
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw SignerInterruptedException()
+        }
     }
 
     /** The certificate and major of a probed chip. It throws unless a DER certificate reads back. */
     fun identify(client: MfiChipClient): MfiChipIdentity {
         val chip = ChipSigner(client)
         val certificate = chip.certificate()
-        if (!MfiChipLocationPolicy.isCertificate(certificate)) throw SignerException("the MFi chip gives no DER certificate")
+        if (!MfiChipLocationPolicy.isCertificate(certificate)) throw NoCertificateException("the MFi chip gives no DER certificate")
         return MfiChipIdentity(certificate, chip.protocolMajor())
     }
 
     private fun look(bus: I2cBus, number: Int, nanoClock: () -> Long, sleepNanos: (Long) -> Unit): Verdict {
+        var unread = false
         // One client per address: a foreign part at 0x10 must not hide a chip at 0x11.
         for (address in MfiChipClient.ADDRESS_CANDIDATES) {
             val client = MfiChipClient(bus, nanoClock, sleepNanos, intArrayOf(address))
@@ -58,18 +79,25 @@ object MfiChipProbe {
                 val identity = identify(client)
                 AppLog.i("CarPlayNative: MFi certificate of ${identity.certificate.size} bytes on i2c-$number")
                 return Verdict.Found(number, address, identity.protocolMajor)
+            } catch (e: SignerInterruptedException) {
+                throw e
             } catch (e: SignerException) {
+                if (e !is NoCertificateException) unread = true
                 AppLog.i("CarPlayNative: i2c-$number answers at 0x${address.toString(16)} but is passed over (${e.message})")
             }
         }
-        return if (MfiChipClient.ADDRESS_CANDIDATES.any(bus::wasBusy)) Verdict.InUse else Verdict.NoChip
+        return when {
+            MfiChipClient.ADDRESS_CANDIDATES.any(bus::wasBusy) -> Verdict.InUse
+            unread -> Verdict.ReadFailed
+            else -> Verdict.NoChip
+        }
     }
 
     private fun refused(failure: I2cFailure): Verdict = when (failure) {
         I2cFailure.DENIED -> Verdict.NeedsRoot
         I2cFailure.IN_USE -> Verdict.InUse
         I2cFailure.ABSENT -> Verdict.Absent
-        I2cFailure.FAILED -> Verdict.NoChip
+        I2cFailure.FAILED -> Verdict.ReadFailed
     }
 
     private fun devBuses(): List<Int> =
