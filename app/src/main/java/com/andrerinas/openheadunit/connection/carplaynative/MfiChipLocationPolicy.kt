@@ -50,6 +50,17 @@ object MfiChipLocationPolicy {
     fun probeOnOpen(chipSaved: Boolean, propertyBus: Int?, carPlayShown: Boolean): Boolean =
         carPlayShown && (chipSaved || (propertyBus != null && propertyBus >= 0))
 
+    private val BUS_NODE = Regex("i2c-(\\d+)")
+    private val UNLISTED_BUSES = (0..31).toList()
+
+    /**
+     * The buses to try, from the names in /dev. Null is a /dev that cannot be listed: each low bus is then
+     * opened by name, which writes nothing, plus the bus the unit's property names.
+     */
+    fun buses(names: List<String>?, propertyBus: Int?): List<Int> =
+        names?.mapNotNull { BUS_NODE.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }
+            ?: (UNLISTED_BUSES + listOfNotNull(propertyBus?.takeIf { it >= 0 })).distinct()
+
     /** The bus the unit's property names first, when it exists, then the rest in bus order. */
     fun order(buses: List<Int>, propertyBus: Int?): List<Int> {
         val sorted = buses.sorted()

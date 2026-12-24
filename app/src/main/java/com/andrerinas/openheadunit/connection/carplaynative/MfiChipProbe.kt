@@ -13,7 +13,6 @@ object MfiChipProbe {
 
     /** The bus other head unit software found the chip on. */
     private const val CHANNEL_PROPERTY = "persist.zj.mfi.channel"
-    private val BUS_NODE = Regex("i2c-(\\d+)")
 
     fun probe(
         calls: I2cBusCalls = NativeI2cCalls,
@@ -100,6 +99,9 @@ object MfiChipProbe {
         I2cFailure.FAILED -> Verdict.ReadFailed
     }
 
-    private fun devBuses(): List<Int> =
-        File("/dev").list()?.mapNotNull { BUS_NODE.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() } ?: emptyList()
+    private fun devBuses(): List<Int> {
+        val names = File("/dev").list()?.toList()
+        if (names == null) AppLog.i("CarPlayNative: /dev cannot be listed, so the I2C buses are tried by name")
+        return MfiChipLocationPolicy.buses(names, propertyBus())
+    }
 }

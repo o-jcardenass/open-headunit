@@ -41,6 +41,39 @@ class MfiChipLocationPolicyTest {
         assertEquals(listOf(0, 2, 10), MfiChipLocationPolicy.order(listOf(10, 0, 2), 7))
     }
 
+    private fun byName(propertyBus: Int? = null) = MfiChipProbe.probe(
+        calls, MfiChipLocationPolicy.buses(null, propertyBus), propertyBus, { now }, { now += it },
+    ).verdict
+
+    @Test
+    fun `an unlisted dev finds a denied bus by its name`() {
+        calls.bus(5, openError = 13)
+        assertEquals(Verdict.NeedsRoot, byName())
+        assertEquals((0..31).toList(), opened())
+    }
+
+    @Test
+    fun `an unlisted dev with no bus reads as absent`() {
+        assertEquals(Verdict.Absent, byName())
+        assertEquals(32, calls.opens.size)
+        assertTrue(calls.writes.isEmpty())
+    }
+
+    @Test
+    fun `a readable dev with no i2c node opens nothing`() {
+        val buses = MfiChipLocationPolicy.buses(listOf("null", "i2c", "hk_softi2c"), 5)
+        assertEquals(Verdict.Absent, MfiChipProbe.probe(calls, buses, 5, { now }, { now += it }).verdict)
+        assertTrue(calls.opens.isEmpty())
+    }
+
+    @Test
+    fun `a readable dev gives its own buses, and an unlisted one adds a property bus above 31`() {
+        assertEquals(listOf(10, 0), MfiChipLocationPolicy.buses(listOf("i2c-10", "tty0", "i2c-0"), 600))
+        assertEquals((0..31) + 600, MfiChipLocationPolicy.buses(null, 600))
+        assertEquals((0..31).toList(), MfiChipLocationPolicy.buses(null, 5))
+        assertEquals((0..31).toList(), MfiChipLocationPolicy.buses(null, -1))
+    }
+
     @Test
     fun `the most telling result of all buses is the verdict`() {
         val found = Verdict.Found(5, 0x10, 3)
