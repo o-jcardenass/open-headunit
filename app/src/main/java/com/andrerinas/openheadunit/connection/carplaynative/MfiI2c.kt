@@ -103,9 +103,23 @@ class I2cBus private constructor(private val calls: I2cBusCalls, private val fd:
     }
 
     companion object {
+        private val visitLock = Any()
+
         fun open(calls: I2cBusCalls, path: String): I2cOpen {
             val fd = calls.open(path)
             return if (fd < 0) I2cOpen.Refused(I2cFailure.ofOpen(-fd)) else I2cOpen.Opened(I2cBus(calls, fd))
         }
+
+        /**
+         * One open-to-close visit of bus [number]. One visit runs at a time in the process, so a Settings
+         * probe cannot interleave with a signature.
+         */
+        fun <T> visit(calls: I2cBusCalls, number: Int, refused: (I2cFailure) -> T, block: (I2cBus) -> T): T =
+            synchronized(visitLock) {
+                when (val opened = open(calls, "/dev/i2c-$number")) {
+                    is I2cOpen.Refused -> refused(opened.failure)
+                    is I2cOpen.Opened -> opened.bus.use(block)
+                }
+            }
     }
 }

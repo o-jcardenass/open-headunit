@@ -165,4 +165,29 @@ class MfiI2cTest {
         assertNull(bus.read(0x11, 1))
         assertEquals(0, calls.callsAfterClose)
     }
+
+    @Test
+    fun `a second bus visit waits for the first to close`() {
+        val calls = FakeI2cCalls()
+        calls.bus(5)
+        val second = Thread { I2cBus.visit(calls, 5, { }, { }) }
+        I2cBus.visit(calls, 5, { org.junit.Assert.fail("refused") }) {
+            second.start()
+            second.join(200)
+            assertTrue(second.isAlive)
+            assertEquals(1, calls.opens.size)
+        }
+        second.join(5_000)
+        assertEquals(2, calls.opens.size)
+        assertEquals(2, calls.closes)
+    }
+
+    @Test
+    fun `a bus visit closes after a failure in it and reports a refused open`() {
+        val calls = FakeI2cCalls()
+        calls.bus(5)
+        try { I2cBus.visit(calls, 5, { }) { throw SignerException("x") } } catch (e: SignerException) { }
+        assertEquals(1, calls.closes)
+        assertEquals(I2cFailure.ABSENT, I2cBus.visit(calls, 9, { it }) { I2cFailure.FAILED })
+    }
 }
