@@ -22,7 +22,7 @@ object Esp32RelaySession {
     data class Status(val phase: Phase, val detail: String = "")
 
     private val main = Handler(Looper.getMainLooper())
-    private var client: Esp32RelayClient? = null
+    private var client: Esp32RelayTransport? = null
     private var appContext: Context? = null
     private var lastSnapshot: String? = null
     private var lastInfo: Esp32RelayProtocol.DisplayInfo? = null
@@ -650,7 +650,7 @@ object Esp32RelaySession {
         main.post { syncWatchdogLocked() }
     }
 
-    private fun esp32RelayClient(app: Context): Esp32RelayClient? {
+    private fun esp32RelayClient(app: Context): Esp32RelayTransport? {
         if (!isSupported()) return null
         val active = client ?: Esp32RelayClient(app).also { client = it }
         active.onLinkLost = { noteLinkLost() }

@@ -28,7 +28,7 @@ import java.util.UUID
  */
 // Only built at API 23 and up (Esp32RelaySession.isSupported), so lint checks the constructor calls only.
 @TargetApi(Build.VERSION_CODES.M)
-class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: Context) {
+class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: Context) : Esp32RelayTransport {
     private val app = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val adapter: BluetoothAdapter? =
@@ -46,73 +46,31 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
     private val controlAssembly = Assembly()
     private val dataAssembly = Assembly()
 
-    /** Reassembled frames from the ESP32 relay, delivered on the main thread. */
-    var onFrame: ((Esp32RelayProtocol.Frame) -> Unit)? = null
+    override var onFrame: ((Esp32RelayProtocol.Frame) -> Unit)? = null
+    override var onLinkLost: (() -> Unit)? = null
+    /** Here: a GATT write for RFCOMM bytes was rejected or reported failed after retries. */
+    override var onTransportError: ((String) -> Unit)? = null
 
-    /** The link dropped on its own. Not called when this client closed the socket. */
-    var onLinkLost: (() -> Unit)? = null
+    @Volatile
+    override var stage = "open"
+        private set
 
-    /**
-     * A GATT write for RFCOMM bytes was rejected or reported failed after retries.
-     * Delivery is uncertain or lost — the handshake stream should end.
-     */
-    var onTransportError: ((String) -> Unit)? = null
+    override val mtu: Int get() = attPayload + 3
 
     private var linkGeneration = 0
     private var linkUp = false
     private var inFlight: PendingWrite? = null
     private var writeRetries = 0
 
-    fun isReady(): Boolean = adapter?.isEnabled == true
+    override fun isReady(): Boolean = adapter?.isEnabled == true
 
-    /**
-     * Tells an already-open ESP32 relay session that the phone's projection socket came up or went away.
-     * [onRecorded] runs once, on the main thread, when that notice is written or cannot be written.
-     */
-    fun notifyProjection(up: Boolean, onRecorded: ((Boolean) -> Unit)? = null) {
+    override fun send(type: Int, payload: ByteArray, onRecorded: ((Boolean) -> Unit)?) {
         val link = gatt
         if (link == null) {
             if (onRecorded != null) main.post { onRecorded(false) }
             return
         }
-        queueFrame(
-            Esp32RelayProtocol.CMD_PROJECTION_UP,
-            Esp32RelayProtocol.CH_CONTROL,
-            byteArrayOf(if (up) 1 else 0),
-            onRecorded = onRecorded,
-        )
-        writeNext(link)
-    }
-
-    /** Explicit HFP SLC. Does not change AA relay or PROJECTION_UP. */
-    fun setHfp(on: Boolean, onRecorded: ((Boolean) -> Unit)? = null) {
-        val link = gatt
-        if (link == null) {
-            if (onRecorded != null) main.post { onRecorded(false) }
-            return
-        }
-        queueFrame(
-            if (on) Esp32RelayProtocol.CMD_HFP_ON else Esp32RelayProtocol.CMD_HFP_OFF,
-            Esp32RelayProtocol.CH_CONTROL,
-            ByteArray(0),
-            onRecorded = onRecorded,
-        )
-        writeNext(link)
-    }
-
-    /** Stay-alive probe: CMD_GET_STATUS write success means the BLE link still accepts commands. */
-    fun ping(onRecorded: ((Boolean) -> Unit)? = null) {
-        val link = gatt
-        if (link == null) {
-            if (onRecorded != null) main.post { onRecorded(false) }
-            return
-        }
-        queueFrame(
-            Esp32RelayProtocol.CMD_GET_STATUS,
-            Esp32RelayProtocol.CH_CONTROL,
-            ByteArray(0),
-            onRecorded = onRecorded,
-        )
+        queueFrame(type, Esp32RelayProtocol.CH_CONTROL, payload, onRecorded = onRecorded)
         writeNext(link)
     }
 
@@ -183,24 +141,22 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         }
     }
 
-    /** Clear phone bonds on the ESP32 relay and open Classic inquiry for 120 seconds. */
-    fun allowPhonePairing(address: String, onResult: (Result<Unit>) -> Unit) {
-        prepare(
-            address,
-            Esp32RelayProtocol.emptyDisplayInfo(),
-            restartProjection = false,
-            bondMode = Esp32RelayProtocol.BOND_MODE_NEW_PHONE,
-            onResult = onResult,
-        )
-    }
+    override fun open(address: String, onResult: (Result<Unit>) -> Unit) =
+        connect(address, emptyList(), onResult)
 
-    @SuppressLint("MissingPermission")
-    fun prepare(
+    override fun prepare(
         address: String,
         info: Esp32RelayProtocol.DisplayInfo,
-        restartProjection: Boolean = true,
-        confirmProjection: Boolean = false,
-        bondMode: Int? = null,
+        restartProjection: Boolean,
+        confirmProjection: Boolean,
+        bondMode: Int?,
+        onResult: (Result<Unit>) -> Unit,
+    ) = connect(address, Esp32RelayCommands.setup(info, restartProjection, confirmProjection, bondMode), onResult)
+
+    @SuppressLint("MissingPermission")
+    private fun connect(
+        address: String,
+        setup: List<Esp32RelayCommands.Command>,
         onResult: (Result<Unit>) -> Unit,
     ) {
         val device = try {
@@ -213,11 +169,12 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
             return
         }
         if (linkUp && gatt != null) {
-            main.post { reuse(info, restartProjection, confirmProjection, bondMode, onResult) }
+            main.post { reuse(setup, onResult) }
             return
         }
         close()
         pending.clear()
+        stage = "open"
         val generation = linkGeneration
         var delivered = false
         val report: (Result<Unit>) -> Unit = { result ->
@@ -233,6 +190,7 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                 if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                     if (!live(gatt)) return
+                    stage = "service"
                     if (device.bondState == BluetoothDevice.BOND_NONE) {
                         device.createBond()
                     }
@@ -266,7 +224,8 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
                     return
                 }
                 linkUp = true
-                queueSetup(info, restartProjection, confirmProjection, bondMode)
+                stage = "subscribe"
+                queueSetup(setup)
                 subscribe(gatt, event)
             }
 
@@ -333,7 +292,7 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         }, BluetoothDevice.TRANSPORT_LE)
     }
 
-    fun sendRfcomm(bytes: ByteArray): Boolean {
+    override fun sendRfcomm(bytes: ByteArray): Boolean {
         val link = gatt ?: return false
         if (!linkUp) return false
         queueFrame(Esp32RelayProtocol.DATA_RFCOMM_TX, Esp32RelayProtocol.CH_RFCOMM, bytes)
@@ -341,14 +300,8 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         return true
     }
 
-    fun sendCredit(extra: Int) {
-        val link = gatt ?: return
-        queueFrame(Esp32RelayProtocol.EVT_CREDIT, Esp32RelayProtocol.CH_CONTROL, Esp32RelayProtocol.creditPayload(extra))
-        writeNext(link)
-    }
-
     @SuppressLint("MissingPermission")
-    fun close() {
+    override fun close() {
         linkGeneration++
         linkUp = false
         stopScan()
@@ -379,19 +332,13 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         main.post { onFrame?.invoke(decoded) }
     }
 
-    private fun reuse(
-        info: Esp32RelayProtocol.DisplayInfo,
-        restartProjection: Boolean,
-        confirmProjection: Boolean,
-        bondMode: Int?,
-        onResult: (Result<Unit>) -> Unit,
-    ) {
+    private fun reuse(setup: List<Esp32RelayCommands.Command>, onResult: (Result<Unit>) -> Unit) {
         val link = gatt
         if (!linkUp || link == null) {
             onResult(Result.failure(IllegalStateException("disconnected")))
             return
         }
-        queueSetup(info, restartProjection, confirmProjection, bondMode)
+        queueSetup(setup)
         val report: (Result<Unit>) -> Unit = { result -> onResult(result) }
         val previous = activeResult
         activeResult = if (previous == null) {
@@ -405,44 +352,8 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         writeNext(link)
     }
 
-    /**
-     * [restartProjection] sends HFP_ON then AA_ENABLE (apply_hfp). A main-firmware
-     * ESP32 relay ignores HFP_ON and still starts HFP from AA_ENABLE.
-     * [confirmProjection] is PROJECTION_UP only — HFP_OFF is sent separately.
-     * [bondMode] is only for the Pair action; ordinary connect must not open Classic inquiry.
-     */
-    private fun queueSetup(
-        info: Esp32RelayProtocol.DisplayInfo,
-        restartProjection: Boolean,
-        confirmProjection: Boolean,
-        bondMode: Int? = null,
-    ) {
-        queueFrame(Esp32RelayProtocol.CMD_HELLO, Esp32RelayProtocol.CH_CONTROL, ByteArray(0))
-        if (info.ssid.isNotEmpty() || info.ipAddress.isNotEmpty()) {
-            queueFrame(
-                Esp32RelayProtocol.CMD_SET_NETWORK,
-                Esp32RelayProtocol.CH_CONTROL,
-                Esp32RelayProtocol.networkPayload(info),
-            )
-        }
-        if (restartProjection) {
-            queueFrame(Esp32RelayProtocol.CMD_HFP_ON, Esp32RelayProtocol.CH_CONTROL, ByteArray(0))
-            queueFrame(Esp32RelayProtocol.CMD_AA_ENABLE, Esp32RelayProtocol.CH_CONTROL, ByteArray(0))
-        } else if (confirmProjection) {
-            queueFrame(Esp32RelayProtocol.CMD_PROJECTION_UP, Esp32RelayProtocol.CH_CONTROL, byteArrayOf(1))
-        }
-        if (bondMode != null) {
-            // Clear/open the pairing window first, then arm HFP (do not dial old bonds).
-            queueFrame(
-                Esp32RelayProtocol.CMD_SET_BOND_MODE,
-                Esp32RelayProtocol.CH_CONTROL,
-                Esp32RelayProtocol.bondModePayload(bondMode),
-            )
-            if (bondMode != Esp32RelayProtocol.BOND_MODE_OFF) {
-                queueFrame(Esp32RelayProtocol.CMD_HFP_ON, Esp32RelayProtocol.CH_CONTROL, ByteArray(0))
-            }
-        }
-        queueFrame(Esp32RelayProtocol.CMD_GET_STATUS, Esp32RelayProtocol.CH_CONTROL, ByteArray(0))
+    private fun queueSetup(setup: List<Esp32RelayCommands.Command>) {
+        setup.forEach { queueFrame(it.type, Esp32RelayProtocol.CH_CONTROL, it.payload) }
     }
 
     private fun queueFrame(
