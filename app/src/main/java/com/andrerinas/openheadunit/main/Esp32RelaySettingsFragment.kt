@@ -15,7 +15,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.andrerinas.openheadunit.R
-import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayClient
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32BleScanner
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayProtocol
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayStore
@@ -28,7 +28,7 @@ import com.google.android.material.appbar.MaterialToolbar
  */
 class Esp32RelaySettingsFragment : Fragment() {
     private lateinit var store: Esp32RelayStore
-    private lateinit var scanner: Esp32RelayClient
+    private lateinit var scanner: Esp32BleScanner
     private val found = linkedMapOf<String, String>()
     private var scanning = false
 
@@ -49,7 +49,7 @@ class Esp32RelaySettingsFragment : Fragment() {
             return
         }
         store = Esp32RelayStore(requireContext())
-        scanner = Esp32RelayClient(requireContext())
+        scanner = Esp32BleScanner()
         val recycler = view.findViewById<RecyclerView>(R.id.recycler_view)
         val adapter = SettingsAdapter()
         recycler.layoutManager = LinearLayoutManager(requireContext())

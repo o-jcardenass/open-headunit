@@ -1,7 +1,6 @@
 package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32
 
 import android.annotation.SuppressLint
-import android.annotation.TargetApi
 import androidx.annotation.RequiresApi
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -12,13 +11,11 @@ import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
-import android.bluetooth.le.ScanCallback
-import android.bluetooth.le.ScanResult
-import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.andrerinas.openheadunit.utils.AppLog
 import java.util.ArrayDeque
 import java.util.UUID
 
@@ -26,16 +23,15 @@ import java.util.UUID
  * BLE client for the Esp32Relay. The session stays open after the display snapshot is sent
  * so later RFCOMM bytes can cross the same link.
  */
-// Only built at API 23 and up (Esp32RelaySession.isSupported), so lint checks the constructor calls only.
-@TargetApi(Build.VERSION_CODES.M)
-class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: Context) : Esp32RelayTransport {
+// API 18 and up: BluetoothGatt types are in its fields. Newer calls are each behind a version check.
+@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
+class Esp32RelayClient(context: Context) : Esp32RelayTransport {
     private val app = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val adapter: BluetoothAdapter? =
         (app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
 
     private var gatt: BluetoothGatt? = null
-    private var scanCallback: ScanCallback? = null
     private var attPayload = 20
     private var appSeq = 1
     private var transportSeq = 1
@@ -74,73 +70,6 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         writeNext(link)
     }
 
-    @SuppressLint("MissingPermission")
-    fun scan(onDevice: (BluetoothDevice, String?) -> Unit, onFinished: () -> Unit) {
-        stopScan()
-        val scanner = adapter?.bluetoothLeScanner
-        if (scanner == null) {
-            onFinished()
-            return
-        }
-        val callback = object : ScanCallback() {
-            override fun onScanResult(callbackType: Int, result: ScanResult) {
-                val name = advertisedName(result)
-                main.post { onDevice(result.device, name) }
-            }
-        }
-        scanCallback = callback
-        scanner.startScan(
-            null,
-            ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),
-            callback,
-        )
-        main.postDelayed({
-            stopScan()
-            onFinished()
-        }, SCAN_MS)
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun advertisedName(result: ScanResult): String? {
-        val record = result.scanRecord
-        record?.deviceName?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
-        parseLocalName(record?.bytes)?.let { return it }
-        return try {
-            result.device.name?.trim()?.takeIf { it.isNotEmpty() }
-        } catch (_: SecurityException) {
-            null
-        }
-    }
-
-    /** Complete Local Name (0x09), then Shortened Local Name (0x08), from the raw advertisement. */
-    private fun parseLocalName(bytes: ByteArray?): String? {
-        if (bytes == null) return null
-        var index = 0
-        var shortened: String? = null
-        while (index < bytes.size) {
-            val length = bytes[index].toInt() and 0xFF
-            if (length == 0 || index + length >= bytes.size) break
-            val type = bytes[index + 1].toInt() and 0xFF
-            if ((type == 0x09 || type == 0x08) && length > 1) {
-                val name = String(bytes, index + 2, length - 1, Charsets.UTF_8).trim { it <= ' ' || it == '\u0000' }
-                if (type == 0x09 && name.isNotEmpty()) return name
-                if (name.isNotEmpty()) shortened = name
-            }
-            index += length + 1
-        }
-        return shortened
-    }
-
-    @SuppressLint("MissingPermission")
-    fun stopScan() {
-        val callback = scanCallback ?: return
-        scanCallback = null
-        try {
-            adapter?.bluetoothLeScanner?.stopScan(callback)
-        } catch (_: Exception) {
-        }
-    }
-
     override fun open(address: String, onResult: (Result<Unit>) -> Unit) =
         connect(address, emptyList(), onResult)
 
@@ -175,6 +104,13 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
         close()
         pending.clear()
         stage = "open"
+        attPayload = 20
+        // A scan in progress slows or breaks a connect.
+        Esp32BleScanner.stopActive()
+        try {
+            adapter?.cancelDiscovery()
+        } catch (_: SecurityException) {
+        }
         val generation = linkGeneration
         var delivered = false
         val report: (Result<Unit>) -> Unit = { result ->
@@ -183,7 +119,7 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
                 main.post { onResult(result) }
             }
         }
-        gatt = device.connectGatt(app, false, object : BluetoothGattCallback() {
+        val callback = object : BluetoothGattCallback() {
             private fun live(callbackGatt: BluetoothGatt): Boolean =
                 generation == linkGeneration && callbackGatt === this@Esp32RelayClient.gatt
 
@@ -192,9 +128,13 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
                     if (!live(gatt)) return
                     stage = "service"
                     if (device.bondState == BluetoothDevice.BOND_NONE) {
-                        device.createBond()
+                        bond(device)
                     }
-                    gatt.requestMtu(247)
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        gatt.requestMtu(247)
+                    } else {
+                        gatt.discoverServices()
+                    }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     // Check generation before touching shared state so a stale disconnect cannot
                     // clear a newer connection's linkUp.
@@ -289,7 +229,51 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
                     writeNext(gatt)
                 }
             }
-        }, BluetoothDevice.TRANSPORT_LE)
+        }
+        gatt = try {
+            connectGatt(device, callback)
+        } catch (e: SecurityException) {
+            report(Result.failure(e))
+            return
+        }
+        if (gatt == null) report(Result.failure(IllegalStateException("connectGatt failed")))
+    }
+
+    /** API 23 forces LE. API 21-22 have the same call hidden; below that the stack chooses. */
+    @SuppressLint("MissingPermission")
+    private fun connectGatt(device: BluetoothDevice, callback: BluetoothGattCallback): BluetoothGatt? {
+        if (Build.VERSION.SDK_INT >= 23) {
+            return device.connectGatt(app, false, callback, BluetoothDevice.TRANSPORT_LE)
+        }
+        if (Build.VERSION.SDK_INT >= 21) {
+            try {
+                return BluetoothDevice::class.java.getMethod(
+                    "connectGatt",
+                    Context::class.java,
+                    Boolean::class.javaPrimitiveType,
+                    BluetoothGattCallback::class.java,
+                    Int::class.javaPrimitiveType,
+                ).invoke(device, app, false, callback, TRANSPORT_LE) as? BluetoothGatt
+            } catch (e: Exception) {
+                // Never ReflectiveOperationException here: API 18 lacks it and the class would not verify.
+                AppLog.w("ESP32 relay: no LE transport overload (${e.javaClass.simpleName})")
+            }
+        }
+        return device.connectGatt(app, false, callback)
+    }
+
+    /** Public from API 19. A failure is left to the first encrypted write, which bonds too. */
+    @SuppressLint("MissingPermission")
+    private fun bond(device: BluetoothDevice) {
+        try {
+            if (Build.VERSION.SDK_INT >= 19) {
+                device.createBond()
+            } else {
+                BluetoothDevice::class.java.getMethod("createBond").invoke(device)
+            }
+        } catch (e: Exception) {
+            AppLog.w("ESP32 relay: createBond failed (${e.javaClass.simpleName})")
+        }
     }
 
     override fun sendRfcomm(bytes: ByteArray): Boolean {
@@ -304,7 +288,6 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
     override fun close() {
         linkGeneration++
         linkUp = false
-        stopScan()
         val abandoned = mutableListOf<(Boolean) -> Unit>()
         inFlight?.onRecorded?.let { abandoned.add(it) }
         inFlight = null
@@ -478,7 +461,8 @@ class Esp32RelayClient @RequiresApi(Build.VERSION_CODES.M) constructor(context: 
     }
 
     companion object {
-        private const val SCAN_MS = 8_000L
+        /** BluetoothDevice.TRANSPORT_LE, for the hidden API 21-22 call. */
+        private const val TRANSPORT_LE = 2
         private const val WRITE_PACE_MS = 15L
         private const val WRITE_RETRY_MS = 20L
         private const val MAX_WRITE_RETRIES = 8
