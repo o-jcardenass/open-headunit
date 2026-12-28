@@ -8,8 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaKeyReclaimPolicyTest {
-    private fun reclaim(sdk: Int = 34, sink: Boolean = true, outputs: Int = 1, self: Boolean = false) =
-        MediaKeyReclaimPolicy.shouldReclaim(sdk, sink, outputs, self)
+    private fun reclaim(sdk: Int = 34, sink: Boolean = true, outputs: Int = 1, self: Boolean = false,
+                        hcn: Boolean = false) =
+        MediaKeyReclaimPolicy.shouldReclaim(sdk, sink, outputs, self, hcn)
 
     @Test fun `waits the full settle time right after the return`() {
         assertEquals(1000L, MediaKeyReclaimPolicy.remainingMs(5000, 5000, FRONT_SETTLE_MS))
@@ -52,6 +53,10 @@ class MediaKeyReclaimPolicyTest {
 
     @Test fun `never reclaims in Self Mode`() {
         assertFalse(reclaim(self = true))
+    }
+
+    @Test fun `never reclaims on an HCN unit`() {
+        assertFalse(reclaim(hcn = true))
     }
 
     @Test fun `labels a missing app id as unreadable`() {

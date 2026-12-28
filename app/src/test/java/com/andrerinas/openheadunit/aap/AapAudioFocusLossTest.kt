@@ -31,7 +31,8 @@ class AapAudioFocusLossTest {
     private class Fixture(
         staticFocus: Boolean = false,
         focusMode: PlaybackFocusPolicy.Mode = PlaybackFocusPolicy.Mode.AUTO,
-        loopback: Boolean = false
+        loopback: Boolean = false,
+        hcnUnit: Boolean = false
     ) {
         val session = AudioDecoder.PlaybackSession(AudioDecoder.PlaybackCallbacks())
         val decoder = mock<AudioDecoder>()
@@ -74,7 +75,8 @@ class AapAudioFocusLossTest {
                 audioManager = audioManager,
                 settings = settings,
                 isLoopbackSession = { loopback },
-                onSystemAudioFocusLost = { focusLossNotifications++ }
+                onSystemAudioFocusLost = { focusLossNotifications++ },
+                hcnUnit = hcnUnit
             )
         }
 
@@ -244,6 +246,17 @@ class AapAudioFocusLossTest {
                 f.dispatchFocusChange(protocolReq, AudioManager.AUDIOFOCUS_LOSS)
             }
             assertEquals(1, f.focusLossNotifications)
+        }
+    }
+
+    @Test
+    fun `media key reclaim reaches the decoder on other units and not on an HCN unit`() {
+        for (hcn in listOf(false, true)) {
+            val f = Fixture(hcnUnit = hcn)
+            whenever(f.decoder.liveOutputCount(f.session)).thenReturn(1)
+            whenever(f.decoder.requestMediaKeyReclaim(f.session)).thenReturn(1)
+            assertEquals("hcn=$hcn", if (hcn) 0 else 1, f.audio.requestMediaKeyReclaim())
+            verify(f.decoder, times(if (hcn) 0 else 1)).requestMediaKeyReclaim(f.session)
         }
     }
 
