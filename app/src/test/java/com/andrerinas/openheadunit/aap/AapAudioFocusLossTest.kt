@@ -250,6 +250,27 @@ class AapAudioFocusLossTest {
     }
 
     @Test
+    fun `a permanent protocol request reaches the system as transient on an HCN unit only`() {
+        for (hcn in listOf(false, true)) {
+            val f = Fixture(hcnUnit = hcn)
+            f.startPlayback(Channel.ID_AUD)
+            f.audio.postProtocolFocusChange(
+                AudioManager.STREAM_MUSIC,
+                Control.AudioFocusRequestNotification.AudioFocusRequestType.GAIN_VALUE,
+                AudioManager.OnAudioFocusChangeListener { }
+            )
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("hcn=$hcn", if (hcn) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                else AudioManager.AUDIOFOCUS_GAIN, f.requested.last().focusGain)
+
+            // A transient grab evicts nothing, so the playback focus is still ours to release.
+            f.audio.releaseAllFocus()
+            shadowOf(Looper.getMainLooper()).idle()
+            verify(f.audioManager, times(if (hcn) 2 else 1)).abandonAudioFocusRequest(any())
+        }
+    }
+
+    @Test
     fun `media key reclaim reaches the decoder on other units and not on an HCN unit`() {
         for (hcn in listOf(false, true)) {
             val f = Fixture(hcnUnit = hcn)
@@ -279,6 +300,37 @@ class AapAudioFocusLossTest {
 @Config(application = Application::class, sdk = [23])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class AapAudioLegacyFocusLossTest {
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `legacy permanent protocol request reaches the system as transient on an HCN unit only`() {
+        for (hcn in listOf(false, true)) {
+            val gains = mutableListOf<Int>()
+            val audioManager = mock<AudioManager> {
+                on { getStreamMaxVolume(any()) } doReturn 15
+                on { requestAudioFocus(any(), any(), any()) } doAnswer {
+                    gains.add(it.getArgument(2))
+                    AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                }
+            }
+            val decoder = mock<AudioDecoder> {
+                on { openSession(any()) } doReturn AudioDecoder.PlaybackSession(AudioDecoder.PlaybackCallbacks())
+            }
+            val settings = mock<Settings> {
+                on { playbackFocusMode } doReturn PlaybackFocusPolicy.Mode.AUTO
+                on { audioMatchingMode } doReturn AudioTimeCorrectionMode.OHU
+                on { enableAudioSink } doReturn true
+            }
+            AapAudio(decoder, audioManager, settings, hcnUnit = hcn).postProtocolFocusChange(
+                AudioManager.STREAM_MUSIC,
+                Control.AudioFocusRequestNotification.AudioFocusRequestType.GAIN_VALUE,
+                AudioManager.OnAudioFocusChangeListener { }
+            )
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("hcn=$hcn", listOf(if (hcn) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                else AudioManager.AUDIOFOCUS_GAIN), gains)
+        }
+    }
 
     @Suppress("DEPRECATION")
     @Test

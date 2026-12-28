@@ -341,14 +341,17 @@ internal class AapAudio(
     /** Called on main for protocol requests and CommManager's permanent static-focus request. */
     private fun requestFocusChange(stream: Int, focusRequest: Int, callback: AudioManager.OnAudioFocusChangeListener): Int {
         val isRelease = focusRequest == Control.AudioFocusRequestNotification.AudioFocusRequestType.RELEASE_VALUE
+        // What the system is asked for; the usage below still follows what the phone asked.
+        val systemGain = PlaybackFocusPolicy.protocolSystemGain(focusRequest, hcnUnit)
         // The request names a gain but no channel; with car usages the gain decides the usage.
         val carFocus = if (carAudioUsages && !isRelease) AudioRoutingPolicy.carProtocolFocus(focusRequest) else null
         AppLog.i("Audio Focus Request: stream=$stream, type=$focusRequest" +
+                (if (systemGain != focusRequest) ", systemGain=$systemGain" else "") +
                 (carFocus?.let { ", usage=${it.usage}" } ?: ""))
         if (isRelease) retainPlaybackFocusBeforeProtocolRelease()
         else protocolFocusCallback = callback
         val focusStream = carFocus?.legacyStream ?: stream
-        val isProtocolPermanentGain = !isRelease && focusRequest == AudioManager.AUDIOFOCUS_GAIN
+        val isProtocolPermanentGain = !isRelease && systemGain == AudioManager.AUDIOFOCUS_GAIN
 
         var result = AudioManager.AUDIOFOCUS_REQUEST_FAILED
 
@@ -367,7 +370,7 @@ internal class AapAudio(
                         .setContentType(contentType)
                         .build()
 
-                audioFocusRequest = AudioFocusRequest.Builder(focusRequest)
+                audioFocusRequest = AudioFocusRequest.Builder(systemGain)
                         .setAudioAttributes(audioAttributes)
                         .setWillPauseWhenDucked(false)
                         .setOnAudioFocusChangeListener(protocolFocusListener)
@@ -378,7 +381,7 @@ internal class AapAudio(
             }
         } else { // API < 26
             @Suppress("DEPRECATION")
-            result = when (focusRequest) {
+            result = when (systemGain) {
                 Control.AudioFocusRequestNotification.AudioFocusRequestType.RELEASE_VALUE -> {
                     legacyFocusListener?.let { audioManager.abandonAudioFocus(it) }
                     legacyFocusListener = null

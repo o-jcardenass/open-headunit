@@ -316,6 +316,25 @@ class PlaybackFocusPolicyTest {
         assertFalse(notifyLoss(heldFocus = false))
     }
 
+    // --- the gain sent to the system for a protocol request ---
+
+    @Test
+    fun `an HCN unit asks transient in place of permanent gain`() {
+        assertEquals(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+            PlaybackFocusPolicy.protocolSystemGain(android.media.AudioManager.AUDIOFOCUS_GAIN, hcnUnit = true))
+    }
+
+    @Test
+    fun `other requests and other units are unchanged`() {
+        // 1 to 4 are GAIN, GAIN_TRANSIENT, GAIN_TRANSIENT_MAY_DUCK and RELEASE on the wire.
+        for (request in 1..4) {
+            assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, hcnUnit = false))
+        }
+        for (request in 2..4) {
+            assertEquals(request, PlaybackFocusPolicy.protocolSystemGain(request, hcnUnit = true))
+        }
+    }
+
     // --- lowering other apps for prompts ---
 
     private val transient = android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT

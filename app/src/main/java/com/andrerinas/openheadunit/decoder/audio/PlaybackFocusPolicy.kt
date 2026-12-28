@@ -113,6 +113,14 @@ object PlaybackFocusPolicy {
     }
 
     /**
+     * The gain sent to the system for a focus request made over the protocol. HCN firmware lists an
+     * app that asks for permanent GAIN and later force stops other players for it, so ask transient.
+     */
+    fun protocolSystemGain(focusRequest: Int, hcnUnit: Boolean): Int =
+        if (hcnUnit && focusRequest == AudioManager.AUDIOFOCUS_GAIN) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        else focusRequest
+
+    /**
      * The gain for the dynamic playback request. A navigation prompt alone may ask other apps to
      * play quietly when [duckForPrompts] is on; anything else, media or none, stops them.
      */
