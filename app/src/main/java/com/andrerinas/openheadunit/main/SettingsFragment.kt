@@ -5337,7 +5337,7 @@ class SettingsFragment : Fragment() {
             zjOffered = ExternalBtTransportPolicy.showZjSocketToggle(
                 discovery, fyt, ExternalBtPolicy.ZJ_SOCKET_PATHS.any { File(it).exists() }, false),
             blinkOffered = ExternalBtTransportPolicy.showBlinkToggle(fyt, false),
-            esp32Supported = Esp32RelaySession.isSupported(),
+            esp32Supported = Esp32RelaySession.isSupported(requireContext()),
             sudingOffered = ExternalBtTransportPolicy.showSudingToggle(
                 fyt,
                 controlNodePresent = File(ExternalBtPolicy.SUDING_CONTROL_NODE).exists(),
@@ -5393,7 +5393,7 @@ class SettingsFragment : Fragment() {
         suding = pendingExternalBtSudingTransport ?: settings.externalBtSudingTransport,
         zbt = pendingExternalBtZbtTransport ?: settings.externalBtZbtTransport,
         androidRadio = pendingNativeAaIgnoreExternalBt ?: settings.nativeAaIgnoreExternalBt,
-        esp32 = Esp32RelaySession.isSupported() &&
+        esp32 = Esp32RelaySession.isSupported(requireContext()) &&
             (pendingEsp32RelayEnabled ?: Esp32RelayStore(requireContext()).enabled),
     )
 
@@ -5447,7 +5447,7 @@ class SettingsFragment : Fragment() {
         pendingExternalBtSudingTransport = next.suding
         pendingExternalBtZbtTransport = next.zbt
         pendingNativeAaIgnoreExternalBt = next.androidRadio
-        if (Esp32RelaySession.isSupported()) pendingEsp32RelayEnabled = next.esp32
+        if (Esp32RelaySession.isSupported(requireContext())) pendingEsp32RelayEnabled = next.esp32
         checkChanges()
         updateSettingsList()
     }

@@ -44,7 +44,7 @@ class Esp32RelaySettingsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (!Esp32RelaySession.isSupported()) {
+        if (!Esp32RelaySession.isSupported(requireContext())) {
             leave()
             return
         }
@@ -68,7 +68,7 @@ class Esp32RelaySettingsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        // API < 23 leaves() before scanner is assigned; still reachable via deep navigation.
+        // An unsupported unit leaves() before scanner is assigned; still reachable via deep navigation.
         if (::scanner.isInitialized) scanner.stopScan()
         Esp32RelaySession.setListener(null)
         super.onDestroyView()

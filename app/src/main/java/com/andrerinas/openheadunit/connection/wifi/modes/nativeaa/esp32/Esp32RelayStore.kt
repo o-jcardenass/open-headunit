@@ -27,6 +27,16 @@ class Esp32RelayStore(context: Context) {
             prefs.edit().putString(KEY_NAME, value).apply()
         }
 
+    /** The link chosen for this board; null until something has written one. */
+    val storedLink: Esp32LinkPolicy.Link?
+        get() = Esp32LinkPolicy.parse(prefs.getString(KEY_LINK, null))
+
+    var link: Esp32LinkPolicy.Link
+        get() = storedLink ?: Esp32LinkPolicy.Link.LE
+        set(value) {
+            prefs.edit().putString(KEY_LINK, value.id).apply()
+        }
+
     /** When the BLE link stays down, end the Android Auto session. */
     var endAaOnDisconnect: Boolean
         get() = prefs.getBoolean(KEY_END_AA_ON_DISCONNECT, false)
@@ -43,6 +53,7 @@ class Esp32RelayStore(context: Context) {
         private const val KEY_ENABLED = "enabled"
         private const val KEY_ADDRESS = "address"
         private const val KEY_NAME = "name"
+        private const val KEY_LINK = "link"
         private const val KEY_END_AA_ON_DISCONNECT = "end_aa_on_disconnect"
     }
 }

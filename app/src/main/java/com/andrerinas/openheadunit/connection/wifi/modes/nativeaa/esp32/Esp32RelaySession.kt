@@ -5,24 +5,21 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.annotation.ChecksSdkIntAtLeast
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.utils.AppLog
 
 /**
- * One BLE session from this head unit to the Esp32Relay.
+ * One session from this head unit to the Esp32Relay, over the link the store names.
  * Wireless credentials are pushed only after a device has been chosen in settings.
  */
 object Esp32RelaySession {
-    /** BLE scanner / GATT path used by this ESP32 relay requires Marshmallow. */
-    const val MIN_SDK = Build.VERSION_CODES.M
-
     enum class Phase { IDLE, CONNECTING, READY, FAILED, INCOMPLETE, PAIRING }
 
     data class Status(val phase: Phase, val detail: String = "")
 
     private val main = Handler(Looper.getMainLooper())
     private var client: Esp32RelayTransport? = null
+    private var clientLink: Esp32LinkPolicy.Link? = null
     private var appContext: Context? = null
     private var lastSnapshot: String? = null
     private var lastInfo: Esp32RelayProtocol.DisplayInfo? = null
@@ -151,16 +148,16 @@ object Esp32RelaySession {
         client?.sendCredit(extra)
     }
 
-    @ChecksSdkIntAtLeast(api = MIN_SDK)
-    fun isSupported(): Boolean = Build.VERSION.SDK_INT >= MIN_SDK
+    fun isSupported(context: Context): Boolean =
+        Esp32LinkPolicy.offered(Build.VERSION.SDK_INT, Esp32RelayStore(context).storedLink)
 
     fun hasSavedEsp32Relay(context: Context): Boolean =
-        isSupported() && activeEsp32RelayAddress(context.applicationContext) != null
+        activeEsp32RelayAddress(context.applicationContext) != null
 
-    /** Saved BLE address only when the master switch is on. */
+    /** Saved board address only when the master switch is on. */
     private fun activeEsp32RelayAddress(app: Context): String? {
-        // A settings backup can carry the relay to a unit below MIN_SDK.
-        if (!isSupported()) return null
+        // A settings backup can carry the relay to a unit below its link's floor.
+        if (!isSupported(app)) return null
         val store = Esp32RelayStore(app)
         if (!store.enabled) return null
         return store.deviceAddress
@@ -618,6 +615,7 @@ object Esp32RelaySession {
         client?.setHfp(false)
         client?.close()
         client = null
+        clientLink = null
         frameSink = null
         transportErrorHandler = null
         relayTransportActive = false
@@ -651,8 +649,17 @@ object Esp32RelaySession {
     }
 
     private fun esp32RelayClient(app: Context): Esp32RelayTransport? {
-        if (!isSupported()) return null
-        val active = client ?: Esp32RelayClient(app).also { client = it }
+        if (!isSupported(app)) return null
+        val link = Esp32RelayStore(app).link
+        if (clientLink != link) {
+            client?.close()
+            client = null
+        }
+        val active = client ?: Esp32RelayTransports.create(app, link)?.also {
+            client = it
+            clientLink = link
+            AppLog.i("ESP32 relay: link=${link.id}")
+        } ?: return null
         active.onLinkLost = { noteLinkLost() }
         active.onFrame = ::dispatchFrame
         active.onTransportError = transportErrorHandler
