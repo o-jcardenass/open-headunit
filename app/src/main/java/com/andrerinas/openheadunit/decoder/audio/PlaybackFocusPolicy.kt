@@ -113,6 +113,13 @@ object PlaybackFocusPolicy {
     }
 
     /**
+     * Static focus never tells the phone that another app took over, so AA plays on and HCN firmware
+     * closes that app. A device owner there runs dynamic focus whatever [setting] says.
+     */
+    fun sessionStaticFocus(setting: Boolean, hcnUnit: Boolean, deviceOwner: Boolean): Boolean =
+        setting && !(hcnUnit && deviceOwner)
+
+    /**
      * The gain sent to the system for a focus request made over the protocol. HCN firmware lists an
      * app that asks for permanent GAIN and later force stops other players for it, so ask transient.
      */

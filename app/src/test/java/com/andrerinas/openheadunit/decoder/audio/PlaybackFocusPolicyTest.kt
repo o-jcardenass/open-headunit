@@ -316,6 +316,16 @@ class PlaybackFocusPolicyTest {
         assertFalse(notifyLoss(heldFocus = false))
     }
 
+    // --- static focus on an HCN device owner ---
+
+    @Test
+    fun `only an HCN device owner drops the static focus setting`() {
+        for (setting in listOf(false, true)) for (hcn in listOf(false, true)) for (owner in listOf(false, true)) {
+            assertEquals("setting=$setting hcn=$hcn owner=$owner", setting && !(hcn && owner),
+                PlaybackFocusPolicy.sessionStaticFocus(setting, hcn, owner))
+        }
+    }
+
     // --- the gain sent to the system for a protocol request ---
 
     @Test

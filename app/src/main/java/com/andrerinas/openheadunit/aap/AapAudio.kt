@@ -34,10 +34,15 @@ internal class AapAudio(
         /** Notifies the phone when an external source (e.g. car FM radio) takes permanent focus. */
         private val onSystemAudioFocusLost: () -> Unit = {},
         /** HCN firmware, which force stops another player when we look like the current one. */
-        private val hcnUnit: Boolean = false) {
+        private val hcnUnit: Boolean = false,
+        private val deviceOwner: Boolean = false) {
 
-    internal val sessionConfig = AudioSessionConfig.from(settings)
+    internal val sessionConfig = AudioSessionConfig.from(settings, hcnUnit, deviceOwner)
     private val staticAudioFocus = sessionConfig.staticFocus
+    init {
+        if (settings.staticAudioFocus && !staticAudioFocus) AppLog.i("AapAudio: static audio focus " +
+                "is on but not used: a device owner on this firmware needs to hear that another app took focus")
+    }
     private val separateAudioStreams = sessionConfig.separateStreams
     // Checked against what this device actually reports, not taken on trust: settings travel
     // between head units, and an id this one does not have would be silence with no message.
@@ -898,7 +903,8 @@ internal class AapAudio(
         else -> AudioRoutingPolicy.carOutput(channel)
     }
 
-    internal fun needsSessionRestart(): Boolean = sessionConfig != AudioSessionConfig.from(settings)
+    internal fun needsSessionRestart(): Boolean =
+        sessionConfig != AudioSessionConfig.from(settings, hcnUnit, deviceOwner)
 
     fun restartAudio() {
         AppLog.i("AapAudio: Restarting all audio tracks")

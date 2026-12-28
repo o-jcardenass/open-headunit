@@ -858,12 +858,16 @@ class AapTransport(
                 "useHeadUnitMicrophone=${settings.useHeadUnitMicrophone}, " +
                 "available=${micRecorder.isAvailable})")
         }
+        // Read once, so the whole session sees one answer.
+        val hcnUnit = HcnKeepAlive.isSourceServicePresent()
+        val deviceOwner = HcnKeepAlive.isDeviceOwner(context)
         // Asked lazily: the session is still connecting here, so the endpoint that decides
         // isLoopbackSession is not readable yet.
         aapAudio = AapAudio(audioDecoder, audioManager, settings,
             isLoopbackSession = { App.provide(context).commManager.isLoopbackSession },
             onSystemAudioFocusLost = { sendUnsolicitedAudioFocusLoss() },
-            hcnUnit = HcnKeepAlive.isSourceServicePresent())
+            hcnUnit = hcnUnit,
+            deviceOwner = deviceOwner)
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.

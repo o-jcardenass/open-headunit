@@ -32,7 +32,8 @@ class AapAudioFocusLossTest {
         staticFocus: Boolean = false,
         focusMode: PlaybackFocusPolicy.Mode = PlaybackFocusPolicy.Mode.AUTO,
         loopback: Boolean = false,
-        hcnUnit: Boolean = false
+        hcnUnit: Boolean = false,
+        deviceOwner: Boolean = false
     ) {
         val session = AudioDecoder.PlaybackSession(AudioDecoder.PlaybackCallbacks())
         val decoder = mock<AudioDecoder>()
@@ -76,7 +77,8 @@ class AapAudioFocusLossTest {
                 settings = settings,
                 isLoopbackSession = { loopback },
                 onSystemAudioFocusLost = { focusLossNotifications++ },
-                hcnUnit = hcnUnit
+                hcnUnit = hcnUnit,
+                deviceOwner = deviceOwner
             )
         }
 
@@ -247,6 +249,35 @@ class AapAudioFocusLossTest {
             }
             assertEquals(1, f.focusLossNotifications)
         }
+    }
+
+    @Test
+    fun `with static focus on, only an HCN device owner tells the phone about a permanent loss`() {
+        for (hcn in listOf(false, true)) for (owner in listOf(false, true)) {
+            val f = Fixture(staticFocus = true, hcnUnit = hcn, deviceOwner = owner)
+            f.audio.postProtocolFocusChange(
+                AudioManager.STREAM_MUSIC,
+                Control.AudioFocusRequestNotification.AudioFocusRequestType.GAIN_VALUE,
+                AudioManager.OnAudioFocusChangeListener { }
+            )
+            shadowOf(Looper.getMainLooper()).idle()
+            f.dispatchFocusChange(f.requested.last(), AudioManager.AUDIOFOCUS_LOSS)
+
+            val name = "hcn=$hcn owner=$owner"
+            assertEquals(name, !(hcn && owner), f.audio.sessionConfig.staticFocus)
+            assertEquals(name, if (hcn && owner) 1 else 0, f.focusLossNotifications)
+        }
+    }
+
+    @Test
+    fun `a static focus setting that is not used does not ask for a session restart`() {
+        val owner = Fixture(staticFocus = true, hcnUnit = true, deviceOwner = true)
+        assertEquals(false, owner.audio.needsSessionRestart())
+        // Turned off mid-session: nothing changes on the owner, any other unit must reconnect.
+        val other = Fixture(staticFocus = true, hcnUnit = true)
+        for (f in listOf(owner, other)) whenever(f.settings.staticAudioFocus).thenReturn(false)
+        assertEquals(false, owner.audio.needsSessionRestart())
+        assertEquals(true, other.audio.needsSessionRestart())
     }
 
     @Test
