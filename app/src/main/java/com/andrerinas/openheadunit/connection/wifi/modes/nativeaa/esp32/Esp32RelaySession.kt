@@ -66,6 +66,11 @@ object Esp32RelaySession {
     private var lastWakeHadNetwork = false
     /** Phone Android Auto RFCOMM is up on the ESP32 relay (EVT_RFCOMM_OPEN … CLOSE). */
     @Volatile private var phoneAaRfcommLive = false
+    /** The open channel is left from a session that has ended, so its close is still to come. */
+    private var channelOutlivedSession = false
+    /** A wake that the old channel blocked, to run when the channel is gone. */
+    private var wakeOwed = false
+    private val owedWake = Runnable { requestAaWake() }
     /** BLE is down and the retry window has not expired. The displayed phase stays as it was. */
     private var awaitingEsp32Relay = false
     /** 2 s CMD_GET_STATUS probe while [Esp32RelayStore.endAaOnDisconnect] is on. */
@@ -121,9 +126,18 @@ object Esp32RelaySession {
      * show Connected (READY). Always forward to the Native AA carrier sink when set.
      */
     private fun dispatchFrame(frame: Esp32RelayProtocol.Frame) {
+        var runOwedWake = false
         when (frame.type) {
-            Esp32RelayProtocol.EVT_RFCOMM_OPEN -> phoneAaRfcommLive = true
-            Esp32RelayProtocol.EVT_RFCOMM_CLOSE -> phoneAaRfcommLive = false
+            Esp32RelayProtocol.EVT_RFCOMM_OPEN -> {
+                phoneAaRfcommLive = true
+                channelOutlivedSession = false
+                dropOwedWake()
+            }
+            Esp32RelayProtocol.EVT_RFCOMM_CLOSE -> {
+                runOwedWake = wakeOwed
+                forgetPhoneChannel()
+                wakeOwed = false
+            }
             else -> Unit
         }
         if (status.phase == Phase.PAIRING && isPhonePairConfirmed(frame)) {
@@ -133,6 +147,21 @@ object Esp32RelaySession {
             publish(Status(Phase.READY, address))
         }
         frameSink?.invoke(frame)
+        // After the sink, so the carrier has closed the old stream.
+        if (runOwedWake) {
+            AppLog.i("ESP32 relay: old phone channel closed, waking the phone again")
+            requestAaWake()
+        }
+    }
+
+    private fun forgetPhoneChannel() {
+        phoneAaRfcommLive = false
+        channelOutlivedSession = false
+    }
+
+    private fun dropOwedWake() {
+        wakeOwed = false
+        main.removeCallbacks(owedWake)
     }
 
     /** EVT_PHONE_LINK, or EVT_STATUS with the paired flag set. */
@@ -181,11 +210,16 @@ object Esp32RelaySession {
         if (status.phase == Phase.CONNECTING || status.phase == Phase.READY || status.phase == Phase.PAIRING) {
             return
         }
+        // A recent start may still be queued on a pending connect, and another would double it.
+        if (startSent && lastDialAtMs != 0L && SystemClock.elapsedRealtime() - lastDialAtMs < START_RETRY_MS) return
         allowAutoDial = true
         startSent = false
         loggedStartInFlight = false
         publish(Status(Phase.CONNECTING))
-        pushAaEnable(app, address, lastInfo ?: Esp32RelayProtocol.emptyDisplayInfo())
+        val info = lastInfo ?: Esp32RelayProtocol.emptyDisplayInfo()
+        // This is the start, so the next snapshot must not send it again.
+        if (info.isComplete) noteWakeAttempt(completeNetwork = true, consumeStartBudget = true)
+        pushAaEnable(app, address, info)
     }
 
     /**
@@ -204,6 +238,12 @@ object Esp32RelaySession {
         val info = lastInfo ?: Esp32RelayProtocol.emptyDisplayInfo()
         val complete = info.isComplete
         wakeBlockedReason(complete)?.let { reason ->
+            // Only an ended session's channel: a wake during a handshake would flap the phone.
+            if (channelOutlivedSession) {
+                if (!wakeOwed) AppLog.i("ESP32 relay: AA wake waits for the old phone channel to close")
+                wakeOwed = true
+                return
+            }
             AppLog.d("ESP32 relay: AA wake skipped — $reason")
             return
         }
@@ -248,6 +288,12 @@ object Esp32RelaySession {
         }
     }
 
+    /** The board never got this start, so the next open that can carry one must. */
+    private fun noteStartLost() {
+        startSent = false
+        loggedStartInFlight = false
+    }
+
     private fun markEsp32RelayReady(address: String) {
         awaitingEsp32Relay = false
         stopRetry()
@@ -269,6 +315,7 @@ object Esp32RelaySession {
             if (result.isSuccess) {
                 markEsp32RelayReady(address)
             } else {
+                noteStartLost()
                 if (!noteLinkLost()) {
                     publish(Status(Phase.FAILED, result.exceptionOrNull()?.message ?: ""))
                 }
@@ -435,6 +482,7 @@ object Esp32RelaySession {
                 }
             } else {
                 lastSnapshot = null
+                if (dial) noteStartLost()
                 if (!noteLinkLost()) {
                     publish(Status(Phase.FAILED, result.exceptionOrNull()?.message ?: ""))
                 }
@@ -452,12 +500,14 @@ object Esp32RelaySession {
             return
         }
         appContext = app
+        dropOwedWake()
         // Pairing needs inbound HFP. Drop PROJECTION_UP so the ESP32 relay accepts CMD_HFP_ON.
         if (projectionUp) {
             AppLog.i("ESP32 relay: standing down projection for new-phone pairing")
             notifyProjection(false)
         }
         pairingActive = true
+        channelOutlivedSession = false
         publish(Status(Phase.CONNECTING))
         AppLog.i("ESP32 relay: opening new-phone pairing window on $address")
         esp32RelayClient(app)?.allowPhonePairing(address) { result ->
@@ -508,8 +558,11 @@ object Esp32RelaySession {
             loggedStartInFlight = false
             allowAutoDial = false
             startSent = true
+            channelOutlivedSession = false
+            dropOwedWake()
         }
         if (changed && !up) {
+            channelOutlivedSession = phoneAaRfcommLive
             lastProjectionOkAtMs = 0L
             // Session ended — do not auto HFP_ON / AA_ENABLE from the next Wi-Fi snapshot.
             allowAutoDial = false
@@ -594,6 +647,7 @@ object Esp32RelaySession {
     private fun stopProjectionDueToRecordFailure() {
         if (!projectionUp) return
         projectionUp = false
+        channelOutlivedSession = phoneAaRfcommLive
         lastProjectionOkAtMs = 0L
         main.removeCallbacks(projectionHeartbeat)
         main.removeCallbacks(projectionFailWatch)
@@ -632,6 +686,7 @@ object Esp32RelaySession {
         dialArmed = false
         loggedStartInFlight = false
         main.removeCallbacks(sendDial)
+        dropOwedWake()
         val link = client ?: return
         AppLog.i("ESP32 relay: releasing HFP ($why)")
         link.setHfp(false)
@@ -661,7 +716,8 @@ object Esp32RelaySession {
         lastDialAtMs = 0L
         lastWakeAtMs = 0L
         lastWakeHadNetwork = false
-        phoneAaRfcommLive = false
+        forgetPhoneChannel()
+        dropOwedWake()
         lastSnapshot = null
         lastInfo = null
         lastLiveGroupReadMs = 0L
@@ -698,6 +754,12 @@ object Esp32RelaySession {
 
     /** @return true when the loss is inside the quiet retry window */
     private fun noteLinkLost(): Boolean {
+        // A board that is out of reach holds no phone channel, and its close event never comes.
+        forgetPhoneChannel()
+        if (wakeOwed) {
+            wakeOwed = false
+            main.post(owedWake)
+        }
         if (gaveUp) return false
         val app = appContext ?: return false
         if (activeEsp32RelayAddress(app) == null) return false
