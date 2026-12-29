@@ -20,6 +20,9 @@ object Esp32RelaySession {
     private val main = Handler(Looper.getMainLooper())
     private var client: Esp32RelayTransport? = null
     private var clientLink: Esp32LinkPolicy.Link? = null
+    /** A test puts a fake link here. */
+    internal var createTransport: (Context, Esp32LinkPolicy.Link) -> Esp32RelayTransport? =
+        Esp32RelayTransports::create
     private var appContext: Context? = null
     private var lastSnapshot: String? = null
     private var lastInfo: Esp32RelayProtocol.DisplayInfo? = null
@@ -38,6 +41,8 @@ object Esp32RelaySession {
     private var retryUntilMs = 0L
     private var retryPosted = false
     private var fromRetry = false
+    /** A live-session reopen is waiting for its result. */
+    private var reopening = false
     private var gaveUp = false
     private var projectionUp = false
     /** Last time PROJECTION_UP was recorded on the ESP32 relay. 0 while projection is down. */
@@ -280,6 +285,15 @@ object Esp32RelaySession {
             giveUp()
             return@Runnable
         }
+        if (projectionUp) {
+            // offer() stands aside while live, so reopen here. A second open would restart a BLE connect.
+            if (!reopening) {
+                reopening = true
+                push(app, lastInfo ?: Esp32RelayProtocol.emptyDisplayInfo(), dial = false)
+            }
+            scheduleRetry()
+            return@Runnable
+        }
         val known = lastInfo
         fromRetry = true
         try {
@@ -398,14 +412,27 @@ object Esp32RelaySession {
         val address = activeEsp32RelayAddress(app) ?: return
         AppLog.i("ESP32 relay: sending Wi-Fi snapshot ${info.ssid} ${info.ipAddress}:${info.port} to $address" +
             if (dial) "" else " without a new start")
-        esp32RelayClient(app)?.prepare(
+        val link = esp32RelayClient(app) ?: return
+        val confirm = projectionUp && !dial
+        link.prepare(
             address,
             info.copy(generation = System.currentTimeMillis() / 1000L),
             restartProjection = dial,
-            confirmProjection = projectionUp && !dial,
+            confirmProjection = confirm,
         ) { result ->
+            // Closed or replaced since: a late result must not revive the session.
+            if (client !== link) return@prepare
+            reopening = false
             if (result.isSuccess) {
                 markEsp32RelayReady(address)
+                if (!confirm) return@prepare
+                if (projectionUp) {
+                    AppLog.i("ESP32 relay: link back during projection, session kept")
+                    noteProjectionRecord(true)
+                } else {
+                    // The session ended during the open, and the setup still said projection is up.
+                    link.notifyProjection(false)
+                }
             } else {
                 lastSnapshot = null
                 if (!noteLinkLost()) {
@@ -471,6 +498,7 @@ object Esp32RelaySession {
         }
         val changed = projectionUp != up
         projectionUp = up
+        if (changed) reopening = false
         main.removeCallbacks(projectionHeartbeat)
         main.removeCallbacks(projectionFailWatch)
         if (changed && up) {
@@ -510,6 +538,8 @@ object Esp32RelaySession {
     }
 
     private fun sendProjection(up: Boolean) {
+        // A frame sent into an open under way can displace its setup. The fail watch stays armed.
+        if (up && reopening) return
         val link = client
         if (link == null) {
             if (up) noteProjectionRecord(false)
@@ -655,7 +685,7 @@ object Esp32RelaySession {
             client?.close()
             client = null
         }
-        val active = client ?: Esp32RelayTransports.create(app, link)?.also {
+        val active = client ?: createTransport(app, link)?.also {
             client = it
             clientLink = link
             AppLog.i("ESP32 relay: link=${link.id}")
@@ -694,6 +724,7 @@ object Esp32RelaySession {
     private fun stopRetry() {
         retryUntilMs = 0L
         retryPosted = false
+        reopening = false
         main.removeCallbacks(retry)
     }
 
