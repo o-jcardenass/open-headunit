@@ -707,18 +707,21 @@ object Esp32RelaySession {
             giveUp()
             return true
         }
+        var delayMs = RETRY_EVERY_MS
         if (retryUntilMs == 0L) {
             retryUntilMs = now + RETRY_WINDOW_MS
             AppLog.w("ESP32 relay: link lost, retrying for ${RETRY_WINDOW_MS / 1000}s")
+            // A live session has only the fail watch's 10 s, so its first reopen goes at once.
+            if (projectionUp) delayMs = 0L
         }
-        scheduleRetry()
+        scheduleRetry(delayMs)
         return true
     }
 
-    private fun scheduleRetry() {
+    private fun scheduleRetry(delayMs: Long = RETRY_EVERY_MS) {
         if (retryPosted || retryUntilMs == 0L) return
         retryPosted = true
-        main.postDelayed(retry, RETRY_EVERY_MS)
+        main.postDelayed(retry, delayMs)
     }
 
     private fun stopRetry() {
