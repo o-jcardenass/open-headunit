@@ -55,6 +55,8 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
 
     private var linkGeneration = 0
     private var linkUp = false
+    /** Both subscribe writes are done. A write before that gets no callback on Android 4.4. */
+    private var subscribed = false
     private var inFlight: PendingWrite? = null
     private var writeRetries = 0
 
@@ -141,7 +143,12 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
                     if (!live(gatt)) return
                     linkUp = false
                     linkGeneration++
-                    report(Result.failure(IllegalStateException("disconnected")))
+                    val failure = Result.failure<Unit>(IllegalStateException("disconnected"))
+                    report(failure)
+                    // A prepare that joined this link during the setup waits here.
+                    val waiting = activeResult
+                    activeResult = null
+                    if (waiting != null) main.post { waiting(failure) }
                     main.post { onLinkLost?.invoke() }
                 }
             }
@@ -190,7 +197,11 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
             override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
                 if (!live(gatt)) return
                 if (status != BluetoothGatt.GATT_SUCCESS) {
-                    fail(report, IllegalStateException("notify subscribe $status"))
+                    addResult(report)
+                    val waiting = activeResult ?: report
+                    activeResult = null
+                    linkUp = false
+                    fail(waiting, IllegalStateException("notify subscribe $status"))
                     return
                 }
                 val service = gatt.getService(Esp32RelayProtocol.SERVICE_UUID)
@@ -199,7 +210,8 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
                     subscribe(gatt, dataTx)
                     return
                 }
-                activeResult = report
+                addResult(report)
+                subscribed = true
                 writeNext(gatt)
             }
 
@@ -288,6 +300,7 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
     override fun close() {
         linkGeneration++
         linkUp = false
+        subscribed = false
         val abandoned = mutableListOf<(Boolean) -> Unit>()
         inFlight?.onRecorded?.let { abandoned.add(it) }
         inFlight = null
@@ -322,17 +335,21 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
             return
         }
         queueSetup(setup)
-        val report: (Result<Unit>) -> Unit = { result -> onResult(result) }
+        addResult(onResult)
+        writeNext(link)
+    }
+
+    /** Every open or prepare that waits for the queue to drain gets the result. */
+    private fun addResult(next: (Result<Unit>) -> Unit) {
         val previous = activeResult
         activeResult = if (previous == null) {
-            report
+            next
         } else {
             { result ->
                 previous(result)
-                report(result)
+                next(result)
             }
         }
-        writeNext(link)
     }
 
     private fun queueSetup(setup: List<Esp32RelayCommands.Command>) {
@@ -388,7 +405,7 @@ class Esp32RelayClient(context: Context) : Esp32RelayTransport {
 
     @SuppressLint("MissingPermission")
     private fun writeNext(gatt: BluetoothGatt) {
-        if (writeBusy) return
+        if (writeBusy || !subscribed) return
         if (gatt !== this.gatt) return
         val next = pending.poll()
         if (next == null) {
