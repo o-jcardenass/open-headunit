@@ -181,6 +181,7 @@ object MicInputDevicePolicy {
      * translated ones; where it is not offered, its value shows as the SCO row.
      */
     fun sourceListIndex(stored: Int, baseCount: Int, voiceLinkOffered: Boolean): Int = when {
+        stored == MicRecorder.SOURCE_BLUETOOTH_CALL -> baseCount - 1 // Test route, no row of its own.
         stored != MicRecorder.SOURCE_BLUETOOTH_VOICE -> stored
         voiceLinkOffered -> baseCount
         else -> baseCount - 1

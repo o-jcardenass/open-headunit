@@ -116,7 +116,9 @@ class CallRaiseController(private val host: Host) {
     /** The second way into an episode: a call that only registers after the cover. */
     fun onAudioModeChanged(mode: Int) {
         // A mode that is not a ring ends that ring, even while the projection is in front.
-        if (!CallState.isCallStarting(mode) && !(mode == AudioManager.MODE_IN_COMMUNICATION && host.holdsCommunicationMode())) {
+        val ownMode = host.holdsCommunicationMode() &&
+            (mode == AudioManager.MODE_IN_COMMUNICATION || mode == CallRaisePolicy.MODE_CALL_SCREENING)
+        if (!CallState.isCallStarting(mode) && !ownMode) {
             ringRaiseAtMs = 0L
         }
         val callish = CallRaisePolicy.isCallish(mode, host.holdsCommunicationMode(), host.selfMode())

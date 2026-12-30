@@ -72,7 +72,7 @@ object CallRaisePolicy {
     }
 
     // Call-related audio modes above MODE_IN_COMMUNICATION, from API 29 and 30.
-    private const val MODE_CALL_SCREENING = 4
+    internal const val MODE_CALL_SCREENING = 4
     private const val MODE_CALL_REDIRECT = 5
     private const val MODE_COMMUNICATION_REDIRECT = 6
 
@@ -85,9 +85,9 @@ object CallRaisePolicy {
         if (selfMode) return CallState.isCallActive(audioMode, appHoldsCommunicationMode)
         return when (audioMode) {
             AudioManager.MODE_IN_CALL,
-            MODE_CALL_SCREENING,
             MODE_CALL_REDIRECT -> true
             AudioManager.MODE_IN_COMMUNICATION,
+            MODE_CALL_SCREENING,
             MODE_COMMUNICATION_REDIRECT -> !appHoldsCommunicationMode
             else -> false
         }

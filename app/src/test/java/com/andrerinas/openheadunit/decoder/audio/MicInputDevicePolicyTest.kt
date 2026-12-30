@@ -104,6 +104,9 @@ class MicInputDevicePolicyTest {
         assertEquals(101, MicInputDevicePolicy.sourceListValue(5, 5))
         assertEquals(5, MicInputDevicePolicy.sourceListIndex(voice, 5, true))
         assertEquals(4, MicInputDevicePolicy.sourceListIndex(voice, 5, false))
+        // The test route has no row of its own: the screen shows the SCO row and keeps the value.
+        assertEquals(4, MicInputDevicePolicy.sourceListIndex(MicRecorder.SOURCE_BLUETOOTH_CALL, 5, true))
+        assertEquals(4, MicInputDevicePolicy.sourceListIndex(MicRecorder.SOURCE_BLUETOOTH_CALL, 5, false))
         for (row in 0..4) {
             assertEquals(row, MicInputDevicePolicy.sourceListValue(row, 5))
             assertEquals(row, MicInputDevicePolicy.sourceListIndex(row, 5, true))

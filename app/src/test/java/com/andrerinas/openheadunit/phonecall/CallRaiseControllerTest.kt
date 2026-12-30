@@ -432,4 +432,18 @@ class CallRaiseControllerTest {
         host.advance(8_000L)
         assertEquals(1, host.raises)
     }
+
+    @Test
+    fun `our own call screening mode does not end the ring`() {
+        ring()
+        host.advance(2_000L)
+        assertEquals(1, host.raises)
+        controller.close("back")
+        host.holdsComm = true
+        host.mode = AudioManager.MODE_CALL_SCREENING
+        controller.onAudioModeChanged(AudioManager.MODE_CALL_SCREENING)
+        ring()
+        host.advance(8_000L)
+        assertEquals(1, host.raises)
+    }
 }

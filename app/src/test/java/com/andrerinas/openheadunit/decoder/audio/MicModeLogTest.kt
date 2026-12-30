@@ -36,7 +36,8 @@ class MicModeLogTest {
     @Before fun capture() {
         AppLog.LOGGER = object : AppLog.Logger {
             override fun println(priority: Int, tag: String, msg: String) {
-                if ("MicRecorder: audio mode" in msg || "MicRecorder: communication device" in msg)
+                if ("MicRecorder: audio mode" in msg || "MicRecorder: communication device" in msg ||
+                    "MicRecorder: call mode" in msg)
                     lines.add(msg.substring(msg.indexOf("MicRecorder: "))) // drops AppLog's caller prefix
             }
         }
@@ -87,6 +88,7 @@ class MicModeLogTest {
         initialized: Boolean,
         source: Int = MicRecorder.SOURCE_BLUETOOTH_SCO,
         proxyAtOnce: Boolean = true,
+        callScreening: Boolean = true,
     ) : AutoCloseable {
         private val phone = mock<BluetoothDevice> { on { address } doReturn "00:11:22:33:44:55" }
         val voice = mock<BluetoothHeadset> {
@@ -104,7 +106,11 @@ class MicModeLogTest {
         }
         private val manager = mock<BluetoothManager>()
         val audio = mock<AudioManager>()
-        private val headset = mock<AudioDeviceInfo> { on { type } doReturn AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+        private val headset = mock<AudioDeviceInfo> {
+            on { type } doReturn AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+            on { productName } doReturn "Headset"
+            on { address } doReturn ""
+        }
         private val minimum = Mockito.mockStatic(AudioRecord::class.java).apply {
             `when`<Int> { AudioRecord.getMinBufferSize(any(), any(), any()) }.thenReturn(4096)
         }
@@ -129,10 +135,15 @@ class MicModeLogTest {
             }
             whenever(manager.adapter).thenReturn(adapter)
             com.andrerinas.openheadunit.utils.Settings(context).micInputSource = source
-            whenever(audio.availableCommunicationDevices).thenReturn(listOf(headset))
-            whenever(audio.setCommunicationDevice(headset)).thenReturn(true)
-            whenever(audio.communicationDevice).thenReturn(headset)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                whenever(audio.availableCommunicationDevices).thenReturn(listOf(headset))
+                whenever(audio.setCommunicationDevice(headset)).thenReturn(true)
+                whenever(audio.communicationDevice).thenReturn(headset)
+            }
             whenever(audio.getDevices(any())).thenReturn(emptyArray())
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                whenever(audio.isCallScreeningModeSupported).thenReturn(callScreening)
+            }
             MicRecorder.foregroundClaim = mock { on { claim() } doReturn true }
             recorder = MicRecorder(context)
         }
@@ -259,4 +270,100 @@ class MicModeLogTest {
         verify(bt.adapter, never()).getProfileProxy(any(), any(), any())
         verify(bt.voice, never()).startVoiceRecognition(any())
     }
+
+    private val callChoice = MicRecorder.SOURCE_BLUETOOTH_CALL
+    private val screening = AudioManager.MODE_CALL_SCREENING
+    private val normal = AudioManager.MODE_NORMAL
+
+    @Test fun `the call choice takes the mode before the device and restores it on stop`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            whenever(bt.audio.mode).thenReturn(screening)
+            assertEquals(0, bt.recorder.start())
+            assertEquals(true, MicRecorder.holdsCommunicationMode)
+            val order = inOrder(bt.audio)
+            order.verify(bt.audio).addOnModeChangedListener(any(), any())
+            order.verify(bt.audio).mode = screening
+            order.verify(bt.audio).setCommunicationDevice(any())
+            verify(bt.audio, never()).mode = normal
+            bt.recorder.stop()
+            bt.recorder.stop()
+            order.verify(bt.audio).clearCommunicationDevice()
+            order.verify(bt.audio).mode = normal
+            verify(bt.audio, times(1)).mode = normal
+            assertEquals(false, MicRecorder.holdsCommunicationMode)
+            assertEquals(1, lines.count { it == "MicRecorder: call mode: asked=4 supported=true mode=4" })
+        }
+
+    @Test fun `a refused device restores the call mode on stop`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            whenever(bt.audio.setCommunicationDevice(any())).thenReturn(false)
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio).mode = screening
+            bt.recorder.stop()
+            verify(bt.audio, times(1)).mode = normal
+            verify(bt.audio, never()).clearCommunicationDevice()
+            assertEquals(false, MicRecorder.holdsCommunicationMode)
+        }
+
+    @Test fun `a failed start restores the call mode without a stop`(): Unit =
+        Bluetooth(initialized = false, source = callChoice).use { bt ->
+            assertEquals(MicRecorder.ERROR_RECORDER_FAILED, bt.recorder.start())
+            verify(bt.audio).mode = screening
+            verify(bt.audio, times(1)).mode = normal
+            assertEquals(false, MicRecorder.holdsCommunicationMode)
+            bt.recorder.stop()
+            verify(bt.audio, times(1)).mode = normal
+        }
+
+    @Test fun `a unit without call screening goes on as the SCO route`(): Unit =
+        Bluetooth(initialized = true, source = callChoice, callScreening = false).use { bt ->
+            assertEquals(0, bt.recorder.start())
+            assertEquals(false, MicRecorder.holdsCommunicationMode)
+            verify(bt.audio).setCommunicationDevice(any())
+            bt.recorder.stop()
+            verify(bt.audio, never()).mode = any()
+            assertEquals(1, lines.count { it == "MicRecorder: call mode: asked=4 supported=false mode=0" })
+        }
+
+    @Test fun `a throwing mode set goes on as the SCO route and is still restored`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            doThrow(SecurityException("denied")).whenever(bt.audio).mode = screening
+            assertEquals(0, bt.recorder.start())
+            assertEquals(false, MicRecorder.holdsCommunicationMode)
+            verify(bt.audio).setCommunicationDevice(any())
+            bt.recorder.stop()
+            verify(bt.audio).mode = normal
+        }
+
+    @Test fun `the SCO choice never sets a mode`(): Unit = Bluetooth(initialized = true).use { bt ->
+        assertEquals(0, bt.recorder.start())
+        bt.recorder.stop()
+        verify(bt.audio, never()).mode = any()
+    }
+
+    @Test fun `the call choice with a picked built-in microphone never sets a mode`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            val builtin = mock<AudioDeviceInfo> {
+                on { id } doReturn 9
+                on { type } doReturn AudioDeviceInfo.TYPE_BUILTIN_MIC
+                on { productName } doReturn "Built-in"
+                on { address } doReturn ""
+            }
+            whenever(bt.audio.getDevices(any())).thenReturn(arrayOf(builtin))
+            com.andrerinas.openheadunit.utils.Settings(RuntimeEnvironment.getApplication()).micPreferredDevice =
+                MicInputDevicePolicy.Device(9, AudioDeviceInfo.TYPE_BUILTIN_MIC, "Built-in", "").storageKey
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio, never()).setCommunicationDevice(any())
+            bt.recorder.stop()
+            verify(bt.audio, never()).mode = any()
+        }
+
+    @Config(sdk = [30])
+    @Test fun `below API 31 the call choice is the SCO route`(): Unit =
+        Bluetooth(initialized = true, source = callChoice).use { bt ->
+            assertEquals(0, bt.recorder.start())
+            verify(bt.audio).startBluetoothSco()
+            bt.recorder.stop()
+            verify(bt.audio, never()).mode = screening
+        }
 }
