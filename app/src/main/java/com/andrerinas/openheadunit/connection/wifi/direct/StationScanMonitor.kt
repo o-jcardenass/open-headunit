@@ -79,7 +79,8 @@ class StationScanMonitor {
         val sources = appContext?.let(::readScanSourceContext)
             ?: StationScanCadencePolicy.ScanSourceContext()
         StationScanCadencePolicy.summarise(
-            scanTimes.toList(), elapsed, StationStandDown.lastOutcome, sources
+            scanTimes.toList(), elapsed, StationStandDown.lastOutcome, sources,
+            joinedNow = appContext?.let(WifiBandCapability::stationAssociated)
         )?.let { AppLog.i("StationScanMonitor: $it") }
         scanTimes.clear()
         windowStartMs = nowMs
