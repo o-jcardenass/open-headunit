@@ -234,6 +234,7 @@ object SettingsBackupManager {
         // anything out of range.
         "audio-routing" to ValueType.INT,
         "use-head-unit-microphone" to ValueType.BOOLEAN,
+        "mic-preferred-device" to ValueType.STRING,
         "mic-input-source" to ValueType.INT,
         "audio-latency-multiplier" to ValueType.INT,
         "audio-matching-mode" to ValueType.STRING,

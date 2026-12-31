@@ -86,6 +86,15 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.requiresProjectionRestart(restored.changedKeys))
     }
 
+    @Test fun `the chosen microphone device survives backup and restore`() {
+        Settings(context).micPreferredDevice = "bt|AA:BB:CC:DD:EE:FF"
+        val backup = SettingsBackupManager.exportFromContext(context)
+        prefs.edit().clear().commit()
+
+        SettingsBackupManager.importFromJson(context, backup, applyTheme = false)
+        assertEquals("bt|AA:BB:CC:DD:EE:FF", Settings(context).micPreferredDevice)
+    }
+
     @Test fun `new user settings restore to their real preference stores`() {
         val values = linkedMapOf<String, Any>(
             "connection-modes" to setOf("usb", "wifi"),

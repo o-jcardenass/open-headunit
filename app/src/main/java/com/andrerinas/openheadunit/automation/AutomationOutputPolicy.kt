@@ -31,7 +31,9 @@ object AutomationOutputPolicy {
         "native-phones",
         "native-learned-phones",
         "static-bssid",
-        "static-p2p-bssid"
+        "static-p2p-bssid",
+        // Holds the address of the chosen Bluetooth microphone.
+        "mic-preferred-device"
     )
 
     /** Directory names an automation command may write into, relative to external storage. */

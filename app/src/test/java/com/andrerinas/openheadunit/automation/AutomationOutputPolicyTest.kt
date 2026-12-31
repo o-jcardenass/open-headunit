@@ -83,6 +83,7 @@ class AutomationOutputPolicyTest {
         assertTrue("native-phones" in AutomationOutputPolicy.WITHHELD_KEYS)
         assertTrue("native-learned-phones" in AutomationOutputPolicy.WITHHELD_KEYS)
         assertTrue("static-bssid" in AutomationOutputPolicy.WITHHELD_KEYS)
+        assertTrue("mic-preferred-device" in AutomationOutputPolicy.WITHHELD_KEYS)
     }
 
     @Test
