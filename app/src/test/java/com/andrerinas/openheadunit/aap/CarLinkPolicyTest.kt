@@ -56,6 +56,17 @@ class CarLinkPolicyTest {
     }
 
     @Test
+    fun `a car seen before a reboot does not count, also with a larger clock`() {
+        assertEquals(4_000L, CarLinkPolicy.sinceSeen("boot-a|1000", "boot-a", 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen("boot-a|1000", "boot-b", 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen("boot-a|1000", null, 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen("|1000", null, 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen(null, "boot-a", 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen("boot-a|x", "boot-a", 5_000))
+        assertEquals(null, CarLinkPolicy.sinceSeen("1000", "boot-a", 5_000))
+    }
+
+    @Test
     fun `a stored value that is not a type reads as a car`() {
         assertEquals(car, CarLinkPolicy.vehicleType(99, isCar = false))
     }

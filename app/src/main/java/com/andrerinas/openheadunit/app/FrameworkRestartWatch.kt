@@ -6,10 +6,10 @@ import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.BootMark
 import com.andrerinas.openheadunit.utils.ConnectionIssue
 import com.andrerinas.openheadunit.utils.ConnectionIssues
 import com.andrerinas.openheadunit.utils.Settings
-import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,19 +21,9 @@ object FrameworkRestartWatch {
 
     @Volatile private var survival: Job? = null
 
-    /** New on every kernel boot, and unchanged when only the Android framework restarts. */
-    private val bootId: String? by lazy {
-        try {
-            File("/proc/sys/kernel/random/boot_id").readText().trim().ifEmpty { null }
-        } catch (e: Exception) {
-            AppLog.d("FrameworkRestartWatch: no kernel boot id, so a restart cannot be told apart: ${e.message}")
-            null
-        }
-    }
-
     /** Call when a phone gets our group's credentials. Blocks on the write. */
     fun phoneOnGroup(context: Context) {
-        val boot = bootId ?: return
+        val boot = BootMark.current(context) ?: return
         val stored = PhoneOnGroupMark.decode(Settings.getPhoneOnGroupMark(context))
         if (FrameworkRestartPolicy.awaitsVerdict(stored, boot, Process.myPid(), SystemClock.elapsedRealtime())) return
         Settings.setPhoneOnGroupMark(
@@ -68,7 +58,7 @@ object FrameworkRestartWatch {
         if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_LOCKED_BOOT_COMPLETED) return
         val mark = PhoneOnGroupMark.decode(Settings.getPhoneOnGroupMark(context)) ?: return
         val now = SystemClock.elapsedRealtime()
-        if (!FrameworkRestartPolicy.restarted(mark, bootId, Process.myPid(), now, Build.VERSION.SDK_INT)) return
+        if (!FrameworkRestartPolicy.restarted(mark, BootMark.current(context), Process.myPid(), now, Build.VERSION.SDK_INT)) return
         // Spent, so the second broadcast of the same boot does not raise it again.
         Settings.setPhoneOnGroupMark(context, null)
         AppLog.w(

@@ -13,7 +13,9 @@ object CarLink {
 
     // Runtime state, not a setting: kept out of the settings file so backup and reset leave it alone.
     private const val PREFS = "car_link"
-    private const val KEY_SEEN = "car-link-seen"
+    private const val KEY_SEEN = "car-link-seen-mark"
+    // Holds a Long from older versions, so reading it as a string throws. Only ever removed.
+    private const val KEY_SEEN_OLD = "car-link-seen"
 
     /** What the live session announced; null between sessions. */
     @Volatile
@@ -98,14 +100,15 @@ object CarLink {
     }
 
     private fun noteSeen(context: Context) {
-        prefs(context).edit().putLong(KEY_SEEN, SystemClock.elapsedRealtime()).apply()
+        val mark = BootMark.current(context) ?: return
+        prefs(context).edit().remove(KEY_SEEN_OLD)
+            .putString(KEY_SEEN, "$mark|${SystemClock.elapsedRealtime()}").apply()
     }
 
-    /** Null when the car was never seen. Negative after a reboot, which the policy reads as long ago. */
-    private fun sinceSeen(context: Context): Long? {
-        val at = prefs(context).getLong(KEY_SEEN, -1L)
-        return if (at < 0) null else SystemClock.elapsedRealtime() - at
-    }
+    /** Null when the car was never seen in this boot. */
+    private fun sinceSeen(context: Context): Long? = CarLinkPolicy.sinceSeen(
+        prefs(context).getString(KEY_SEEN, null), BootMark.current(context), SystemClock.elapsedRealtime()
+    )
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

@@ -24,11 +24,16 @@ object CarLinkPolicy {
     /**
      * @param named the user has named at least one device as the car's.
      * @param up one of them is connected now; null when that cannot be read.
-     * @param sinceSeenMs time since one was last seen connected, on a clock that restarts with
-     *   the unit, so a reboot reads as negative; null when none ever was.
+     * @param sinceSeenMs time since one was last seen connected, from [sinceSeen].
      */
     fun isCar(named: Boolean, up: Boolean?, sinceSeenMs: Long?): Boolean =
         named && (up == true || (sinceSeenMs != null && sinceSeenMs in 0 until MEMORY_MS))
+
+    /** Null unless [stored] (`mark|elapsed`) is of this boot: the clock restarts with the unit. */
+    fun sinceSeen(stored: String?, mark: String?, now: Long): Long? {
+        if (stored == null || mark == null || stored.substringBefore('|') != mark) return null
+        return stored.substringAfter('|').toLongOrNull()?.let { now - it }
+    }
 
     /** The user's pick, unless this is the car. */
     fun vehicleType(selected: Int, isCar: Boolean): Int =
