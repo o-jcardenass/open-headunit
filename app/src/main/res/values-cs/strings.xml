@@ -2187,4 +2187,24 @@
     <string name="bg_color_green">Zelená</string>
     <string name="bg_color_blue">Modrá</string>
     <string name="bg_color_hex_hint">Barva (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Profily nastavení</string>
+    <string name="settings_profile_header">Profil nastavení: %1$s</string>
+    <string name="settings_profile_in_use">Používaný profil</string>
+    <string name="settings_profile_automatic">Automaticky</string>
+    <string name="settings_profile_base">Základní nastavení</string>
+    <string name="settings_profile_list">Profily</string>
+    <string name="settings_profile_priority">V režimu Automaticky vybere profil připojené spouštěcí zařízení. Přednost má profil, který je v seznamu nejvýše.</string>
+    <string name="settings_profile_module_notice">Zařízení na externím modulu Bluetooth nemůže profil přepnout. Vyberte profil ručně.</string>
+    <string name="settings_profile_add">Přidat profil</string>
+    <string name="settings_profile_name">Název profilu</string>
+    <string name="settings_profile_rename">Přejmenovat</string>
+    <string name="settings_profile_triggers">Spouštěcí zařízení</string>
+    <string name="settings_profile_delete_confirm">Smazat profil %1$s?</string>
+    <string name="settings_profile_unsaved">Chcete před otevřením profilů uložit změny?</string>
+    <string name="settings_profile_active">Používá se</string>
+    <string name="settings_profile_wifi_direct_reset">V profilu vrátí „Vybrat nové automaticky“ pár ze základního nastavení.</string>
+    <string name="settings_profile_delete_in_use">Připojení tento profil stále používá. Smažte ho, až připojení skončí.</string>
+    <string name="settings_profile_waits">Profil se změní, až to připojení dovolí.</string>
 </resources>

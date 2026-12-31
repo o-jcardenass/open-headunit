@@ -2236,4 +2236,24 @@
     <string name="bg_color_green">เขียว</string>
     <string name="bg_color_blue">น้ำเงิน</string>
     <string name="bg_color_hex_hint">สี (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">โปรไฟล์การตั้งค่า</string>
+    <string name="settings_profile_header">โปรไฟล์การตั้งค่า: %1$s</string>
+    <string name="settings_profile_in_use">โปรไฟล์ที่ใช้</string>
+    <string name="settings_profile_automatic">อัตโนมัติ</string>
+    <string name="settings_profile_base">การตั้งค่าพื้นฐาน</string>
+    <string name="settings_profile_list">โปรไฟล์</string>
+    <string name="settings_profile_priority">เมื่อเลือกอัตโนมัติ อุปกรณ์ทริกเกอร์ที่เชื่อมต่ออยู่จะเป็นตัวเลือกโปรไฟล์ โปรไฟล์ที่อยู่สูงสุดในรายการจะมีสิทธิ์ก่อน</string>
+    <string name="settings_profile_module_notice">อุปกรณ์บนโมดูลบลูทูธภายนอกสลับโปรไฟล์ไม่ได้ โปรดเลือกโปรไฟล์ด้วยตนเอง</string>
+    <string name="settings_profile_add">เพิ่มโปรไฟล์</string>
+    <string name="settings_profile_name">ชื่อโปรไฟล์</string>
+    <string name="settings_profile_rename">เปลี่ยนชื่อ</string>
+    <string name="settings_profile_triggers">อุปกรณ์ทริกเกอร์</string>
+    <string name="settings_profile_delete_confirm">ลบโปรไฟล์ %1$s ใช่ไหม</string>
+    <string name="settings_profile_unsaved">บันทึกการเปลี่ยนแปลงก่อนเปิดโปรไฟล์ไหม</string>
+    <string name="settings_profile_active">กำลังใช้งาน</string>
+    <string name="settings_profile_wifi_direct_reset">ในโปรไฟล์ “สร้างใหม่ให้อัตโนมัติ” จะคืนคู่จากการตั้งค่าพื้นฐาน</string>
+    <string name="settings_profile_delete_in_use">การเชื่อมต่อยังใช้โปรไฟล์นี้อยู่ ให้ลบเมื่อการเชื่อมต่อสิ้นสุดแล้ว</string>
+    <string name="settings_profile_waits">โปรไฟล์จะเปลี่ยนเมื่อการเชื่อมต่อเอื้ออำนวย</string>
 </resources>

@@ -2262,4 +2262,24 @@
     <string name="gesture_action_exit_app">Exit app</string>
     <string name="overlay_text_size">Text size</string>
     <string name="overlay_text_size_help">Size of the performance overlay text on the projection screen (default 12 sp). Increase it on high-resolution displays.</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Settings profiles</string>
+    <string name="settings_profile_header">Settings profile: %1$s</string>
+    <string name="settings_profile_in_use">Profile in use</string>
+    <string name="settings_profile_automatic">Automatic</string>
+    <string name="settings_profile_base">Base settings</string>
+    <string name="settings_profile_list">Profiles</string>
+    <string name="settings_profile_priority">On Automatic, a connected trigger device picks the profile. The highest profile in the list wins.</string>
+    <string name="settings_profile_module_notice">A device on the external Bluetooth module cannot switch a profile. Pick the profile by hand.</string>
+    <string name="settings_profile_add">Add profile</string>
+    <string name="settings_profile_name">Profile name</string>
+    <string name="settings_profile_rename">Rename</string>
+    <string name="settings_profile_triggers">Trigger devices</string>
+    <string name="settings_profile_delete_confirm">Delete the profile %1$s?</string>
+    <string name="settings_profile_unsaved">Save your changes before you open the profiles?</string>
+    <string name="settings_profile_active">In use</string>
+    <string name="settings_profile_wifi_direct_reset">In a profile, \"Pick new ones for me\" gives back the pair of the base settings.</string>
+    <string name="settings_profile_delete_in_use">The connection still uses this profile. Delete it when the connection ends.</string>
+    <string name="settings_profile_waits">The profile changes when the connection allows it.</string>
 </resources>

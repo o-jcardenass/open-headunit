@@ -22,6 +22,11 @@ import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SystemUI
 
+/** A settings page whose pending values a profile switch must not replace. */
+interface HoldsUnsavedSettings {
+    val holdsUnsavedSettings: Boolean
+}
+
 class SettingsActivity : BaseActivity() {
 
     // A system setup activity is part of this visit. onPause/onStop describe window visibility,
@@ -104,7 +109,14 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    /** The profile owners when this screen left the front; its pages hold values of that profile. */
+    private var profilesAtStop: Pair<String?, String?>? = null
+
+    private fun profileOwners() =
+        App.provide(this).settings.profileStore?.read()?.let { it.active to it.wirelessActive }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        instance = java.lang.ref.WeakReference(this)
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -175,10 +187,14 @@ class SettingsActivity : BaseActivity() {
         currentVisibilityOwner = visibilityOwner
         isVisible = true
         AapService.instance?.onSettingsScreenVisibility(visible = true)
+        // A switch from outside moved the profile meanwhile, so every page loads its values again.
+        if (profilesAtStop?.let { it != profileOwners() } == true) recreate()
+        profilesAtStop = null
     }
 
     override fun onStop() {
         super.onStop()
+        profilesAtStop = profileOwners()
         if ((!externalSetupPending || isFinishing) && currentVisibilityOwner === visibilityOwner) {
             isVisible = false
             AapService.instance?.onSettingsScreenVisibility(visible = false)
@@ -285,6 +301,19 @@ class SettingsActivity : BaseActivity() {
          * translucent USB attach trampoline also keeps this hold on USB and Self Mode starts.
          */
         @Volatile var isVisible = false
+
+        private var instance: java.lang.ref.WeakReference<SettingsActivity>? = null
+
+        /** True while a profile switch from outside must wait for this screen. */
+        fun holdsProfileSwitch(): Boolean = isVisible || holdsUnsaved()
+
+        /** True while the page on top has unsaved values, also with the screen not in front. */
+        private fun holdsUnsaved(): Boolean {
+            val activity = instance?.get()?.takeUnless { it.isFinishing } ?: return false
+            val host = activity.supportFragmentManager.findFragmentById(R.id.settings_nav_host)
+            val page = host?.takeIf { it.isAdded }?.childFragmentManager?.primaryNavigationFragment
+            return (page as? HoldsUnsavedSettings)?.takeIf { page.view != null }?.holdsUnsavedSettings == true
+        }
 
         private var currentVisibilityOwner: Any? = null
         private var nextSetupGeneration = 0L

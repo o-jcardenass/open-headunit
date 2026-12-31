@@ -37,7 +37,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Where the performance overlay sits. Saves only its own three settings; lines and order come as arguments. */
-class OverlayPositionFragment : Fragment() {
+class OverlayPositionFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
     private lateinit var settings: Settings
     private lateinit var settingsAdapter: SettingsAdapter
     private var saveButton: MaterialButton? = null

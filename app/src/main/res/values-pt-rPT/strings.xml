@@ -2235,4 +2235,24 @@
     <string name="bg_color_green">Verde</string>
     <string name="bg_color_blue">Azul</string>
     <string name="bg_color_hex_hint">Cor (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Perfis de definições</string>
+    <string name="settings_profile_header">Perfil de definições: %1$s</string>
+    <string name="settings_profile_in_use">Perfil em utilização</string>
+    <string name="settings_profile_automatic">Automático</string>
+    <string name="settings_profile_base">Definições base</string>
+    <string name="settings_profile_list">Perfis</string>
+    <string name="settings_profile_priority">No modo Automático, um dispositivo acionador ligado escolhe o perfil. O perfil que estiver mais acima na lista tem prioridade.</string>
+    <string name="settings_profile_module_notice">Um dispositivo no módulo Bluetooth externo não consegue mudar de perfil. Escolha o perfil manualmente.</string>
+    <string name="settings_profile_add">Adicionar perfil</string>
+    <string name="settings_profile_name">Nome do perfil</string>
+    <string name="settings_profile_rename">Mudar o nome</string>
+    <string name="settings_profile_triggers">Dispositivos acionadores</string>
+    <string name="settings_profile_delete_confirm">Eliminar o perfil %1$s?</string>
+    <string name="settings_profile_unsaved">Pretende guardar as alterações antes de abrir os perfis?</string>
+    <string name="settings_profile_active">Em utilização</string>
+    <string name="settings_profile_wifi_direct_reset">Num perfil, “Escolher novos por mim” repõe o par das definições base.</string>
+    <string name="settings_profile_delete_in_use">A ligação ainda utiliza este perfil. Elimine-o quando a ligação terminar.</string>
+    <string name="settings_profile_waits">O perfil muda quando a ligação o permitir.</string>
 </resources>

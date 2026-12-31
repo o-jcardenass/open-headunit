@@ -2233,4 +2233,24 @@
     <string name="bg_color_green">हरा</string>
     <string name="bg_color_blue">नीला</string>
     <string name="bg_color_hex_hint">रंग (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">सेटिंग प्रोफ़ाइलें</string>
+    <string name="settings_profile_header">सेटिंग प्रोफ़ाइल: %1$s</string>
+    <string name="settings_profile_in_use">इस्तेमाल हो रही प्रोफ़ाइल</string>
+    <string name="settings_profile_automatic">अपने-आप</string>
+    <string name="settings_profile_base">बुनियादी सेटिंग</string>
+    <string name="settings_profile_list">प्रोफ़ाइलें</string>
+    <string name="settings_profile_priority">\'अपने-आप\' चुने होने पर, कनेक्ट किया गया ट्रिगर डिवाइस प्रोफ़ाइल चुनता है. सूची में सबसे ऊपर वाली प्रोफ़ाइल को प्राथमिकता मिलती है.</string>
+    <string name="settings_profile_module_notice">बाहरी ब्लूटूथ मॉड्यूल से जुड़ा डिवाइस प्रोफ़ाइल नहीं बदल सकता. प्रोफ़ाइल खुद चुनें.</string>
+    <string name="settings_profile_add">प्रोफ़ाइल जोड़ें</string>
+    <string name="settings_profile_name">प्रोफ़ाइल का नाम</string>
+    <string name="settings_profile_rename">नाम बदलें</string>
+    <string name="settings_profile_triggers">ट्रिगर डिवाइस</string>
+    <string name="settings_profile_delete_confirm">%1$s प्रोफ़ाइल मिटानी है?</string>
+    <string name="settings_profile_unsaved">क्या प्रोफ़ाइलें खोलने से पहले बदलाव सेव करने हैं?</string>
+    <string name="settings_profile_active">उपयोग में</string>
+    <string name="settings_profile_wifi_direct_reset">किसी प्रोफ़ाइल में, «मेरे लिए नए चुनें» बुनियादी सेटिंग वाला जोड़ा वापस लाता है.</string>
+    <string name="settings_profile_delete_in_use">कनेक्शन अब भी इस प्रोफ़ाइल का इस्तेमाल कर रहा है. कनेक्शन खत्म होने पर इसे मिटाएं.</string>
+    <string name="settings_profile_waits">कनेक्शन के अनुमति देते ही प्रोफ़ाइल बदल जाएगी.</string>
 </resources>

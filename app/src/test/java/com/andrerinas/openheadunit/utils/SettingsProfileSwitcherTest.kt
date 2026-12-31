@@ -12,9 +12,12 @@ import com.andrerinas.openheadunit.automation.AutomationEffectRunner
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.connection.wifi.BringUpRefusal
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.main.SettingsActivity
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Cause
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Phase
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +50,8 @@ class SettingsProfileSwitcherTest {
         override var exitTeardownOwed = false
         override var bluetoothOn = true
         override fun linkState(mac: String): Boolean? = links[mac]
-        override fun bringUpRefusal(mode: WifiLauncherMode): BringUpRefusal? = null
+        var refusal: BringUpRefusal? = null
+        override fun bringUpRefusal(mode: WifiLauncherMode) = refusal
         override fun liftStops() { calls += "lift" }
         override fun stopWireless() { calls += "stop" }
         override fun rearmWireless() { calls += "rearm" }
@@ -207,11 +211,29 @@ class SettingsProfileSwitcherTest {
         assertEquals("no profile named Boat", command(profile = "Boat"))
     }
 
+    @Test fun `a command with no service waits for the settings screen and applies at the next start`() {
+        addProfile()
+        SettingsActivity.isVisible = true
+        try {
+            assertEquals("pending", command(profile = "Motorcycle"))
+            assertEquals(null, active())
+            assertEquals(null, settings.profileStore!!.read().wirelessActive)
+            assertEquals("m", settings.profileStore!!.read().selection)
+            assertEquals(1, logged("SettingsProfile: active=base by=none"))
+        } finally {
+            SettingsActivity.isVisible = false
+        }
+
+        switcher().startPick()
+        assertEquals("m", active())
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=hand"))
+    }
+
     @Test fun `a pick waits for the settings screen and a changed list is decided again`() {
         addProfile(mapOf("wifi-connection-mode" to 1))
         val switcher = switcher()
         target.settingsScreenHolds = true
-        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.pick("m"))
+        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.pick("m", Cause.COMMAND))
         assertEquals(null, active())
         target.settingsScreenHolds = false
         switcher.recheck()
@@ -221,6 +243,32 @@ class SettingsProfileSwitcherTest {
         switcher.listChanged()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(null, active())
+        switcher.close()
+    }
+
+    @Test fun `a pick and a delete say when the screen must be built again`() {
+        addProfile(mapOf("hud_mirroring" to true))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        assertTrue(switcher.screenChanged)
+        switcher.pick("m", Cause.PICK)
+        assertFalse(switcher.screenChanged)
+        switcher.delete("m")
+        assertTrue(switcher.screenChanged)
+        switcher.close()
+    }
+
+    @Test fun `deleting the active profile leaves it with the steps of a switch`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        target.calls.clear()
+
+        switcher.delete("m")
+        assertTrue(target.calls.contains("rearm"))
+        assertEquals(null, active())
+        assertEquals(null, settings.profileStore!!.read().selection)
+        assertEquals(emptyList<SettingsProfile>(), settings.profileStore!!.read().profiles)
         switcher.close()
     }
 
@@ -266,6 +314,57 @@ class SettingsProfileSwitcherTest {
         switcher.close()
     }
 
+    @Test fun `a delete while a connection starts or is live changes nothing`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        target.calls.clear()
+        val before = settings.profileStore!!.read()
+        for (busy in listOf<() -> Unit>(
+            { target.phase = Phase.CONNECTING }, { target.phase = Phase.CONNECTED },
+            { target.attemptInFlight = true }, { target.carPlayLive = true },
+        )) {
+            target.phase = Phase.NONE
+            target.attemptInFlight = false
+            target.carPlayLive = false
+            busy()
+            assertFalse(switcher.delete("m"))
+            assertEquals(before, settings.profileStore!!.read())
+            assertEquals(emptyList<String>(), target.calls)
+        }
+        switcher.close()
+    }
+
+    @Test fun `a second delete after the connection ends removes the profile`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        target.phase = Phase.CONNECTING
+        target.settingsScreenHolds = true
+        assertFalse(switcher.delete("m"))
+
+        target.phase = Phase.NONE
+        assertTrue(switcher.delete("m"))
+        assertEquals(null, wirelessOwner())
+        assertEquals(emptyList<String>(), names())
+        switcher.close()
+    }
+
+    @Test fun `an import after a refused delete keeps the imported profile`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        target.phase = Phase.CONNECTING
+        switcher.delete("m")
+
+        val imported = SettingsProfile("m", "Motorcycle", mapOf("video-codec" to "H.265"), setOf(mac))
+        settings.profileStore!!.update { it.replaceWith(listOf(imported)) }
+        target.phase = Phase.NONE
+        switcher.recheck()
+        switcher.close()
+        assertEquals(listOf("Motorcycle"), names())
+    }
+
     @Test fun `a restart owed before SSL waits for the settings screen and runs once on the fresh route`() {
         addProfile(mapOf("wifi-connection-mode" to 1, "video-codec" to "H.265"))
         val switcher = switcher()
@@ -303,6 +402,75 @@ class SettingsProfileSwitcherTest {
         switcher.onLink(mac, connected = false)
         assertEquals(null, active())
         switcher.close()
+    }
+
+    @Test fun `the held part of a hand pick waits for the settings screen`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        target.phase = Phase.CONNECTING
+        target.settingsScreenHolds = true
+        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.pick("m", Cause.PICK))
+        assertEquals("m", active())
+
+        target.phase = Phase.NONE
+        switcher.recheck()
+        assertEquals(null, wirelessOwner())
+        assertFalse(target.calls.contains("rearm"))
+
+        target.settingsScreenHolds = false
+        switcher.recheck()
+        assertEquals("m", wirelessOwner())
+        assertTrue(target.calls.contains("rearm"))
+        switcher.close()
+    }
+
+    @Test fun `a wireless key saved after a delete that could not finish stays in the base`() {
+        settings.wifiConnectionMode = WifiLauncherMode.AUTO
+        addProfile(mapOf("wifi-connection-mode" to WifiLauncherMode.NATIVE.id))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        // A launcher that runs and a new start that is refused: the owner stays after the switch.
+        target.launcherStarted = true
+        target.refusal = BringUpRefusal.SETTINGS_SCREEN
+        assertFalse(switcher.delete("m"))
+        assertEquals("m", wirelessOwner())
+        settings.hotspotSsid = "Typed"
+
+        target.refusal = null
+        switcher.recheck()
+        switcher.close()
+        assertEquals(null, wirelessOwner())
+        assertEquals("Typed", settings.hotspotSsid)
+    }
+
+    private fun assertRefusedDeleteChangesNothing(switcher: SettingsProfileSwitcher) {
+        val before = settings.profileStore!!.read()
+        target.phase = Phase.LIVE
+        target.wirelessSession = true
+        target.launcherStarted = true
+        target.calls.clear()
+        switcher.delete("m")
+        assertEquals(before, settings.profileStore!!.read())
+        assertEquals(emptyList<String>(), target.calls)
+        switcher.onLink(mac, connected = true)
+        assertEquals(before, settings.profileStore!!.read())
+        assertEquals(emptyList<String>(), target.calls)
+        switcher.close()
+    }
+
+    @Test fun `a refused delete of a triggered profile changes nothing`() {
+        addProfile(mapOf("wifi-connection-mode" to 1, "video-codec" to "H.265"))
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink(mac, connected = true)
+        assertRefusedDeleteChangesNothing(switcher)
+    }
+
+    @Test fun `a refused delete of a picked profile keeps the pick`() {
+        addProfile(mapOf("video-codec" to "H.265"))
+        val switcher = switcher()
+        switcher.pick("m", Cause.PICK)
+        assertRefusedDeleteChangesNothing(switcher)
     }
 
     @Test fun `a start under the settings screen keeps the profile until the screen closes`() {
@@ -358,6 +526,12 @@ class SettingsProfileSwitcherTest {
         val switcher = waitingForB()
         settings.profileStore!!.update { it.move("a", 0) }
         switcher.listChanged()
+        assertClosingTheScreenKeepsA(switcher)
+    }
+
+    @Test fun `deleting the awaited profile cancels its switch`() {
+        val switcher = waitingForB()
+        assertTrue(switcher.delete("b"))
         assertClosingTheScreenKeepsA(switcher)
     }
 

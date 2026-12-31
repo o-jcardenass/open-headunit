@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
@@ -46,6 +47,8 @@ object BluetoothDevicePicker {
         @StringRes titleResId: Int,
         selectedMacs: Set<String>,
         deviceFilter: ((BluetoothDevice) -> Boolean)? = null,
+        /** Shown under the title; a list dialog has no room for a message. */
+        @StringRes noticeResId: Int? = null,
         onCommit: (Set<String>) -> Unit
     ): Boolean {
         val discovery = BluetoothPeerDiscovery.read(context)
@@ -71,8 +74,16 @@ object BluetoothDevicePicker {
         val checkedItems = rowMacs.map { selectedMacs.contains(it) }.toBooleanArray()
         val working = selectedMacs.toMutableSet()
 
-        MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+        val dialog = MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
             .setTitle(titleResId)
+        if (noticeResId != null) {
+            val pad = (24 * context.resources.displayMetrics.density).toInt()
+            dialog.setCustomTitle(TextView(context).apply {
+                text = "${context.getString(titleResId)}\n\n${context.getString(noticeResId)}"
+                setPadding(pad, pad, pad, 0)
+            })
+        }
+        dialog
             .setMultiChoiceItems(deviceNames, checkedItems) { _, which, isChecked ->
                 val mac = rowMacs[which]
                 if (isChecked) working.add(mac) else working.remove(mac)

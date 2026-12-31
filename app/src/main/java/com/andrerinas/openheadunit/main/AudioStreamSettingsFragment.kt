@@ -36,7 +36,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * (see [AudioRoutingPolicy]) the channels are labelled by usage and the streams are not used, so the
  * rows stay visible but greyed out, keeping their saved choice for when streams are picked again.
  */
-class AudioStreamSettingsFragment : Fragment() {
+class AudioStreamSettingsFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
     private lateinit var settings: Settings
     private lateinit var recyclerView: RecyclerView
     private lateinit var settingsAdapter: SettingsAdapter

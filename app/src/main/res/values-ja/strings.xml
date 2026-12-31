@@ -2189,4 +2189,24 @@
     <string name="bg_color_green">緑</string>
     <string name="bg_color_blue">青</string>
     <string name="bg_color_hex_hint">色 (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">設定プロファイル</string>
+    <string name="settings_profile_header">設定プロファイル: %1$s</string>
+    <string name="settings_profile_in_use">使用するプロファイル</string>
+    <string name="settings_profile_automatic">自動</string>
+    <string name="settings_profile_base">基本設定</string>
+    <string name="settings_profile_list">プロファイル</string>
+    <string name="settings_profile_priority">「自動」では、接続されたトリガーデバイスによってプロファイルが選ばれます。リストで上にあるプロファイルが優先されます。</string>
+    <string name="settings_profile_module_notice">外部Bluetoothモジュールのデバイスではプロファイルを切り替えられません。手動で選択してください。</string>
+    <string name="settings_profile_add">プロファイルを追加</string>
+    <string name="settings_profile_name">プロファイル名</string>
+    <string name="settings_profile_rename">名前を変更</string>
+    <string name="settings_profile_triggers">トリガーデバイス</string>
+    <string name="settings_profile_delete_confirm">プロファイル「%1$s」を削除しますか？</string>
+    <string name="settings_profile_unsaved">プロファイルを開く前に変更を保存しますか？</string>
+    <string name="settings_profile_active">使用中</string>
+    <string name="settings_profile_wifi_direct_reset">プロファイルで「新しく選び直す」を押すと、基本設定の組み合わせに戻ります。</string>
+    <string name="settings_profile_delete_in_use">このプロファイルは接続でまだ使用されています。接続が終了してから削除してください。</string>
+    <string name="settings_profile_waits">接続状況が許せば、プロファイルが切り替わります。</string>
 </resources>

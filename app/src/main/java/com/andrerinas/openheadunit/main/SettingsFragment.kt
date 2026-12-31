@@ -77,6 +77,7 @@ import com.andrerinas.openheadunit.main.settings.confirmRemoveScreenOffGrant
 import com.andrerinas.openheadunit.main.settings.requestScreenOffGrant
 import com.andrerinas.openheadunit.main.settings.SettingsCategory
 import com.andrerinas.openheadunit.main.settings.SettingsFilterPolicy
+import com.andrerinas.openheadunit.main.settings.SettingsProfileNotice
 import com.andrerinas.openheadunit.main.settings.SettingsHeaderController
 import com.andrerinas.openheadunit.main.settings.SettingsLayoutPolicy
 import com.andrerinas.openheadunit.utils.AppLog
@@ -90,6 +91,7 @@ import com.andrerinas.openheadunit.utils.LocaleHelper
 import com.andrerinas.openheadunit.BuildConfig
 import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.SettingsBackupManager
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy
 import com.andrerinas.openheadunit.utils.SettingsRestoreHandler
 import com.andrerinas.openheadunit.utils.ToastUtils
 import com.andrerinas.openheadunit.utils.NavigationShareControl
@@ -135,8 +137,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class SettingsFragment : Fragment() {
+class SettingsFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
+    /** What the screen shows and saves. */
     private lateinit var settings: Settings
+    /** What runs now: for a rearm, a start of wireless and anything compared with the network on the air. */
+    private val inEffect: Settings get() = App.provide(requireContext()).settings
 
     /** The in-flight credentials pre-flight, so a second one replaces it rather than racing it. */
     private var preflightJob: Job? = null
@@ -185,7 +192,7 @@ class SettingsFragment : Fragment() {
         // Dark mode
         "darkModeSettings",
         // Automation
-        "autoStartSettings", "autoConnectSettings", "enableCarLauncher",
+        "autoStartSettings", "autoConnectSettings", "enableCarLauncher", "settingsProfiles",
         // Navigation
         "gpsNavigation",
         // Graphic
@@ -450,7 +457,7 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        settings = App.provide(requireContext()).settings
+        settings = App.provide(requireContext()).settings.editing
 
         // Picking this app as home clears this screen before its Save, so a held role counts as on.
         val held = CarLauncherManager.isDefaultLauncher(requireContext())
@@ -460,6 +467,8 @@ class SettingsFragment : Fragment() {
         }
         // Initialize local state with current values
         pending.loadFrom(settings)
+        // A rebuilt view must not keep the flag of the values that the load replaced.
+        checkChanges()
 
         // Loading screen settings are handled in LoadingScreenFragment (saves directly)
 
@@ -666,6 +675,7 @@ class SettingsFragment : Fragment() {
                 .setTitle(R.string.unsaved_changes)
                 .setMessage(R.string.unsaved_changes_message)
                 .setPositiveButton(R.string.discard) { _, _ ->
+                    discardPending()
                     navigateBack()
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -683,10 +693,52 @@ class SettingsFragment : Fragment() {
         if (hasChanges) MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
             .setTitle(R.string.unsaved_changes)
             .setMessage(R.string.unsaved_changes_message)
-            .setPositiveButton(R.string.discard) { _, _ -> open() }
+            .setPositiveButton(R.string.discard) { _, _ ->
+                discardPending()
+                open()
+            }
             .setNegativeButton(R.string.cancel, null)
             .show()
         else open()
+    }
+
+    /** A pick there changes values under this list, so unsaved ones are saved or dropped first. */
+    private fun openProfiles() {
+        val open = {
+            try {
+                findNavController().navigate(R.id.action_settingsFragment_to_settingsProfilesFragment)
+            } catch (e: Exception) {
+                AppLog.w("SettingsFragment: could not open the profiles: ${e.message}")
+            }
+        }
+        if (!SettingsProfilePolicy.asksFirst(SettingsProfilePolicy.Cause.PICK, hasChanges)) {
+            open()
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.unsaved_changes)
+            .setMessage(R.string.settings_profile_unsaved)
+            .setPositiveButton(R.string.save) { _, _ ->
+                saveSettings()
+                open()
+            }
+            .setNegativeButton(R.string.discard) { _, _ ->
+                discardPending()
+                open()
+            }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Drops every unsaved value, so a profile switch from outside no longer waits for this screen. */
+    private fun discardPending() {
+        hasChanges = false
+        requiresRestart = false
+        requiresServiceRestart = false
+        pendingEsp32RelayEnabled = null
+        reloadPendingStateFromSettings()
+        updateSaveButtonState()
+        updateSettingsList()
     }
 
     private fun navigateBack() {
@@ -810,7 +862,7 @@ class SettingsFragment : Fragment() {
         // Read by every discovery sweep and by the home, so neither needs a restart. Written even
         // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
         // turning that off must not move it to another network behind the user's back.
-        pendingHeadunitServerNetwork?.let { settings.headunitServerNetwork = it }
+        pendingHeadunitServerNetwork?.let { if (it != settings.headunitServerNetwork) settings.headunitServerNetwork = it }
         pendingHeadunitServerAutoWifiScan?.let { if (it != settings.headunitServerAutoWifiScan) settings.headunitServerAutoWifiScan = it }
         pendingAutoRestartWifi?.let { if (it != settings.autoRestartWifiWhenP2pStuck) settings.autoRestartWifiWhenP2pStuck = it }
         pendingUseLibusb?.let { if (it != settings.useLibusb) settings.useLibusb = it }
@@ -851,11 +903,13 @@ class SettingsFragment : Fragment() {
         pendingWifiDirectBand?.let { if (it != settings.wifiDirectBand) settings.wifiDirectBand = it }
         pendingWifiDirectStableIdentity?.let { if (it != settings.wifiDirectStableIdentity) settings.wifiDirectStableIdentity = it }
         // The pair is written whole, null included, so a Reset really does hand the choice back.
+        val identityOnAir = inEffect.wifiDirectGroupIdentity
         pendingWifiDirectIdentityUserSet?.let {
             val moved = settings.wifiDirectGroupIdentity != pendingWifiDirectGroupIdentity
             if (it != settings.wifiDirectIdentityUserSet) settings.wifiDirectIdentityUserSet = it
             if (moved) settings.wifiDirectGroupIdentity = pendingWifiDirectGroupIdentity
-            if (moved) rotateWifiDirectIdentityNow()
+            // A save into a profile that does not own the wireless settings renames nothing yet.
+            if (moved && inEffect.wifiDirectGroupIdentity != identityOnAir) rotateWifiDirectIdentityNow()
         }
         pendingStationStandDownMode?.let { if (it != settings.stationStandDownMode) settings.stationStandDownMode = it }
         pendingHotspotBand?.let { if (it != settings.hotspotBand) settings.hotspotBand = it }
@@ -894,7 +948,7 @@ class SettingsFragment : Fragment() {
 
         if (WirelessRearmPolicy.requiresRearm(wirelessConfigBefore, wirelessRearmConfig())) {
             AapService.applyWirelessSettings(requireContext(),
-                startWireless = settings.wifiConnectionMode != WifiLauncherMode.MANUAL && settings.showsWifi())
+                startWireless = inEffect.wifiConnectionMode != WifiLauncherMode.MANUAL && settings.showsWifi())
         }
 
         if (requiresServiceRestart) {
@@ -1000,6 +1054,17 @@ class SettingsFragment : Fragment() {
             settingsRecyclerView.layoutManager?.onSaveInstanceState() else null
         val items = mutableListOf<SettingItem>()
         scopeNotice()?.let { items.add(it) }
+        val profileName = settings.profileStore?.read()?.let(SettingsProfileNotice::activeName)
+        profileName?.let { name ->
+            items.add(SettingItem.ScopeNotice(
+                stableId = "profileNotice",
+                text = getString(R.string.settings_profile_header, name),
+                iconResId = R.drawable.ic_sym_tune,
+                filledIconResId = R.drawable.ic_sym_tune_fill,
+                actionResId = R.string.settings_scope_change,
+                onAction = { openProfiles() }
+            ))
+        }
 
         // --- General Settings ---
         items.add(SettingItem.CategoryHeader("general", R.string.category_general))
@@ -1027,6 +1092,13 @@ class SettingsFragment : Fragment() {
                     // Failover
                 }
             }
+        ))
+
+        items.add(SettingItem.SettingEntry(
+            stableId = "settingsProfiles",
+            nameResId = R.string.settings_profiles,
+            value = profileName ?: getString(R.string.settings_profile_base),
+            onClick = { _ -> openProfiles() }
         ))
 
         // Projection platform: Android Auto, Apple CarPlay, or both.
@@ -3694,7 +3766,7 @@ class SettingsFragment : Fragment() {
                         val cleaned = settings.connectionModes - Settings.ConnectionMode.SELF
                         if (cleaned != settings.connectionModes) settings.connectionModes = cleaned
                         AapService.applyWirelessSettings(requireContext(), startWireless = false)
-                    } else if (settings.showsWifi() && settings.wifiConnectionMode != WifiLauncherMode.MANUAL) {
+                    } else if (settings.showsWifi() && inEffect.wifiConnectionMode != WifiLauncherMode.MANUAL) {
                         AapService.applyWirelessSettings(requireContext(), startWireless = true)
                     }
                     AapService.instance?.startCarPlayWireless(StartTrigger.USER)
@@ -3893,7 +3965,7 @@ class SettingsFragment : Fragment() {
                         AapService.applyWirelessSettings(
                             requireContext(),
                             startWireless = settings.showsAndroidAuto() &&
-                                settings.wifiConnectionMode != WifiLauncherMode.MANUAL &&
+                                inEffect.wifiConnectionMode != WifiLauncherMode.MANUAL &&
                                 settings.showsWifi(),
                         )
                     }
@@ -4049,12 +4121,7 @@ class SettingsFragment : Fragment() {
                 .setTitle(R.string.reset_settings)
                 .setMessage(R.string.reset_settings_discard_pending)
                 .setPositiveButton(R.string.discard) { _, _ ->
-                    hasChanges = false
-                    requiresRestart = false
-                    requiresServiceRestart = false
-                    reloadPendingStateFromSettings()
-                    updateSaveButtonState()
-                    updateSettingsList()
+                    discardPending()
                     showResetSettingsConfirmation()
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -4091,8 +4158,8 @@ class SettingsFragment : Fragment() {
 
     private fun handleResetSettings(snapshot: SettingsRestoreHandler.Snapshot, result: SettingsBackupManager.ResetResult) {
         val ctx = context ?: return
-        settings = App.provide(ctx).settings
-        val recreate = SettingsRestoreHandler.apply(ctx, settings, snapshot, result.changedKeys)
+        settings = App.provide(ctx).settings.editing
+        val recreate = SettingsRestoreHandler.apply(ctx, inEffect, snapshot, result.changedKeys)
 
         hasChanges = false
         requiresRestart = false
@@ -4273,12 +4340,7 @@ class SettingsFragment : Fragment() {
                 .setTitle(R.string.import_settings)
                 .setMessage(R.string.import_settings_discard_pending)
                 .setPositiveButton(R.string.discard) { _, _ ->
-                    hasChanges = false
-                    requiresRestart = false
-                    requiresServiceRestart = false
-                    reloadPendingStateFromSettings()
-                    updateSaveButtonState()
-                    updateSettingsList()
+                    discardPending()
                     showImportSettingsOptions()
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -4425,12 +4487,12 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun createImportSnapshot() = SettingsRestoreHandler.capture(requireContext(), settings)
+    private fun createImportSnapshot() = SettingsRestoreHandler.capture(requireContext(), inEffect)
 
     private fun handleImportedSettings(snapshot: SettingsRestoreHandler.Snapshot, result: SettingsBackupManager.ImportResult) {
         val ctx = context ?: return
-        settings = App.provide(ctx).settings
-        val recreate = SettingsRestoreHandler.apply(ctx, settings, snapshot, result.changedKeys)
+        settings = App.provide(ctx).settings.editing
+        val recreate = SettingsRestoreHandler.apply(ctx, inEffect, snapshot, result.changedKeys)
 
         hasChanges = false
         requiresRestart = false
@@ -4453,7 +4515,7 @@ class SettingsFragment : Fragment() {
 
     /** What a launcher reads once at construction, for [WirelessRearmPolicy]. */
     private fun wirelessRearmConfig(context: Context = requireContext()) = WirelessRearmPolicy.capture(
-        settings, Esp32RelaySession.hasSavedEsp32Relay(context)
+        App.provide(context).settings, Esp32RelaySession.hasSavedEsp32Relay(context)
     )
 
     private fun showAudioOffsetsDialog() {
@@ -4710,7 +4772,7 @@ class SettingsFragment : Fragment() {
         super.onResume()
         // Refresh settings list when returning from sub-screens (e.g. AutoConnectFragment, DarkModeFragment)
         if (::settingsAdapter.isInitialized) {
-            settings = App.provide(requireContext()).settings
+            settings = App.provide(requireContext()).settings.editing
             updateSettingsList()
         }
 
@@ -5029,8 +5091,8 @@ class SettingsFragment : Fragment() {
         val appliesNow = P2pIdentityRotationPolicy.applyNow(
             sessionLive = App.provide(requireContext()).commManager.isConnected,
             handshakeInFlight = false,
-            nativeWifiDirectActive = settings.wifiConnectionMode == WifiLauncherMode.NATIVE &&
-                settings.nativeApStrategy == NativeStrategy.WIFI_DIRECT,
+            nativeWifiDirectActive = inEffect.wifiConnectionMode == WifiLauncherMode.NATIVE &&
+                inEffect.nativeApStrategy == NativeStrategy.WIFI_DIRECT,
         )
         ToastUtils.showToast(
             requireContext(),
@@ -5076,7 +5138,7 @@ class SettingsFragment : Fragment() {
             if (!SoftApBssidPolicy.isUsable(onAir.bssid)) {
                 body.append("\n\n").append(getString(R.string.wifi_direct_last_network_no_bssid))
             }
-            val asked = settings.wifiDirectGroupIdentity
+            val asked = inEffect.wifiDirectGroupIdentity
             if (Build.VERSION.SDK_INT >= P2pIdentityRotationPolicy.NAMED_CREATE_SDK && asked != null &&
                 (asked.networkName != onAir.networkName || asked.passphrase != onAir.passphrase)
             ) {
@@ -5110,6 +5172,9 @@ class SettingsFragment : Fragment() {
             stableId = "wifiDirectGroupIdentity",
             nameResId = R.string.wifi_direct_group_identity,
             helpResId = R.string.wifi_direct_group_identity_help,
+            // A Reset in a profile drops the profile's pair, and the base pair applies.
+            descriptionResId = R.string.settings_profile_wifi_direct_reset
+                .takeIf { settings.profileStore?.read()?.writerOf("wifi-direct-group-name") != null },
             value = if (userSet && pair != null)
                 pair.networkName + "  ·  " + "•".repeat(pair.passphrase.length)
             else getString(R.string.wifi_direct_group_identity_auto),

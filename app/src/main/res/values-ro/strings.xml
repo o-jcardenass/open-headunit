@@ -2185,4 +2185,24 @@
     <string name="bg_color_green">Verde</string>
     <string name="bg_color_blue">Albastru</string>
     <string name="bg_color_hex_hint">Culoare (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Profiluri de setări</string>
+    <string name="settings_profile_header">Profil de setări: %1$s</string>
+    <string name="settings_profile_in_use">Profilul folosit</string>
+    <string name="settings_profile_automatic">Automat</string>
+    <string name="settings_profile_base">Setări de bază</string>
+    <string name="settings_profile_list">Profiluri</string>
+    <string name="settings_profile_priority">În modul Automat, profilul este ales de un dispozitiv declanșator conectat. Are prioritate profilul aflat cel mai sus în listă.</string>
+    <string name="settings_profile_module_notice">Un dispozitiv de pe modulul Bluetooth extern nu poate schimba profilul. Alege profilul manual.</string>
+    <string name="settings_profile_add">Adaugă un profil</string>
+    <string name="settings_profile_name">Numele profilului</string>
+    <string name="settings_profile_rename">Redenumește</string>
+    <string name="settings_profile_triggers">Dispozitive declanșatoare</string>
+    <string name="settings_profile_delete_confirm">Ștergi profilul %1$s?</string>
+    <string name="settings_profile_unsaved">Salvezi modificările înainte de a deschide profilurile?</string>
+    <string name="settings_profile_active">Se folosește</string>
+    <string name="settings_profile_wifi_direct_reset">Într-un profil, „Alege altele noi” readuce perechea din setările de bază.</string>
+    <string name="settings_profile_delete_in_use">Conexiunea folosește încă acest profil. Șterge-l după ce se încheie conexiunea.</string>
+    <string name="settings_profile_waits">Profilul se va schimba când conexiunea permite.</string>
 </resources>

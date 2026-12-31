@@ -2189,4 +2189,24 @@
     <string name="bg_color_green">Xanh lá</string>
     <string name="bg_color_blue">Xanh dương</string>
     <string name="bg_color_hex_hint">Màu (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Hồ sơ cài đặt</string>
+    <string name="settings_profile_header">Hồ sơ cài đặt: %1$s</string>
+    <string name="settings_profile_in_use">Hồ sơ đang dùng</string>
+    <string name="settings_profile_automatic">Tự động</string>
+    <string name="settings_profile_base">Cài đặt cơ bản</string>
+    <string name="settings_profile_list">Hồ sơ</string>
+    <string name="settings_profile_priority">Ở chế độ Tự động, thiết bị kích hoạt đang kết nối sẽ chọn hồ sơ. Hồ sơ nằm cao nhất trong danh sách được ưu tiên.</string>
+    <string name="settings_profile_module_notice">Thiết bị trên mô-đun Bluetooth ngoài không thể chuyển hồ sơ. Hãy chọn hồ sơ theo cách thủ công.</string>
+    <string name="settings_profile_add">Thêm hồ sơ</string>
+    <string name="settings_profile_name">Tên hồ sơ</string>
+    <string name="settings_profile_rename">Đổi tên</string>
+    <string name="settings_profile_triggers">Thiết bị kích hoạt</string>
+    <string name="settings_profile_delete_confirm">Xóa hồ sơ %1$s?</string>
+    <string name="settings_profile_unsaved">Lưu các thay đổi trước khi mở hồ sơ?</string>
+    <string name="settings_profile_active">Đang dùng</string>
+    <string name="settings_profile_wifi_direct_reset">Trong hồ sơ, “Chọn mới cho tôi” sẽ lấy lại cặp của phần cài đặt cơ bản.</string>
+    <string name="settings_profile_delete_in_use">Kết nối vẫn đang dùng hồ sơ này. Hãy xóa hồ sơ khi kết nối kết thúc.</string>
+    <string name="settings_profile_waits">Hồ sơ sẽ thay đổi khi kết nối cho phép.</string>
 </resources>

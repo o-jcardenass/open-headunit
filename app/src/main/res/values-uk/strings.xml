@@ -2190,4 +2190,24 @@
     <string name="bg_color_green">Зелений</string>
     <string name="bg_color_blue">Синій</string>
     <string name="bg_color_hex_hint">Колір (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Профілі налаштувань</string>
+    <string name="settings_profile_header">Профіль налаштувань: %1$s</string>
+    <string name="settings_profile_in_use">Активний профіль</string>
+    <string name="settings_profile_automatic">Автоматично</string>
+    <string name="settings_profile_base">Базові налаштування</string>
+    <string name="settings_profile_list">Профілі</string>
+    <string name="settings_profile_priority">У режимі «Автоматично» профіль вибирається за підключеним пристроєм-тригером. Перевагу має профіль, розташований вище в списку.</string>
+    <string name="settings_profile_module_notice">Пристрій на зовнішньому модулі Bluetooth не може перемкнути профіль. Виберіть профіль вручну.</string>
+    <string name="settings_profile_add">Додати профіль</string>
+    <string name="settings_profile_name">Назва профілю</string>
+    <string name="settings_profile_rename">Перейменувати</string>
+    <string name="settings_profile_triggers">Пристрої-тригери</string>
+    <string name="settings_profile_delete_confirm">Видалити профіль «%1$s»?</string>
+    <string name="settings_profile_unsaved">Зберегти зміни, перш ніж відкрити профілі?</string>
+    <string name="settings_profile_active">Використовується</string>
+    <string name="settings_profile_wifi_direct_reset">У профілі «Вибрати нові автоматично» повертає пару з базових налаштувань.</string>
+    <string name="settings_profile_delete_in_use">З’єднання досі використовує цей профіль. Видаліть його, коли з’єднання завершиться.</string>
+    <string name="settings_profile_waits">Профіль зміниться, коли це дозволить з’єднання.</string>
 </resources>

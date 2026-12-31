@@ -32,7 +32,9 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.andrerinas.openheadunit.decoder.audio.MicInputDevicePolicy
 
-class MicSettingsFragment : Fragment() {
+class MicSettingsFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
     private lateinit var settings: Settings
     private lateinit var recyclerView: RecyclerView
     private lateinit var settingsAdapter: SettingsAdapter

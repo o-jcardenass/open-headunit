@@ -2234,4 +2234,24 @@
     <string name="bg_color_green">Hijau</string>
     <string name="bg_color_blue">Biru</string>
     <string name="bg_color_hex_hint">Warna (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Profil setelan</string>
+    <string name="settings_profile_header">Profil setelan: %1$s</string>
+    <string name="settings_profile_in_use">Profil yang digunakan</string>
+    <string name="settings_profile_automatic">Otomatis</string>
+    <string name="settings_profile_base">Setelan dasar</string>
+    <string name="settings_profile_list">Profil</string>
+    <string name="settings_profile_priority">Dalam mode Otomatis, perangkat pemicu yang terhubung akan memilih profil. Profil yang posisinya paling atas dalam daftar akan diutamakan.</string>
+    <string name="settings_profile_module_notice">Perangkat di modul Bluetooth eksternal tidak dapat mengganti profil. Pilih profil secara manual.</string>
+    <string name="settings_profile_add">Tambahkan profil</string>
+    <string name="settings_profile_name">Nama profil</string>
+    <string name="settings_profile_rename">Ganti nama</string>
+    <string name="settings_profile_triggers">Perangkat pemicu</string>
+    <string name="settings_profile_delete_confirm">Hapus profil %1$s?</string>
+    <string name="settings_profile_unsaved">Simpan perubahan sebelum membuka profil?</string>
+    <string name="settings_profile_active">Sedang digunakan</string>
+    <string name="settings_profile_wifi_direct_reset">Di dalam profil, “Pilihkan yang baru untuk saya” mengembalikan pasangan dari setelan dasar.</string>
+    <string name="settings_profile_delete_in_use">Koneksi masih menggunakan profil ini. Hapus setelah koneksi berakhir.</string>
+    <string name="settings_profile_waits">Profil akan berganti saat koneksi memungkinkan.</string>
 </resources>

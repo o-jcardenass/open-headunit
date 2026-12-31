@@ -26,7 +26,9 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.math.roundToInt
 
-class PerformanceOverlaySettingsFragment : Fragment() {
+class PerformanceOverlaySettingsFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
     private lateinit var settings: Settings
     private lateinit var recyclerView: RecyclerView
     private lateinit var settingsAdapter: SettingsAdapter

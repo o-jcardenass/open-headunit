@@ -198,7 +198,8 @@ class SettingsProfileStore(context: Context, private val base: SharedPreferences
         editor.apply()
     }
 
-    fun preferences(appWrite: Boolean = false): SharedPreferences = ProfiledPreferences(base, this, appWrite)
+    fun preferences(appWrite: Boolean = false, editing: Boolean = false): SharedPreferences =
+        ProfiledPreferences(base, this, appWrite, editing)
 
     companion object {
         const val PREFS_NAME = "settings_profiles"
@@ -227,14 +228,20 @@ class SettingsProfileStore(context: Context, private val base: SharedPreferences
     }
 }
 
-/** The settings in effect: the active profile's value, else the base's. */
+/**
+ * The settings in effect: the profile's value, else the base's. An [editing] view reads the active profile
+ * for every key, as a user write does, so a screen never saves what it read from another holder.
+ */
 private class ProfiledPreferences(
     private val base: SharedPreferences,
     private val store: SettingsProfileStore,
     private val appWrite: Boolean,
+    private val editing: Boolean,
 ) : SharedPreferences {
+    private fun state() = store.read().let { if (editing) it.copy(wirelessActive = it.active) else it }
+
     /** The holder of [key]'s value now, or null when the base answers. */
-    private fun holder(key: String?) = key?.let { k -> store.read().ownerOf(k)?.takeIf { k in it.values } }
+    private fun holder(key: String?) = key?.let { k -> state().ownerOf(k)?.takeIf { k in it.values } }
 
     @Suppress("UNCHECKED_CAST")
     private inline fun <T> get(key: String?, default: T, fromBase: () -> T): T {
@@ -252,7 +259,7 @@ private class ProfiledPreferences(
     override fun contains(key: String?): Boolean = holder(key)?.let { it.values[key] != null } ?: base.contains(key)
     override fun getAll(): MutableMap<String, *> {
         val all = HashMap<String, Any?>(base.all)
-        val state = store.read()
+        val state = state()
         state.profiles.flatMap { it.values.keys }.toSet().forEach { k ->
             val owner = state.ownerOf(k)
             if (owner != null && k in owner.values) owner.values[k]?.let { all[k] = it } ?: all.remove(k)

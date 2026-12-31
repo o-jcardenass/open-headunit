@@ -2183,4 +2183,24 @@
     <string name="bg_color_green">Zöld</string>
     <string name="bg_color_blue">Kék</string>
     <string name="bg_color_hex_hint">Szín (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Beállításprofilok</string>
+    <string name="settings_profile_header">Beállításprofil: %1$s</string>
+    <string name="settings_profile_in_use">Használt profil</string>
+    <string name="settings_profile_automatic">Automatikus</string>
+    <string name="settings_profile_base">Alapbeállítások</string>
+    <string name="settings_profile_list">Profilok</string>
+    <string name="settings_profile_priority">Automatikus módban a csatlakoztatott aktiváló eszköz választja ki a profilt. A listában legfelül álló profil élvez elsőbbséget.</string>
+    <string name="settings_profile_module_notice">A külső Bluetooth-modulhoz kapcsolódó eszköz nem tud profilt váltani. Válassza ki kézzel a profilt.</string>
+    <string name="settings_profile_add">Profil hozzáadása</string>
+    <string name="settings_profile_name">Profil neve</string>
+    <string name="settings_profile_rename">Átnevezés</string>
+    <string name="settings_profile_triggers">Aktiváló eszközök</string>
+    <string name="settings_profile_delete_confirm">Törli a(z) %1$s profilt?</string>
+    <string name="settings_profile_unsaved">Menti a módosításokat a profilok megnyitása előtt?</string>
+    <string name="settings_profile_active">Használatban</string>
+    <string name="settings_profile_wifi_direct_reset">Profilban az „Új automatikus megadása” az alapbeállításokban lévő párt állítja vissza.</string>
+    <string name="settings_profile_delete_in_use">A kapcsolat még használja ezt a profilt. Törölje, amikor a kapcsolat véget ér.</string>
+    <string name="settings_profile_waits">A profil akkor vált, amikor a kapcsolat engedi.</string>
 </resources>

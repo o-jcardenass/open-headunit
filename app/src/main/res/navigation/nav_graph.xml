@@ -36,6 +36,13 @@
         android:name="com.andrerinas.openheadunit.main.SettingsFragment"
         android:label="@string/settings">
         <action
+            android:id="@+id/action_settingsFragment_to_settingsProfilesFragment"
+            app:destination="@id/settingsProfilesFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
             android:id="@+id/action_settingsFragment_to_keymapFragment"
             app:destination="@id/keymapFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -360,4 +367,9 @@
         android:id="@+id/wifiScanSettingsFragment"
         android:name="com.andrerinas.openheadunit.connection.wifi.scan.WifiScanSettingsFragment"
         android:label="@string/wifi_scan_title" />
+    <fragment
+        android:id="@+id/settingsProfilesFragment"
+        android:name="com.andrerinas.openheadunit.main.SettingsProfilesFragment"
+        android:label="@string/settings_profiles" />
+
 </navigation>

@@ -61,7 +61,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 
-class Settings(private val context: Context) {
+class Settings(private val context: Context, private val editingView: Boolean = false) {
 
     internal val profileStore: SettingsProfileStore? by lazy {
         try {
@@ -71,7 +71,13 @@ class Settings(private val context: Context) {
         }
     }
 
-    private val _prefs: SharedPreferences? by lazy { profileStore?.preferences() }
+    private val _prefs: SharedPreferences? by lazy { profileStore?.preferences(editing = editingView) }
+
+    /**
+     * What a settings screen shows and saves: the active profile, also while another one still owns the
+     * wireless settings. Anything that runs reads the normal instance.
+     */
+    val editing: Settings by lazy { if (editingView) this else Settings(context, editingView = true) }
 
     /** For a value the app writes on its own: the base takes it, unless the profile already holds the key. */
     private val appWrites: SharedPreferences

@@ -60,6 +60,7 @@ class MaterialAlertDialogBuilder(context: AapService, style: Int) {
 }
 class SettingsScreen(val service: AapService) {
     val settings = Settings()
+    val inEffect get() = settings
     fun requireContext() = service
     fun getString(id: Int) = id.toString()
     fun updateSettingsList() = Unit

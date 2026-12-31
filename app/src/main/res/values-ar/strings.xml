@@ -2188,4 +2188,24 @@
     <string name="bg_color_green">أخضر</string>
     <string name="bg_color_blue">أزرق</string>
     <string name="bg_color_hex_hint">اللون (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">ملفات تعريف الإعدادات</string>
+    <string name="settings_profile_header">ملف تعريف الإعدادات: %1$s</string>
+    <string name="settings_profile_in_use">ملف التعريف المستخدَم</string>
+    <string name="settings_profile_automatic">تلقائي</string>
+    <string name="settings_profile_base">الإعدادات الأساسية</string>
+    <string name="settings_profile_list">ملفات التعريف</string>
+    <string name="settings_profile_priority">عند اختيار «تلقائي»، يحدِّد جهاز التفعيل المتصل ملف التعريف. وتكون الأولوية لملف التعريف الأعلى في القائمة.</string>
+    <string name="settings_profile_module_notice">لا يمكن لجهاز متصل بوحدة البلوتوث الخارجية تبديل ملف التعريف. اختَر ملف التعريف يدويًا.</string>
+    <string name="settings_profile_add">إضافة ملف تعريف</string>
+    <string name="settings_profile_name">اسم ملف التعريف</string>
+    <string name="settings_profile_rename">إعادة تسمية</string>
+    <string name="settings_profile_triggers">أجهزة التفعيل</string>
+    <string name="settings_profile_delete_confirm">هل تريد حذف ملف التعريف %1$s؟</string>
+    <string name="settings_profile_unsaved">هل تريد حفظ التغييرات قبل فتح ملفات التعريف؟</string>
+    <string name="settings_profile_active">قيد الاستخدام</string>
+    <string name="settings_profile_wifi_direct_reset">في ملف التعريف، يعيد «اختر لي قيمًا جديدة» الزوج المحفوظ في الإعدادات الأساسية.</string>
+    <string name="settings_profile_delete_in_use">لا يزال الاتصال يستخدم ملف التعريف هذا. احذفه عند انتهاء الاتصال.</string>
+    <string name="settings_profile_waits">سيتم تغيير ملف التعريف عندما يسمح الاتصال بذلك.</string>
 </resources>

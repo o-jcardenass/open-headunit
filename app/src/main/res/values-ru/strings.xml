@@ -2186,4 +2186,24 @@ Open Headunit предоставляется «как есть» без каки
     <string name="wifi_scan_location_guidance_scan_always_only">Фоновое сканирование Wi-Fi всё ещё включено в настройках местоположения Android.</string>
     <string name="wifi_scan_location_guidance_quiet">Оба отслеживаемых источника фонового сканирования отключены.</string>
     <string name="wifi_scan_location_settings">Открыть настройки местоположения</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Профили настроек</string>
+    <string name="settings_profile_header">Профиль настроек: %1$s</string>
+    <string name="settings_profile_in_use">Используемый профиль</string>
+    <string name="settings_profile_automatic">Автоматически</string>
+    <string name="settings_profile_base">Базовые настройки</string>
+    <string name="settings_profile_list">Профили</string>
+    <string name="settings_profile_priority">В режиме «Автоматически» профиль выбирается по подключенному устройству-триггеру. Приоритет у профиля, который находится выше в списке.</string>
+    <string name="settings_profile_module_notice">Устройство, подключенное к внешнему модулю Bluetooth, не может переключить профиль. Выберите профиль вручную.</string>
+    <string name="settings_profile_add">Добавить профиль</string>
+    <string name="settings_profile_name">Название профиля</string>
+    <string name="settings_profile_rename">Переименовать</string>
+    <string name="settings_profile_triggers">Устройства-триггеры</string>
+    <string name="settings_profile_delete_confirm">Удалить профиль «%1$s»?</string>
+    <string name="settings_profile_unsaved">Сохранить изменения перед тем, как открыть профили?</string>
+    <string name="settings_profile_active">Используется</string>
+    <string name="settings_profile_wifi_direct_reset">В профиле «Выбрать для меня новые» возвращает пару из базовых настроек.</string>
+    <string name="settings_profile_delete_in_use">Подключение все еще использует этот профиль. Удалите его, когда подключение завершится.</string>
+    <string name="settings_profile_waits">Профиль сменится, когда это позволит подключение.</string>
 </resources>

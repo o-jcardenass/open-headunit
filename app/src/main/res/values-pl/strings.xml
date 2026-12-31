@@ -2188,4 +2188,24 @@
     <string name="bg_color_green">Zielony</string>
     <string name="bg_color_blue">Niebieski</string>
     <string name="bg_color_hex_hint">Kolor (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Profile ustawień</string>
+    <string name="settings_profile_header">Profil ustawień: %1$s</string>
+    <string name="settings_profile_in_use">Używany profil</string>
+    <string name="settings_profile_automatic">Automatycznie</string>
+    <string name="settings_profile_base">Ustawienia podstawowe</string>
+    <string name="settings_profile_list">Profile</string>
+    <string name="settings_profile_priority">W trybie Automatycznie profil wybiera połączone urządzenie wyzwalające. Pierwszeństwo ma profil znajdujący się najwyżej na liście.</string>
+    <string name="settings_profile_module_notice">Urządzenie na zewnętrznym module Bluetooth nie może przełączyć profilu. Wybierz profil ręcznie.</string>
+    <string name="settings_profile_add">Dodaj profil</string>
+    <string name="settings_profile_name">Nazwa profilu</string>
+    <string name="settings_profile_rename">Zmień nazwę</string>
+    <string name="settings_profile_triggers">Urządzenia wyzwalające</string>
+    <string name="settings_profile_delete_confirm">Usunąć profil %1$s?</string>
+    <string name="settings_profile_unsaved">Zapisać zmiany przed otwarciem profili?</string>
+    <string name="settings_profile_active">W użyciu</string>
+    <string name="settings_profile_wifi_direct_reset">W profilu „Wygeneruj nowe” przywraca parę z ustawień podstawowych.</string>
+    <string name="settings_profile_delete_in_use">Połączenie nadal używa tego profilu. Usuń go po zakończeniu połączenia.</string>
+    <string name="settings_profile_waits">Profil zmieni się, gdy pozwoli na to połączenie.</string>
 </resources>

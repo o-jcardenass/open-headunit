@@ -139,10 +139,11 @@ object AutomationEffectRunner {
         }
         val service = AapService.instance
         val result = if (service != null) {
-            service.profileSwitcher.pick(selection)
+            service.profileSwitcher.pick(selection, SettingsProfilePolicy.Cause.COMMAND)
         } else {
-            SettingsProfileSwitcher.pickWithoutService(context, settings, selection)
-            SettingsProfileSwitcher.Result.APPLIED
+            SettingsProfileSwitcher.pickWithoutService(
+                context, settings, selection, SettingsProfilePolicy.Cause.COMMAND
+            )
         }
         reply.put("profile", result.name.lowercase(Locale.US))
         return true

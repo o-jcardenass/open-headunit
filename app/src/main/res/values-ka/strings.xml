@@ -2168,4 +2168,24 @@
     <string name="bg_color_green">მწვანე</string>
     <string name="bg_color_blue">ლურჯი</string>
     <string name="bg_color_hex_hint">ფერი (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">პარამეტრების პროფილები</string>
+    <string name="settings_profile_header">პარამეტრების პროფილი: %1$s</string>
+    <string name="settings_profile_in_use">გამოყენებული პროფილი</string>
+    <string name="settings_profile_automatic">ავტომატური</string>
+    <string name="settings_profile_base">საბაზისო პარამეტრები</string>
+    <string name="settings_profile_list">პროფილები</string>
+    <string name="settings_profile_priority">ავტომატურ რეჟიმში პროფილს დაკავშირებული გამშვები მოწყობილობა ირჩევს. უპირატესობა აქვს სიაში ყველაზე მაღლა მდგომ პროფილს.</string>
+    <string name="settings_profile_module_notice">გარე Bluetooth მოდულზე მიერთებული მოწყობილობა პროფილს ვერ გადართავს. აირჩიეთ პროფილი ხელით.</string>
+    <string name="settings_profile_add">პროფილის დამატება</string>
+    <string name="settings_profile_name">პროფილის სახელი</string>
+    <string name="settings_profile_rename">სახელის გადარქმევა</string>
+    <string name="settings_profile_triggers">გამშვები მოწყობილობები</string>
+    <string name="settings_profile_delete_confirm">წაიშალოს პროფილი %1$s?</string>
+    <string name="settings_profile_unsaved">შეინახოთ ცვლილებები პროფილების გახსნამდე?</string>
+    <string name="settings_profile_active">გამოიყენება</string>
+    <string name="settings_profile_wifi_direct_reset">პროფილში „ახლების არჩევა ჩემ მაგივრად“ საბაზისო პარამეტრების წყვილს აბრუნებს.</string>
+    <string name="settings_profile_delete_in_use">კავშირი ამ პროფილს ჯერ კიდევ იყენებს. წაშალეთ, როცა კავშირი დასრულდება.</string>
+    <string name="settings_profile_waits">პროფილი შეიცვლება, როგორც კი კავშირი ამის საშუალებას მისცემს.</string>
 </resources>

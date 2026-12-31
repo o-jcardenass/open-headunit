@@ -37,7 +37,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * (0 = the top density of the picked layout). It saves on its own Save button.
  * DPI takes effect on the next Android Auto connection.
  */
-class DpiSettingsFragment : Fragment() {
+class DpiSettingsFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges()
+
 
     private val settings by lazy { App.provide(requireContext()).settings }
     private lateinit var toolbar: MaterialToolbar

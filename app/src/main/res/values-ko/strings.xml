@@ -2181,4 +2181,24 @@
     <string name="bg_color_green">초록</string>
     <string name="bg_color_blue">파랑</string>
     <string name="bg_color_hex_hint">색상 (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">설정 프로필</string>
+    <string name="settings_profile_header">설정 프로필: %1$s</string>
+    <string name="settings_profile_in_use">사용할 프로필</string>
+    <string name="settings_profile_automatic">자동</string>
+    <string name="settings_profile_base">기본 설정</string>
+    <string name="settings_profile_list">프로필</string>
+    <string name="settings_profile_priority">\'자동\'에서는 연결된 트리거 기기에 따라 프로필이 선택됩니다. 목록에서 가장 위에 있는 프로필이 우선합니다.</string>
+    <string name="settings_profile_module_notice">외부 블루투스 모듈의 기기로는 프로필을 전환할 수 없습니다. 프로필을 직접 선택하세요.</string>
+    <string name="settings_profile_add">프로필 추가</string>
+    <string name="settings_profile_name">프로필 이름</string>
+    <string name="settings_profile_rename">이름 바꾸기</string>
+    <string name="settings_profile_triggers">트리거 기기</string>
+    <string name="settings_profile_delete_confirm">%1$s 프로필을 삭제하시겠습니까?</string>
+    <string name="settings_profile_unsaved">프로필을 열기 전에 변경사항을 저장하시겠습니까?</string>
+    <string name="settings_profile_active">사용 중</string>
+    <string name="settings_profile_wifi_direct_reset">프로필에서 “새 이름과 비밀번호 자동 생성”을 누르면 기본 설정의 조합으로 돌아갑니다.</string>
+    <string name="settings_profile_delete_in_use">연결에서 아직 이 프로필을 사용 중입니다. 연결이 종료되면 삭제하세요.</string>
+    <string name="settings_profile_waits">전환 가능한 연결 상태가 되면 프로필이 변경됩니다.</string>
 </resources>

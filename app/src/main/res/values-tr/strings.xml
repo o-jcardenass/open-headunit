@@ -2182,4 +2182,24 @@
     <string name="bg_color_green">Yeşil</string>
     <string name="bg_color_blue">Mavi</string>
     <string name="bg_color_hex_hint">Renk (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Ayar profilleri</string>
+    <string name="settings_profile_header">Ayar profili: %1$s</string>
+    <string name="settings_profile_in_use">Kullanılan profil</string>
+    <string name="settings_profile_automatic">Otomatik</string>
+    <string name="settings_profile_base">Temel ayarlar</string>
+    <string name="settings_profile_list">Profiller</string>
+    <string name="settings_profile_priority">Otomatik seçiliyken profili, bağlı olan tetikleyici cihaz belirler. Listede en üstte bulunan profil önceliklidir.</string>
+    <string name="settings_profile_module_notice">Harici Bluetooth modülündeki bir cihaz profil değiştiremez. Profili elle seçin.</string>
+    <string name="settings_profile_add">Profil ekle</string>
+    <string name="settings_profile_name">Profil adı</string>
+    <string name="settings_profile_rename">Yeniden adlandır</string>
+    <string name="settings_profile_triggers">Tetikleyici cihazlar</string>
+    <string name="settings_profile_delete_confirm">%1$s profili silinsin mi?</string>
+    <string name="settings_profile_unsaved">Profilleri açmadan önce değişiklikleriniz kaydedilsin mi?</string>
+    <string name="settings_profile_active">Kullanımda</string>
+    <string name="settings_profile_wifi_direct_reset">Bir profilde “Benim için yenilerini seç”, temel ayarlardaki çifti geri getirir.</string>
+    <string name="settings_profile_delete_in_use">Bağlantı bu profili hâlâ kullanıyor. Bağlantı sona erdiğinde profili silin.</string>
+    <string name="settings_profile_waits">Bağlantı izin verdiğinde profil değişecek.</string>
 </resources>

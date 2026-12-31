@@ -2185,4 +2185,24 @@
     <string name="bg_color_green">綠</string>
     <string name="bg_color_blue">藍</string>
     <string name="bg_color_hex_hint">顏色 (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">設定檔</string>
+    <string name="settings_profile_header">設定檔：%1$s</string>
+    <string name="settings_profile_in_use">使用中的設定檔</string>
+    <string name="settings_profile_automatic">自動</string>
+    <string name="settings_profile_base">基本設定</string>
+    <string name="settings_profile_list">設定檔清單</string>
+    <string name="settings_profile_priority">選取「自動」時，由已連線的觸發裝置決定設定檔。清單中排序最前面的設定檔優先。</string>
+    <string name="settings_profile_module_notice">外接藍牙模組上的裝置無法切換設定檔。請手動選擇設定檔。</string>
+    <string name="settings_profile_add">新增設定檔</string>
+    <string name="settings_profile_name">設定檔名稱</string>
+    <string name="settings_profile_rename">重新命名</string>
+    <string name="settings_profile_triggers">觸發裝置</string>
+    <string name="settings_profile_delete_confirm">要刪除設定檔「%1$s」嗎？</string>
+    <string name="settings_profile_unsaved">要先儲存變更，再開啟設定檔嗎？</string>
+    <string name="settings_profile_active">使用中</string>
+    <string name="settings_profile_wifi_direct_reset">在設定檔中，「幫我重新選擇」會恢復為基本設定中的那組名稱和密碼。</string>
+    <string name="settings_profile_delete_in_use">目前的連線仍在使用此設定檔。請在連線結束後刪除。</string>
+    <string name="settings_profile_waits">設定檔會在連線狀態允許時切換。</string>
 </resources>

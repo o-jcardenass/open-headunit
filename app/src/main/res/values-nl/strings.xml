@@ -2187,4 +2187,24 @@
     <string name="bg_color_green">Groen</string>
     <string name="bg_color_blue">Blauw</string>
     <string name="bg_color_hex_hint">Kleur (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Instellingenprofielen</string>
+    <string name="settings_profile_header">Instellingenprofiel: %1$s</string>
+    <string name="settings_profile_in_use">Gebruikt profiel</string>
+    <string name="settings_profile_automatic">Automatisch</string>
+    <string name="settings_profile_base">Basisinstellingen</string>
+    <string name="settings_profile_list">Profielen</string>
+    <string name="settings_profile_priority">Bij Automatisch kiest een verbonden triggerapparaat het profiel. Het profiel dat het hoogst in de lijst staat, krijgt voorrang.</string>
+    <string name="settings_profile_module_notice">Een apparaat op de externe bluetooth-module kan niet van profiel wisselen. Kies het profiel handmatig.</string>
+    <string name="settings_profile_add">Profiel toevoegen</string>
+    <string name="settings_profile_name">Profielnaam</string>
+    <string name="settings_profile_rename">Naam wijzigen</string>
+    <string name="settings_profile_triggers">Triggerapparaten</string>
+    <string name="settings_profile_delete_confirm">Profiel %1$s verwijderen?</string>
+    <string name="settings_profile_unsaved">Je wijzigingen opslaan voordat je de profielen opent?</string>
+    <string name="settings_profile_active">In gebruik</string>
+    <string name="settings_profile_wifi_direct_reset">In een profiel zet “Nieuwe laten kiezen” het paar van de basisinstellingen terug.</string>
+    <string name="settings_profile_delete_in_use">De verbinding gebruikt dit profiel nog. Verwijder het wanneer de verbinding is beëindigd.</string>
+    <string name="settings_profile_waits">Het profiel wordt gewijzigd zodra de verbinding dat toelaat.</string>
 </resources>

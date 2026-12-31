@@ -2187,4 +2187,24 @@
     <string name="gesture_action_exit_app">Sair do app</string>
     <string name="overlay_text_size">Tamanho do texto</string>
     <string name="overlay_text_size_help">Tamanho do texto da sobreposição de desempenho na tela de projeção (padrão 12 sp). Aumente em telas de alta resolução.</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">Perfis de configurações</string>
+    <string name="settings_profile_header">Perfil de configurações: %1$s</string>
+    <string name="settings_profile_in_use">Perfil em uso</string>
+    <string name="settings_profile_automatic">Automático</string>
+    <string name="settings_profile_base">Configurações básicas</string>
+    <string name="settings_profile_list">Perfis</string>
+    <string name="settings_profile_priority">No modo Automático, um dispositivo acionador conectado escolhe o perfil. O perfil que estiver mais acima na lista tem prioridade.</string>
+    <string name="settings_profile_module_notice">Um dispositivo no módulo Bluetooth externo não consegue trocar de perfil. Escolha o perfil manualmente.</string>
+    <string name="settings_profile_add">Adicionar perfil</string>
+    <string name="settings_profile_name">Nome do perfil</string>
+    <string name="settings_profile_rename">Renomear</string>
+    <string name="settings_profile_triggers">Dispositivos acionadores</string>
+    <string name="settings_profile_delete_confirm">Excluir o perfil %1$s?</string>
+    <string name="settings_profile_unsaved">Salvar as alterações antes de abrir os perfis?</string>
+    <string name="settings_profile_active">Em uso</string>
+    <string name="settings_profile_wifi_direct_reset">Em um perfil, “Escolher novos automaticamente” restaura o par das configurações básicas.</string>
+    <string name="settings_profile_delete_in_use">A conexão ainda usa este perfil. Exclua-o quando a conexão terminar.</string>
+    <string name="settings_profile_waits">O perfil vai mudar quando a conexão permitir.</string>
 </resources>

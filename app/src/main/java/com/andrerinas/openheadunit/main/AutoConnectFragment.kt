@@ -23,7 +23,9 @@ import com.andrerinas.openheadunit.utils.ToastUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 
-class AutoConnectFragment : Fragment() {
+class AutoConnectFragment : Fragment(), HoldsUnsavedSettings {
+    override val holdsUnsavedSettings get() = hasChanges
+
 
     private lateinit var settings: Settings
     private lateinit var toolbar: MaterialToolbar

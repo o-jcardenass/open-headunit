@@ -3866,7 +3866,7 @@ class AapService : Service() {
         override val attemptInFlight get() = nativeAttemptInFlight() == true
         override val carPlayLive get() = carPlayLiveNow()
         override val launcherStarted get() = wifiLauncherManager.activeIsStarted
-        override val settingsScreenHolds get() = SettingsActivity.isVisible
+        override val settingsScreenHolds get() = SettingsActivity.holdsProfileSwitch()
 
         override val bluetoothOn get() = try {
             BluetoothHelper.getBluetoothAdapter(this@AapService)?.isEnabled == true

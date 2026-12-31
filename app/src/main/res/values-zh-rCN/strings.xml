@@ -2185,4 +2185,24 @@
     <string name="bg_color_green">绿</string>
     <string name="bg_color_blue">蓝</string>
     <string name="bg_color_hex_hint">颜色 (#RRGGBB)</string>
+
+    <!-- Settings profiles -->
+    <string name="settings_profiles">设置配置文件</string>
+    <string name="settings_profile_header">设置配置文件：%1$s</string>
+    <string name="settings_profile_in_use">当前使用的配置文件</string>
+    <string name="settings_profile_automatic">自动</string>
+    <string name="settings_profile_base">基本设置</string>
+    <string name="settings_profile_list">配置文件</string>
+    <string name="settings_profile_priority">选择“自动”时，由已连接的触发设备决定使用哪个配置文件。列表中位置最靠上的配置文件优先。</string>
+    <string name="settings_profile_module_notice">外置蓝牙模块上的设备无法切换配置文件。请手动选择配置文件。</string>
+    <string name="settings_profile_add">添加配置文件</string>
+    <string name="settings_profile_name">配置文件名称</string>
+    <string name="settings_profile_rename">重命名</string>
+    <string name="settings_profile_triggers">触发设备</string>
+    <string name="settings_profile_delete_confirm">要删除配置文件“%1$s”吗？</string>
+    <string name="settings_profile_unsaved">要先保存更改，再打开配置文件吗？</string>
+    <string name="settings_profile_active">使用中</string>
+    <string name="settings_profile_wifi_direct_reset">在配置文件中，“为我重新选择”会恢复为基本设置中的那组名称和密码。</string>
+    <string name="settings_profile_delete_in_use">当前连接仍在使用此配置文件。请在连接结束后删除。</string>
+    <string name="settings_profile_waits">配置文件将在连接状态允许时切换。</string>
 </resources>
