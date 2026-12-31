@@ -63,13 +63,19 @@ import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 
 class Settings(private val context: Context) {
 
-    private val _prefs: SharedPreferences? by lazy {
+    private val profileStore: SettingsProfileStore? by lazy {
         try {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)?.let { SettingsProfileStore(context, it) }
         } catch (e: Exception) {
             null
         }
     }
+
+    private val _prefs: SharedPreferences? by lazy { profileStore?.preferences() }
+
+    /** For a value the app writes on its own: the base takes it, unless the profile already holds the key. */
+    private val appWrites: SharedPreferences
+        get() = profileStore?.preferences(appWrite = true) ?: prefs
 
     private val prefs: SharedPreferences
         get() = _prefs ?: throw IllegalStateException("SharedPreferences in credential encrypted storage are not available until after user is unlocked")
@@ -538,7 +544,7 @@ class Settings(private val context: Context) {
             if (stored == null) {
                 if (!prefs.contains("key-codes")) return emptyMap()
                 val migrated = KeyBindingPolicy.fromLegacy(keyCodes)
-                keyBindings = migrated
+                appWrites.edit().putStringSet(KEY_BINDINGS, encodeBindings(migrated)).apply()
                 return migrated
             }
             val map = mutableMapOf<Int, InputAction>()
@@ -552,10 +558,19 @@ class Settings(private val context: Context) {
             return map
         }
         set(bindings) {
-            val set = bindings.filterValues { it != InputAction.None }
-                .map { (physical, action) -> "$physical=${InputActionCodec.encode(action)}" }.toSet()
-            prefs.edit().putStringSet(KEY_BINDINGS, set).apply()
+            prefs.edit().putStringSet(KEY_BINDINGS, encodeBindings(bindings)).apply()
         }
+
+    private fun encodeBindings(bindings: Map<Int, InputAction>): Set<String> =
+        bindings.filterValues { it != InputAction.None }
+            .map { (physical, action) -> "$physical=${InputActionCodec.encode(action)}" }.toSet()
+
+    /** The only way to add profiles, so no old key is left to migrate over a value of one. */
+    fun addProfiles(added: List<SettingsProfile>) {
+        // Each of these getters migrates an old key on its first read.
+        fullscreenMode; wifiDirectBand; fiveGhzChannel; wifiConnectionMode; keyBindings
+        profileStore?.update { it.add(added) }
+    }
 
     var exporterLogLevel: LogExporter.LogLevel
         get() = LogExporter.LogLevel.entries.getOrElse(prefs.getInt(KEY_LOG_LEVEL, LogExporter.LogLevel.INFO.ordinal)) { LogExporter.LogLevel.INFO }
@@ -785,7 +800,7 @@ class Settings(private val context: Context) {
             if (!prefs.contains("fullscreen-mode") && prefs.contains("start-in-fullscreen-mode")) {
                 val old = prefs.getBoolean("start-in-fullscreen-mode", true)
                 val migrated = if (old) FullscreenMode.IMMERSIVE else FullscreenMode.NONE
-                prefs.edit().putInt("fullscreen-mode", migrated.value).apply()
+                appWrites.edit().putInt("fullscreen-mode", migrated.value).apply()
                 return migrated
             }
             val value = prefs.getInt("fullscreen-mode", FullscreenMode.IMMERSIVE.value)
@@ -958,7 +973,7 @@ class Settings(private val context: Context) {
                 prefs.getBoolean("p2p-legacy-5ghz", false) -> 1
                 else -> 0
             }
-            prefs.edit().putInt("wifi-direct-band", migrated).apply()
+            appWrites.edit().putInt("wifi-direct-band", migrated).apply()
             return migrated
         }
         set(value) {
@@ -1012,7 +1027,7 @@ class Settings(private val context: Context) {
             // The boolean this replaces said only "UNII-3 rather than UNII-1", which is exactly
             // channel 149, and it only ever applied below API 29. Nothing is lost by widening it.
             val migrated = if (prefs.getBoolean("p2p-legacy-5ghz-upper", false)) 149 else 0
-            prefs.edit().putInt("wifi-5ghz-channel", migrated).apply()
+            appWrites.edit().putInt("wifi-5ghz-channel", migrated).apply()
             return migrated
         }
         set(value) = prefs.edit().putInt("wifi-5ghz-channel", value).apply()
@@ -1148,6 +1163,12 @@ class Settings(private val context: Context) {
                 .putString("wifi-direct-group-passphrase", value?.passphrase)
                 .apply()
         }
+
+    /** An app write: a pair the app drew belongs to the base, not to the profile in use. */
+    fun storeDrawnWifiDirectIdentity(value: StoredP2pIdentity) = appWrites.edit()
+        .putString("wifi-direct-group-name", value.networkName)
+        .putString("wifi-direct-group-passphrase", value.passphrase)
+        .apply()
 
     /**
      * The WiFi Direct pair a WPP endpoint was last advertised under, which the phone stored and will
@@ -1492,12 +1513,12 @@ class Settings(private val context: Context) {
             if (prefs.contains("wifi-launcher-mode")) {
                 val old = prefs.getBoolean("wifi-launcher-mode", false)
                 val newMode = if (old) 2 else 1
-                prefs.edit().putInt("wifi-connection-mode", newMode).remove("wifi-launcher-mode").apply()
+                appWrites.edit().putInt("wifi-connection-mode", newMode).remove("wifi-launcher-mode").apply()
                 return WifiLauncherMode.byIdOrDefault(newMode)
             }
             // Migration: Check if native-aa-wireless was true
             if (prefs.getBoolean("native-aa-wireless", false)) {
-                prefs.edit().putInt("wifi-connection-mode", 3).remove("native-aa-wireless").apply()
+                appWrites.edit().putInt("wifi-connection-mode", 3).remove("native-aa-wireless").apply()
                 return WifiLauncherMode.NATIVE
             }
             return WifiLauncherMode.byIdOrDefault(prefs.getInt("wifi-connection-mode", -1))

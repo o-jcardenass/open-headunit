@@ -2815,7 +2815,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             deviceName = nativeGroupNameSuffixSource(),
             userSet = appSettings.wifiDirectIdentityUserSet,
         )
-        choice.toStore?.let { appSettings.wifiDirectGroupIdentity = it }
+        choice.toStore?.let { appSettings.storeDrawnWifiDirectIdentity(it) }
         AppLog.i("WifiDirectManager: ${choice.reason}")
         return choice.identity
     }

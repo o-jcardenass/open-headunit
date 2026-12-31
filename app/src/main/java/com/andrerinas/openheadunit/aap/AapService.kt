@@ -170,6 +170,7 @@ import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.main.FloatingButtonManager
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SettingsProfileStore
 import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.utils.protoUint32ToLong
 
@@ -1523,7 +1524,9 @@ class AapService : Service() {
         commManager.onAaPlaybackStatus = { status, session -> onAaPlaybackStatusFromPhone(status, session) }
         commManager.onAaPresentationClosed = ::onAaPresentationClosed
         settingsPrefs = getSharedPreferences("settings", MODE_PRIVATE).also { prefs ->
-            prefs.registerOnSharedPreferenceChangeListener(settingsPreferenceListener)
+            // Through the store, so a profile switch is told too.
+            SettingsProfileStore(this, prefs).preferences()
+                .registerOnSharedPreferenceChangeListener(settingsPreferenceListener)
             prefs.registerOnSharedPreferenceChangeListener(deviceHackPreferenceListener)
         }
         ReverseCameraHold.process.onRaiseOwed = { owed, cause ->
@@ -4139,7 +4142,10 @@ class AapService : Service() {
         commManager.onAaPlaybackStatus = null
         commManager.onAaPresentationClosed = null
         Esp32RelaySession.onProjectionRecordFailed = null
-        settingsPrefs?.unregisterOnSharedPreferenceChangeListener(settingsPreferenceListener)
+        settingsPrefs?.let {
+            SettingsProfileStore(this, it).preferences()
+                .unregisterOnSharedPreferenceChangeListener(settingsPreferenceListener)
+        }
         settingsPrefs?.unregisterOnSharedPreferenceChangeListener(deviceHackPreferenceListener)
         settingsPrefs = null
         releaseBootWakeLock()

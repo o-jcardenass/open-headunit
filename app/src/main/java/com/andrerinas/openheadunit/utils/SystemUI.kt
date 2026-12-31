@@ -370,6 +370,7 @@ object SystemUI {
             if (observedPreferences != null) return
             val prefs = try {
                 root.context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
+                    ?.let { SettingsProfileStore(root.context, it).preferences() }
             } catch (_: Exception) {
                 null
             } ?: return
