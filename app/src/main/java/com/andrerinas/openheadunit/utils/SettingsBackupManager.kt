@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import com.andrerinas.openheadunit.BuildConfig
+import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,15 +30,28 @@ object SettingsBackupManager {
 
     private val backupFileNamePattern = Regex("""(?:open-headunit|headunit-revived)-settings-\d{8}-\d{6}\.json""")
 
+    /** The top-level list of profiles, and the names inside an entry. */
+    const val KEY_PROFILES = "profiles"
+    const val KEY_SETTINGS = "settings"
+    const val KEY_TRIGGERS = "triggers"
+    const val KEY_WITHHELD = "withheld"
+
+    /** A profile of a file. [withheld] names what a redacted export removed from it. */
+    data class ImportedProfile(val profile: SettingsProfile, val withheld: Set<String>)
+
     data class ImportData(
         val values: Map<String, Any>,
-        val skippedKeys: Int
+        val skippedKeys: Int,
+        /** Null when the file has no profile list. */
+        val profiles: List<ImportedProfile>? = null
     )
 
     data class ImportResult(
         val importedKeys: Int,
         val skippedKeys: Int,
-        val changedKeys: Set<String>
+        val changedKeys: Set<String>,
+        /** Imported keys that the active profile holds, so the base took them without effect. */
+        val shadowed: Set<String> = emptySet()
     )
 
     data class ResetResult(
@@ -431,7 +445,10 @@ object SettingsBackupManager {
     }
 
     fun exportFromContext(context: Context): String {
-        return exportToJson(backupPreferences(context), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        return exportToJson(
+            backupPreferences(context), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
+            profileStore(context).read().profiles
+        )
     }
 
     private fun backupPreferences(context: Context): Map<String, *> {
@@ -446,7 +463,8 @@ object SettingsBackupManager {
     fun exportToJson(
         preferences: Map<String, *>,
         appVersionName: String,
-        appVersionCode: Int
+        appVersionCode: Int,
+        profiles: List<SettingsProfile> = emptyList()
     ): String {
         val settingsJson = JSONObject()
         backupKeys.forEach { (key, type) ->
@@ -463,8 +481,19 @@ object SettingsBackupManager {
                     .put("versionName", appVersionName)
                     .put("versionCode", appVersionCode)
             )
-            .put("settings", settingsJson)
+            .put(KEY_SETTINGS, settingsJson)
+            .apply { if (profiles.isNotEmpty()) put(KEY_PROFILES, JSONArray(profiles.map(::exportProfile))) }
             .toString(2)
+    }
+
+    private fun exportProfile(profile: SettingsProfile): JSONObject {
+        val values = JSONObject()
+        profile.values.forEach { (key, value) ->
+            val type = backupKeys[key] ?: return@forEach
+            if (value == null) values.put(key, JSONObject.NULL) else putExportValue(values, key, type, value)
+        }
+        return JSONObject().put("name", profile.name).put(KEY_SETTINGS, values)
+            .put(KEY_TRIGGERS, JSONArray(profile.triggers.sorted()))
     }
 
     fun parseImportJson(json: String): ImportData {
@@ -476,7 +505,7 @@ object SettingsBackupManager {
             throw IllegalArgumentException("Unsupported settings backup version")
         }
 
-        val settings = root.optJSONObject("settings")
+        val settings = root.optJSONObject(KEY_SETTINGS)
             ?: throw IllegalArgumentException("Settings backup is missing settings")
         val parsedValues = linkedMapOf<String, Any>()
         var skippedKeys = 0
@@ -498,7 +527,35 @@ object SettingsBackupManager {
             }
         }
 
-        return ImportData(parsedValues, skippedKeys)
+        val list = root.optJSONArray(KEY_PROFILES)
+        val profiles = list?.let {
+            (0 until list.length()).mapNotNull { index ->
+                val entry = list.optJSONObject(index)
+                val name = entry?.optString("name").orEmpty().trim()
+                if (entry == null || name.isEmpty()) {
+                    skippedKeys++
+                    return@mapNotNull null
+                }
+                val values = linkedMapOf<String, Any?>()
+                val stored = entry.optJSONObject(KEY_SETTINGS) ?: JSONObject()
+                stored.keys().forEach { key ->
+                    val type = backupKeys[key].takeIf { SettingsProfilePolicy.holds(key) }
+                    val unset = stored.isNull(key)
+                    val value = if (type == null || unset) null else parseImportValue(stored.get(key), type)
+                    if (type == null || !unset && value == null) skippedKeys++ else values[key] = value
+                }
+                // A name without its passphrase would join the base's: a pair comes whole or not at all.
+                SettingsProfilePolicy.pairs.forEach { pair ->
+                    if (!values.keys.containsAll(pair - "wifi-direct-identity-user-set")) {
+                        pair.filter { it in values }.forEach { values.remove(it); skippedKeys++ }
+                    }
+                }
+                fun strings(key: String) = entry.optJSONArray(key)?.let(::parseStringSet).orEmpty()
+                ImportedProfile(SettingsProfile("", name, values, strings(KEY_TRIGGERS)), strings(KEY_WITHHELD))
+            }
+        }
+
+        return ImportData(parsedValues, skippedKeys, profiles)
     }
 
     fun importFromUri(context: Context, uri: Uri, applyTheme: Boolean = true): ImportResult {
@@ -518,7 +575,8 @@ object SettingsBackupManager {
         val importData = parseImportJson(json)
         val existing = backupPreferences(context)
         val values = withLayoutCleared(importData.values, existing)
-        val changedKeys = values.filter { (key, value) -> existing[key] != value }.keys
+        val store = profileStore(context)
+        val profilesBefore = store.read()
 
         removeSupersededKeys(prefs, values.keys)
         applyValues(prefs, values.filterKeys { it !in wifiScanBackupKeys })
@@ -527,14 +585,37 @@ object SettingsBackupManager {
         if (scanValues.isNotEmpty()) {
             applyValues(context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE), scanValues)
         }
+        importData.profiles?.let { imported ->
+            Settings(context).addProfiles(mergeProfiles(profilesBefore.profiles, imported), replace = true)
+        }
         syncImportedSettings(context, applyTheme)
+        if (importData.profiles != null) AapService.instance?.profileSwitcher?.listChanged()
 
+        val state = store.read()
+        val shadowed = values.keys.filter { state.ownerOf(it)?.values?.containsKey(it) == true }.toSet()
         return ImportResult(
             importedKeys = importData.values.size,
             skippedKeys = importData.skippedKeys,
-            changedKeys = changedKeys
+            changedKeys = values.filter { (key, value) -> key !in shadowed && existing[key] != value }.keys +
+                store.changedKeys(profilesBefore, state),
+            shadowed = shadowed
         )
     }
+
+    private fun profileStore(context: Context) = SettingsProfileStore(
+        context, context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
+    )
+
+    /** A profile of the same name keeps its id, and what the file says it withheld. */
+    private fun mergeProfiles(old: List<SettingsProfile>, imported: List<ImportedProfile>): List<SettingsProfile> =
+        imported.map { (profile, withheld) ->
+            val before = old.firstOrNull { it.name.equals(profile.name, ignoreCase = true) } ?: return@map profile
+            profile.copy(
+                id = before.id,
+                values = profile.values + before.values.filterKeys { it in withheld },
+                triggers = if (KEY_TRIGGERS in withheld) before.triggers else profile.triggers
+            )
+        }
 
     /** A backup from before the layout key sends Automatic, so a stored layout must not outlive its density. */
     private fun withLayoutCleared(values: Map<String, Any>, existing: Map<String, *>): Map<String, Any> {
@@ -553,8 +634,14 @@ object SettingsBackupManager {
             scanKeys.values.forEach { editor.remove(it) }
             if (!editor.commit()) throw IllegalStateException("Unable to reset Wi-Fi scan settings")
         }
+        val store = profileStore(context)
+        val profiles = store.read()
+        store.update { SettingsProfiles() }
         syncImportedSettings(context, applyTheme)
-        return ResetResult(result.resetKeys + scanKeys.size, result.changedKeys + scanKeys.keys)
+        return ResetResult(
+            result.resetKeys + scanKeys.size,
+            result.changedKeys + scanKeys.keys + store.changedKeys(profiles, store.read())
+        )
     }
 
     fun resetPreferencesToDefaults(prefs: SharedPreferences): ResetResult {

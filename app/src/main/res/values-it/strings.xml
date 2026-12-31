@@ -972,8 +972,8 @@
     <string name="storage_permission_denied_backup">Permesso di archiviazione negato. Impossibile usare Download.</string>
     <string name="reset_settings">Ripristina valori predefiniti</string>
     <string name="reset_settings_description">Cancella tutte le configurazioni, i dati nella cache e le preferenze di connessione automatica. L\'app si riavvierà per applicare i valori predefiniti.</string>
-    <string name="reset_settings_confirm">Vuoi davvero ripristinare tutte le impostazioni ai valori predefiniti? L\'app verrà riavviata.</string>
-    <string name="reset_settings_confirm_message">Tutte le impostazioni torneranno ai valori predefiniti. I backup e i file dell\'app non saranno eliminati. Continuare?</string>
+    <string name="reset_settings_confirm">Vuoi davvero ripristinare i valori predefiniti di tutte le impostazioni e rimuovere tutti i profili di impostazioni? L\'app verrà riavviata.</string>
+    <string name="reset_settings_confirm_message">Tutte le impostazioni verranno ripristinate ai valori predefiniti e tutti i profili di impostazioni verranno rimossi. I backup e i file dell\'app non verranno eliminati. Vuoi continuare?</string>
     <string name="reset_settings_discard_pending">Il ripristino delle impostazioni eliminerà le modifiche non salvate. Continuare?</string>
     <string name="settings_reset">Impostazioni ripristinate</string>
     <string name="settings_reset_failed">Ripristino delle impostazioni non riuscito: %1$s</string>

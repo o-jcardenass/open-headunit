@@ -938,8 +938,8 @@
     <string name="storage_permission_denied_backup">Quyền truy cập bộ nhớ bị từ chối. Không thể sử dụng Tải xuống.</string>
     <string name="reset_settings">Khôi phục mặc định</string>
     <string name="reset_settings_description">Xoá toàn bộ cấu hình, dữ liệu cache và tuỳ chọn tự động kết nối. Ứng dụng sẽ khởi động lại để áp dụng cài đặt gốc.</string>
-    <string name="reset_settings_confirm">Bạn có chắc muốn đặt lại tất cả cài đặt về giá trị mặc định? Ứng dụng sẽ khởi động lại.</string>
-    <string name="reset_settings_confirm_message">Thao tác này sẽ đặt lại tất cả cài đặt về giá trị mặc định. Các bản sao lưu và tệp của ứng dụng sẽ không bị xoá. Tiếp tục?</string>
+    <string name="reset_settings_confirm">Bạn có chắc chắn muốn đặt lại tất cả chế độ cài đặt về giá trị mặc định và xóa tất cả hồ sơ cài đặt không? Ứng dụng sẽ khởi động lại.</string>
+    <string name="reset_settings_confirm_message">Tất cả chế độ cài đặt sẽ được đặt lại về giá trị mặc định và tất cả hồ sơ cài đặt sẽ bị xóa. Các bản sao lưu và tệp của ứng dụng sẽ không bị xóa. Bạn có muốn tiếp tục không?</string>
     <string name="reset_settings_discard_pending">Đặt lại cài đặt sẽ huỷ các thay đổi chưa lưu. Tiếp tục?</string>
     <string name="settings_reset">Đã đặt lại cài đặt về mặc định</string>
     <string name="settings_reset_failed">Không thể đặt lại cài đặt: %1$s</string>

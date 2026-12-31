@@ -2,6 +2,8 @@ package com.andrerinas.openheadunit.utils
 
 import android.app.Application
 import android.content.Context
+import com.andrerinas.openheadunit.automation.AutomationOutputPolicy
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.LocalAction
 import com.andrerinas.openheadunit.main.SettingsPendingCopy
@@ -12,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import org.mockito.Mockito.*
 
 @RunWith(RobolectricTestRunner::class)
@@ -312,5 +315,133 @@ class SettingsBackupManagerTest {
         assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-auto-layout")))
         assertTrue(SettingsBackupManager.requiresProjectionRestart(setOf("dpi-portrait-override")))
         assertEquals(1, JSONObject(json).getJSONObject("settings").length())
+    }
+
+    // --- settings profiles ----------------------------------------------------------------------
+
+    private val profileStore get() = SettingsProfileStore(context, prefs)
+
+    private fun useProfile(vararg profiles: SettingsProfile) {
+        Settings(context).addProfiles(profiles.toList())
+        profileStore.update { it.copy(active = profiles[0].id, wirelessActive = profiles[0].id) }
+    }
+
+    private fun backup(vararg profiles: SettingsProfile, settings: Map<String, Any> = emptyMap()) =
+        SettingsBackupManager.exportToJson(settings, "test", 1, profiles.toList())
+
+    private fun import(json: String) = SettingsBackupManager.importFromJson(context, json, applyTheme = false)
+
+    private val bike = SettingsProfile(
+        "b", "Bike", mapOf("fps-limit" to 30, "static-bssid" to null), setOf("AA:00")
+    )
+
+    @Test fun `an export under a profile keeps the base and carries the profiles`() {
+        prefs.edit().putInt("fps-limit", 60).commit()
+        useProfile(bike)
+        assertEquals(30, Settings(context).fpsLimit)
+
+        val json = JSONObject(SettingsBackupManager.exportFromContext(context))
+        assertEquals(1, json.getInt("version"))
+        assertEquals(60, json.getJSONObject("settings").getInt("fps-limit"))
+        val exported = json.getJSONArray("profiles").getJSONObject(0)
+        assertEquals("Bike", exported.getString("name"))
+        assertEquals(30, exported.getJSONObject("settings").getInt("fps-limit"))
+        assertTrue(exported.getJSONObject("settings").isNull("static-bssid"))
+        assertEquals("AA:00", exported.getJSONArray("triggers").getString(0))
+
+        val parsed = SettingsBackupManager.parseImportJson(json.toString())
+        assertEquals(bike.copy(id = ""), parsed.profiles!!.single().profile)
+        assertEquals(0, parsed.skippedKeys)
+    }
+
+    @Test fun `import replaces profiles only when the file has them`() {
+        useProfile(bike)
+        import(backup(settings = mapOf("hide-clock" to true)))
+        assertEquals(listOf("Bike"), profileStore.read().profiles.map { it.name })
+
+        import(backup(SettingsProfile("", "Car"), SettingsProfile("", "bike")))
+        val state = profileStore.read()
+        assertEquals(listOf("Car", "bike"), state.profiles.map { it.name })
+        // The same name keeps its id, so its seen time and the owners stay. A new name gets a new one.
+        assertEquals("b", state.profiles[1].id)
+        assertNotEquals("b", state.profiles[0].id)
+        assertEquals("b", state.active)
+
+        import(backup(SettingsProfile("", "Car")))
+        assertNull(profileStore.read().active)
+        assertNull(profileStore.read().wirelessActive)
+    }
+
+    @Test fun `bad profile entries are skipped and counted`() {
+        val json = JSONObject(backup(bike))
+        val list = json.getJSONArray("profiles")
+        list.getJSONObject(0).getJSONObject("settings")
+            .put("no-such-key", 1).put("app-language", "de").put("hide-clock", "yes")
+        list.put(JSONObject().put("name", " "))
+        val result = import(json.toString())
+        assertEquals(4, result.skippedKeys)
+        assertEquals(setOf("fps-limit", "static-bssid"), profileStore.read().profiles.single().values.keys)
+
+        // Half of a credential pair is not a pair.
+        val half = mapOf("hotspot-ssid" to "car", "wifi-direct-group-passphrase" to "secret123", "fps-limit" to 30)
+        assertEquals(2, import(backup(SettingsProfile("", "Bike", half))).skippedKeys)
+        assertEquals(setOf("fps-limit"), profileStore.read().profiles.single().values.keys)
+    }
+
+    @Test fun `a redacted profile keeps its hotspot pair, static BSSID and triggers`() {
+        val values = mapOf(
+            "hotspot-ssid" to "car", "hotspot-password" to "secret123", "static-bssid" to "02:00", "fps-limit" to 30
+        )
+        useProfile(SettingsProfile("b", "Bike", values, setOf("AA:00")))
+        val exported = JSONObject(SettingsBackupManager.exportFromContext(context))
+        AutomationOutputPolicy.redact(exported)
+
+        import(exported.toString())
+        val kept = profileStore.read().profiles.single()
+        assertEquals(values, kept.values)
+        assertEquals(setOf("AA:00"), kept.triggers)
+
+        // Without a list of what was withheld, the file is the whole profile.
+        import(backup(SettingsProfile("", "Bike", mapOf("fps-limit" to 30))))
+        assertEquals(mapOf("fps-limit" to 30), profileStore.read().profiles.single().values)
+        assertEquals(emptySet<String>(), profileStore.read().profiles.single().triggers)
+    }
+
+    @Test fun `an import under a profile writes the base and reports shadowed keys`() {
+        useProfile(bike)
+        val result = import(backup(settings = mapOf("fps-limit" to 60, "hide-clock" to true)))
+        assertEquals(60, prefs.getInt("fps-limit", 0))
+        assertEquals(30, Settings(context).fpsLimit)
+        assertEquals(setOf("fps-limit"), result.shadowed)
+        assertEquals(setOf("hide-clock"), result.changedKeys)
+    }
+
+    @Test fun `an imported profile keeps its mode beside an old mode key`() {
+        prefs.edit().putBoolean("native-aa-wireless", true).commit()
+        import(backup(SettingsProfile("", "Helper", mapOf("wifi-connection-mode" to 2))))
+        val id = profileStore.read().profiles.single().id
+        profileStore.update { it.copy(active = id, wirelessActive = id) }
+        assertEquals(WifiLauncherMode.HELPER, Settings(context).wifiConnectionMode)
+    }
+
+    private fun baseLines() = ShadowLog.getLogs().count { it.msg.endsWith("SettingsProfile: active=base by=none") }
+
+    @Test fun `reset removes the profiles`() {
+        useProfile(bike)
+        profileStore.update { it.copy(selection = "b") }
+        val result = SettingsBackupManager.resetFromContext(context, applyTheme = false)
+        assertEquals(SettingsProfiles(), profileStore.read())
+        assertTrue("fps-limit" in result.changedKeys)
+        assertEquals(1, baseLines())
+
+        useProfile(bike)
+        Settings(context).reset()
+        assertEquals(SettingsProfiles(), profileStore.read())
+        assertEquals(2, baseLines())
+
+        // An import that drops the active profile says so too.
+        useProfile(bike)
+        import(backup(SettingsProfile("", "Car")))
+        assertEquals(3, baseLines())
     }
 }

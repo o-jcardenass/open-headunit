@@ -263,6 +263,10 @@ object HeadUnitCommand {
     const val ACTION_STOP_LOG_CAPTURE = "$PREFIX.ACTION_STOP_LOG_CAPTURE"
     const val ACTION_EXPORT_LOG = "$PREFIX.ACTION_EXPORT_LOG"
     const val ACTION_LOG_MARKER = "$PREFIX.ACTION_LOG_MARKER"
+    const val ACTION_SET_PROFILE = "$PREFIX.ACTION_SET_PROFILE"
+
+    /** The name of the settings profile for [ACTION_SET_PROFILE]; without it, send [EXTRA_STATE]. */
+    const val EXTRA_PROFILE = "profile"
 
     /** Target address for [ACTION_CONNECT]; without it the USB path is checked instead. */
     const val EXTRA_IP = "ip"

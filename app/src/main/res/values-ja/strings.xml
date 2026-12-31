@@ -974,8 +974,8 @@
     <string name="storage_permission_denied_backup">ストレージへのアクセスが拒否されました。ダウンロードを使用できませんでした。</string>
     <string name="reset_settings">デフォルトに戻す</string>
     <string name="reset_settings_description">すべての設定、キャッシュデータ、自動接続設定をクリアします。工場出荷時の設定を適用するためにアプリが再起動します。</string>
-    <string name="reset_settings_confirm">すべての設定をデフォルト値にリセットしてもよろしいですか? アプリが再起動します。</string>
-    <string name="reset_settings_confirm_message">すべての設定がデフォルト値にリセットされます。バックアップとアプリファイルは削除されません。続行しますか?</string>
+    <string name="reset_settings_confirm">すべての設定をデフォルト値にリセットし、すべての設定プロファイルを削除してもよろしいですか？アプリは再起動します。</string>
+    <string name="reset_settings_confirm_message">すべての設定がデフォルト値にリセットされ、すべての設定プロファイルが削除されます。バックアップとアプリのファイルは削除されません。続行しますか？</string>
     <string name="reset_settings_discard_pending">設定をリセットすると、未保存の変更が破棄されます。続行しますか?</string>
     <string name="settings_reset">設定をデフォルトにリセットしました</string>
     <string name="settings_reset_failed">設定のリセットに失敗しました: %1$s</string>

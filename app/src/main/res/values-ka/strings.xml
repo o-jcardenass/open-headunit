@@ -178,7 +178,7 @@
     <string name="invalid_bluetooth_address">ეს არ არის Bluetooth-ის მისამართი. შეიყვანეთ თექვსმეტობითი ციფრების ექვსი წყვილი, მაგალითად 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">გადაყენება</string>
     <string name="reset_settings">ნაგულისხმევზე დაბრუნება</string>
-    <string name="reset_settings_confirm">დარწმუნებული ხართ, რომ ყველა პარამეტრის ნაგულისხმევ მნიშვნელობაზე დაბრუნება გსურთ? აპი გადაიტვირთება.</string>
+    <string name="reset_settings_confirm">ნამდვილად გსურთ ყველა პარამეტრის ნაგულისხმევ მნიშვნელობაზე დაბრუნება და პარამეტრების ყველა პროფილის წაშლა? აპი გადაიტვირთება.</string>
     <string name="reset_settings_description">შლის ყველა კონფიგურაციას, ქეშირებულ მონაცემებსა და ავტომატური დაკავშირების პარამეტრებს. ქარხნული პარამეტრების გამოსაყენებლად აპი გადაიტვირთება.</string>
     <string name="gps_for_navigation">Android Auto-ში ამ მოწყობილობის GPS-ის გამოყენება</string>
     <string name="gps_for_navigation_description">Android Auto მანქანის პოზიციას ტელეფონიდან კი არა, ამ მოწყობილობიდან იღებს.</string>
@@ -621,7 +621,7 @@
     <string name="settings_import_failed">პარამეტრების იმპორტი ჩაიშალა: %1$s</string>
     <string name="settings_imported">პარამეტრები იმპორტირებულია: გამოყენებულია %1$d, გამოტოვებულია %2$d</string>
     <string name="import_settings_discard_pending">სარეზერვო ასლის იმპორტი გააუქმებს თქვენს შეუნახავ ცვლილებებს. გაგრძელდეს?</string>
-    <string name="reset_settings_confirm_message">ყველა პარამეტრი დაუბრუნდება ნაგულისხმევ მნიშვნელობებს. სარეზერვო ასლები და აპის ფაილები არ წაიშლება. გაგრძელდეს?</string>
+    <string name="reset_settings_confirm_message">ყველა პარამეტრი ნაგულისხმევ მნიშვნელობას დაუბრუნდება და პარამეტრების ყველა პროფილი წაიშლება. სარეზერვო ასლები და აპის ფაილები არ წაიშლება. გაგრძელდეს?</string>
     <string name="reset_settings_discard_pending">პარამეტრების გადატვირთვა გააუქმებს თქვენს შეუნახავ ცვლილებებს. გაგრძელდეს?</string>
     <string name="settings_reset">პარამეტრები დაუბრუნდა ნაგულისხმევ მნიშვნელობებს</string>
     <string name="settings_reset_failed">პარამეტრების გადატვირთვა ვერ მოხერხდა: %1$s</string>

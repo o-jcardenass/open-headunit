@@ -181,7 +181,7 @@
     <string name="invalid_bluetooth_address">블루투스 주소가 아닙니다. 0C:32:3A:2D:5D:4A처럼 16진수 두 자리를 여섯 쌍 입력하세요.</string>
     <string name="reset">초기화</string>
     <string name="reset_settings">기본값으로 초기화</string>
-    <string name="reset_settings_confirm">모든 설정을 기본값으로 초기화하시겠습니까? 앱이 재시작됩니다.</string>
+    <string name="reset_settings_confirm">모든 설정을 기본값으로 재설정하고 모든 설정 프로필을 삭제하시겠습니까? 앱이 다시 시작됩니다.</string>
     <string name="reset_settings_description">자동 연결 설정을 포함한 앱 설정을 기본값으로 초기화합니다. 적용 후 앱이 다시 시작됩니다.</string>
     <string name="gps_for_navigation">Android Auto에서 이 기기의 GPS 사용</string>
     <string name="gps_for_navigation_description">Android Auto가 차량 위치를 휴대전화가 아닌 이 기기에서 가져옵니다.</string>
@@ -638,7 +638,7 @@
     <string name="settings_import_failed">설정 가져오기 실패: %1$s</string>
     <string name="settings_imported">설정 가져오기 완료: %1$d개 적용됨, %2$d개 건너뜀</string>
     <string name="import_settings_discard_pending">백업을 가져오면 저장하지 않은 설정 변경 사항이 사라집니다. 계속하시겠습니까?</string>
-    <string name="reset_settings_confirm_message">모든 설정이 기본값으로 초기화됩니다. 백업과 앱 파일은 삭제되지 않습니다. 계속하시겠습니까?</string>
+    <string name="reset_settings_confirm_message">모든 설정이 기본값으로 재설정되고 모든 설정 프로필이 삭제됩니다. 백업과 앱 파일은 삭제되지 않습니다. 계속하시겠습니까?</string>
     <string name="reset_settings_discard_pending">설정을 초기화하면 저장하지 않은 설정 변경 사항이 사라집니다. 계속하시겠습니까?</string>
     <string name="settings_reset">설정을 기본값으로 초기화했습니다.</string>
     <string name="settings_reset_failed">설정 초기화 실패: %1$s</string>

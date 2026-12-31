@@ -965,8 +965,8 @@
     <string name="storage_permission_denied_backup">Toegang tot opslag geweigerd. Downloads kan niet worden gebruikt.</string>
     <string name="reset_settings">Standaard herstellen</string>
     <string name="reset_settings_description">Wist alle configuratie, gegevens uit de cache en automatische verbindingsvoorkeuren. De app wordt opnieuw opgestart om de fabrieksinstellingen toe te passen.</string>
-    <string name="reset_settings_confirm">Weet je zeker dat je alle instellingen wilt terugzetten naar de standaardwaarden? De app wordt opnieuw opgestart.</string>
-    <string name="reset_settings_confirm_message">Hiermee worden alle instellingen teruggezet naar de standaardwaarden. Back-ups en appbestanden worden niet verwijderd. Doorgaan?</string>
+    <string name="reset_settings_confirm">Weet je zeker dat je alle instellingen wilt terugzetten naar de standaardwaarden en alle instellingenprofielen wilt verwijderen? De app wordt opnieuw opgestart.</string>
+    <string name="reset_settings_confirm_message">Alle instellingen worden teruggezet naar de standaardwaarden en alle instellingenprofielen worden verwijderd. Back-ups en app-bestanden worden niet verwijderd. Doorgaan?</string>
     <string name="reset_settings_discard_pending">Het herstellen van de instellingen verwijdert je niet-opgeslagen wijzigingen. Doorgaan?</string>
     <string name="settings_reset">Instellingen teruggezet naar standaardwaarden</string>
     <string name="settings_reset_failed">Herstellen van instellingen mislukt: %1$s</string>

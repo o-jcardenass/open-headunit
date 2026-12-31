@@ -917,8 +917,8 @@
     <string name="storage_permission_denied_backup">A tárhely-engedély megtagadva. A Letöltések mappa nem használható.</string>
     <string name="reset_settings">Alapértékek visszaállítása</string>
     <string name="reset_settings_description">Törli az összes beállítást, gyorsítótárazott adatot és automatikus csatlakozási beállítást. Az alkalmazás újraindul a gyári beállítások alkalmazásához.</string>
-    <string name="reset_settings_confirm">Biztosan visszaállítja az összes beállítást az alapértékekre? Ezzel újraindul az alkalmazás.</string>
-    <string name="reset_settings_confirm_message">Ezzel minden beállítás visszaáll az alapértékre. A mentések és az alkalmazásfájlok nem törlődnek. Folytatja?</string>
+    <string name="reset_settings_confirm">Biztosan visszaállítja az összes beállítást az alapértelmezett értékre, és eltávolítja az összes beállításprofilt? Az alkalmazás újraindul.</string>
+    <string name="reset_settings_confirm_message">Az összes beállítás visszaáll az alapértelmezett értékre, és az összes beállításprofil törlődik. A biztonsági mentések és az alkalmazás fájljai nem törlődnek. Folytatja?</string>
     <string name="reset_settings_discard_pending">A beállítások visszaállításával elveszik a nem mentett módosítások. Folytatja?</string>
     <string name="settings_reset">A beállítások visszaállítva az alapértékekre</string>
     <string name="settings_reset_failed">A beállítások visszaállítása sikertelen: %1$s</string>

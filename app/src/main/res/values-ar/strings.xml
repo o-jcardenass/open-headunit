@@ -965,8 +965,8 @@
     <string name="storage_permission_denied_backup">تم رفض إذن التخزين. تعذر استخدام التنزيلات.</string>
     <string name="reset_settings">استعادة الإعدادات الافتراضية</string>
     <string name="reset_settings_description">يمسح كل الإعدادات والبيانات المخزنة مؤقتًا وتفضيلات الاتصال التلقائي. سيُعاد تشغيل التطبيق لتطبيق الإعدادات الافتراضية.</string>
-    <string name="reset_settings_confirm">هل أنت متأكد من إعادة تعيين كل الإعدادات إلى قيمها الافتراضية؟ سيؤدي ذلك إلى إعادة تشغيل التطبيق.</string>
-    <string name="reset_settings_confirm_message">سيؤدي هذا إلى إعادة تعيين كل الإعدادات إلى قيمها الافتراضية. لن يتم حذف النسخ الاحتياطية أو ملفات التطبيق. هل تريد المتابعة؟</string>
+    <string name="reset_settings_confirm">هل تريد فعلاً إعادة ضبط جميع الإعدادات على قيمها التلقائية وإزالة جميع ملفات تعريف الإعدادات؟ ستتم إعادة تشغيل التطبيق.</string>
+    <string name="reset_settings_confirm_message">ستتم إعادة ضبط جميع الإعدادات على قيمها التلقائية وإزالة جميع ملفات تعريف الإعدادات. لن يتم حذف النسخ الاحتياطية وملفات التطبيق. هل تريد المتابعة؟</string>
     <string name="reset_settings_discard_pending">إعادة تعيين الإعدادات ستُلغي التغييرات غير المحفوظة. هل تريد المتابعة؟</string>
     <string name="settings_reset">تمت إعادة تعيين الإعدادات</string>
     <string name="settings_reset_failed">فشل إعادة تعيين الإعدادات: %1$s</string>

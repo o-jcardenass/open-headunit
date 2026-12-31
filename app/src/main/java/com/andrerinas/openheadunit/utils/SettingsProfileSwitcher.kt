@@ -50,6 +50,40 @@ class SettingsProfileSwitcher(
         return run()
     }
 
+    /** An automation command. [selection] is null for Automatic, else the base or a profile's id. */
+    @MainThread
+    fun pick(selection: String?): Result {
+        val store = settings().profileStore ?: return Result.APPLIED
+        store.update { it.copy(selection = selection) }
+        val choice = readAndDecide(store)
+        // One line for each pick: a change logs its own.
+        if (choice.profileId == store.read().active) {
+            AppLog.i(SettingsProfilePolicy.logLine(nameOf(store, choice.profileId), choice.by))
+        }
+        return switchTo(choice.profileId, Cause.COMMAND, choice.by)
+    }
+
+    /** An import changed the profile list. From any thread. */
+    fun listChanged() {
+        handler.post {
+            val store = settings().profileStore ?: return@post
+            val choice = readAndDecide(store)
+            val state = store.read()
+            if (choice.profileId != state.active || choice.profileId != state.wirelessActive) {
+                switchTo(choice.profileId, Cause.COMMAND, choice.by)
+            } else {
+                // A switch that still waits is for an older list. COMMAND here could lift a user stop.
+                wanted = null
+                saidHeld = false
+            }
+        }
+    }
+
+    private fun readAndDecide(store: SettingsProfileStore): SettingsProfilePolicy.Choice {
+        readLinks(store.read())
+        return decide(store).also(::note)
+    }
+
     /** At service start, before the wireless configuration is built. */
     @MainThread
     fun startPick() {
@@ -246,6 +280,18 @@ class SettingsProfileSwitcher(
     companion object {
         private const val RECHECK_MS = 2_000L
         private const val SEEN_EVERY_MS = 5 * 60 * 1000L
+
+        /** A command with no service: the next start reads it, and the settings in effect move now. */
+        fun pickWithoutService(context: Context, settings: Settings, selection: String?) {
+            val store = settings.profileStore ?: return
+            store.update { it.copy(selection = selection) }
+            val profiles = store.read().profiles
+            val choice = SettingsProfilePolicy.decide(
+                selection, profiles, emptySet(), store.seen(), BootMark.current(context), SystemClock.elapsedRealtime()
+            )
+            SettingsRestoreHandler.applyStartPick(context, settings, choice.profileId)
+            AppLog.i(SettingsProfilePolicy.logLine(profiles.firstOrNull { it.id == choice.profileId }?.name, choice.by))
+        }
 
         /** A trigger event with no service to hear it: only the time is kept, for the next start. */
         fun noteWithoutService(context: Context, settings: Settings, mac: String, connected: Boolean) {

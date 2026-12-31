@@ -106,6 +106,26 @@ class AutomationCommandPolicyTest {
         )
     }
 
+    @Test
+    fun `set profile is a configuring command`() {
+        val byName = mapOf(HeadUnitCommand.EXTRA_PROFILE to " Bike ")
+        assertTrue(single(HeadUnitCommand.ACTION_SET_PROFILE, byName) is AutomationCommandPolicy.Effect.Refuse)
+        fun effect(extras: Map<String, String>) = single(HeadUnitCommand.ACTION_SET_PROFILE, extras, open)
+        assertEquals(AutomationCommandPolicy.Effect.SetProfile(name = "Bike"), effect(byName))
+        assertEquals(AutomationCommandPolicy.Effect.SetProfile(), effect(mapOf(HeadUnitCommand.EXTRA_STATE to "base")))
+        assertEquals(
+            AutomationCommandPolicy.Effect.SetProfile(automatic = true),
+            effect(mapOf(HeadUnitCommand.EXTRA_STATE to "Automatic"))
+        )
+        // A profile may be called "base": the name and the two states never share an extra.
+        assertEquals(
+            AutomationCommandPolicy.Effect.SetProfile(name = "base"),
+            effect(mapOf(HeadUnitCommand.EXTRA_PROFILE to "base"))
+        )
+        assertTrue(effect(emptyMap()) is AutomationCommandPolicy.Effect.Refuse)
+        assertTrue(effect(mapOf(HeadUnitCommand.EXTRA_STATE to "night")) is AutomationCommandPolicy.Effect.Refuse)
+    }
+
     // --- relays ---------------------------------------------------------------------------------
 
     /**

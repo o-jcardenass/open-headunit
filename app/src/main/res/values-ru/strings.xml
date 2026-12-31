@@ -995,8 +995,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="storage_permission_denied_backup">В доступе к хранилищу отказано. Не удалось использовать Загрузки.</string>
     <string name="reset_settings">Сбросить настройки</string>
     <string name="reset_settings_description">Очищает все настройки, кэшированные данные и параметры автоподключения. Приложение перезапустится, чтобы применить заводские значения.</string>
-    <string name="reset_settings_confirm">Вы уверены, что хотите сбросить все настройки до значений по умолчанию? Приложение будет перезапущено.</string>
-    <string name="reset_settings_confirm_message">Все настройки будут сброшены до значений по умолчанию. Резервные копии и файлы приложения не будут удалены. Продолжить?</string>
+    <string name="reset_settings_confirm">Сбросить все настройки до значений по умолчанию и удалить все профили настроек? Приложение перезапустится.</string>
+    <string name="reset_settings_confirm_message">Все настройки будут сброшены до значений по умолчанию, а все профили настроек удалены. Резервные копии и файлы приложения не будут удалены. Продолжить?</string>
     <string name="reset_settings_discard_pending">Сброс настроек отменит несохранённые изменения. Продолжить?</string>
     <string name="settings_reset">Настройки сброшены до значений по умолчанию</string>
     <string name="settings_reset_failed">Не удалось сбросить настройки: %1$s</string>

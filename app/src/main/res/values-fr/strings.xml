@@ -381,7 +381,7 @@
     <string name="invalid_bluetooth_address">Ce n\'est pas une adresse Bluetooth. Saisissez six paires de chiffres hexadécimaux, par exemple 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">Réinitialiser</string>
     <string name="reset_settings">Rétablir les valeurs par défaut</string>
-    <string name="reset_settings_confirm">Voulez-vous vraiment rétablir tous les paramètres par défaut ? L\'application va redémarrer.</string>
+    <string name="reset_settings_confirm">Voulez-vous vraiment réinitialiser tous les paramètres à leurs valeurs par défaut et supprimer tous les profils de paramètres ? L\'application redémarrera.</string>
     <string name="reset_settings_description">Efface toute la configuration, les données mises en cache et les préférences d\'auto-connexion. L\'application redémarrera pour appliquer les paramètres d\'usine.</string>
     <string name="gps_for_navigation">Utiliser le GPS de cet appareil dans Android Auto</string>
     <string name="gps_for_navigation_description">La position envoyée à Android Auto vient de cet appareil, pas du téléphone.</string>
@@ -897,7 +897,7 @@
     <string name="settings_import_failed">Échec de l\'importation des paramètres : %1$s</string>
     <string name="settings_imported">Paramètres importés : %1$d appliqués, %2$d ignorés</string>
     <string name="import_settings_discard_pending">L\'importation d\'une sauvegarde annulera vos modifications de paramètres non enregistrées. Continuer ?</string>
-    <string name="reset_settings_confirm_message">Cela réinitialisera tous les paramètres à leurs valeurs par défaut. Les sauvegardes et les fichiers de l\'application ne seront pas supprimés. Continuer ?</string>
+    <string name="reset_settings_confirm_message">Tous les paramètres seront réinitialisés à leurs valeurs par défaut et tous les profils de paramètres seront supprimés. Les sauvegardes et les fichiers de l\'application ne seront pas supprimés. Continuer ?</string>
     <string name="reset_settings_discard_pending">La réinitialisation annulera vos modifications de paramètres non enregistrées. Continuer ?</string>
     <string name="settings_reset">Paramètres réinitialisés</string>
     <string name="settings_reset_failed">Échec de la réinitialisation des paramètres : %1$s</string>

@@ -7,10 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import com.andrerinas.openheadunit.app.AutoStartReceiver
+import com.andrerinas.openheadunit.automation.AutomationCommandPolicy
+import com.andrerinas.openheadunit.automation.AutomationEffectRunner
 import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
 import com.andrerinas.openheadunit.connection.wifi.BringUpRefusal
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Phase
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -181,6 +184,46 @@ class SettingsProfileSwitcherTest {
         switcher.close()
     }
 
+    private fun command(state: String? = null, profile: String? = null): String {
+        val reply = JSONObject()
+        val effect = AutomationCommandPolicy.Effect.SetProfile(profile, state == "automatic")
+        AutomationEffectRunner.setProfile(context, settings, effect, reply)
+        return reply.optString("profile", reply.optString("error"))
+    }
+
+    @Test fun `a command with no service picks by name, the base or Automatic`() {
+        addProfile()
+        assertEquals("applied", command(profile = "motorcycle"))
+        assertEquals("m", active())
+        assertEquals("m", settings.profileStore!!.read().selection)
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=hand"))
+
+        assertEquals("applied", command())
+        assertEquals(null, active())
+        assertEquals(SettingsProfilePolicy.BASE, settings.profileStore!!.read().selection)
+
+        assertEquals("applied", command(state = "automatic"))
+        assertEquals(null, settings.profileStore!!.read().selection)
+        assertEquals("no profile named Boat", command(profile = "Boat"))
+    }
+
+    @Test fun `a pick waits for the settings screen and a changed list is decided again`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        target.settingsScreenHolds = true
+        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.pick("m"))
+        assertEquals(null, active())
+        target.settingsScreenHolds = false
+        switcher.recheck()
+        assertEquals("m", active())
+
+        settings.profileStore!!.update { it.copy(selection = null) }
+        switcher.listChanged()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(null, active())
+        switcher.close()
+    }
+
     private fun wirelessOwner() = settings.profileStore!!.read().wirelessActive
     private fun names() = settings.profileStore!!.read().profiles.map { it.name }
 
@@ -276,6 +319,59 @@ class SettingsProfileSwitcherTest {
         assertEquals("m", active())
         assertEquals("m", wirelessOwner())
         assertEquals(1, logged("SettingsProfile: active=Motorcycle by=connected"))
+        switcher.close()
+    }
+
+    private val otherMac = "AA:BB:CC:DD:EE:02"
+
+    /** B above A: A is connected and active, then B connects under the settings screen and waits. */
+    private fun waitingForB(aValues: Map<String, Any?> = emptyMap(), phase: Phase = Phase.LIVE): SettingsProfileSwitcher {
+        settings.addProfiles(
+            listOf(
+                SettingsProfile("b", "Boat", mapOf("video-codec" to "H.265"), setOf(otherMac)),
+                SettingsProfile("a", "Auto", aValues, setOf(mac)),
+            )
+        )
+        val switcher = switcher()
+        switcher.startPick()
+        target.phase = phase
+        switcher.onLink(mac, connected = true)
+        assertEquals("a", active())
+        target.calls.clear()
+        target.settingsScreenHolds = true
+        switcher.onLink(otherMac, connected = true)
+        assertEquals("a", active())
+        return switcher
+    }
+
+    private fun assertClosingTheScreenKeepsA(switcher: SettingsProfileSwitcher) {
+        shadowOf(Looper.getMainLooper()).idle()
+        target.settingsScreenHolds = false
+        switcher.recheck()
+        assertEquals("a", active())
+        assertEquals("a", wirelessOwner())
+        assertEquals(emptyList<String>(), target.calls)
+        switcher.close()
+    }
+
+    @Test fun `moving the active profile up cancels a switch that waits`() {
+        val switcher = waitingForB()
+        settings.profileStore!!.update { it.move("a", 0) }
+        switcher.listChanged()
+        assertClosingTheScreenKeepsA(switcher)
+    }
+
+    @Test fun `a cancelled switch leaves the restart that a done switch still owes`() {
+        val switcher = waitingForB(mapOf("video-codec" to "VP9"), Phase.CONNECTED)
+        target.phase = Phase.LIVE
+        switcher.recheck()
+        assertEquals(emptyList<Boolean>(), target.freshRoutes)
+        settings.profileStore!!.update { it.move("a", 0) }
+        switcher.listChanged()
+        shadowOf(Looper.getMainLooper()).idle()
+        idle(1)
+        assertEquals(listOf(false), target.freshRoutes)
+        assertEquals("a", active())
         switcher.close()
     }
 }

@@ -939,8 +939,8 @@
     <string name="storage_permission_denied_backup">Depolama izni reddedildi. İndirilenler kullanılamadı.</string>
     <string name="reset_settings">Varsayılanlara Sıfırla</string>
     <string name="reset_settings_description">Tüm yapılandırmayı, önbelleğe alınmış verileri ve otomatik bağlantı tercihlerini temizler. Fabrika ayarlarını uygulamak için uygulama yeniden başlayacak.</string>
-    <string name="reset_settings_confirm">Tüm ayarları varsayılan değerlere sıfırlamak istediğinizden emin misiniz? Uygulama yeniden başlatılacak.</string>
-    <string name="reset_settings_confirm_message">Tüm ayarlar varsayılan değerlere sıfırlanacak. Yedekler ve uygulama dosyaları silinmeyecek. Devam edilsin mi?</string>
+    <string name="reset_settings_confirm">Tüm ayarları varsayılan değerlerine sıfırlamak ve tüm ayar profillerini kaldırmak istediğinizden emin misiniz? Uygulama yeniden başlatılacak.</string>
+    <string name="reset_settings_confirm_message">Tüm ayarlar varsayılan değerlerine sıfırlanacak ve tüm ayar profilleri kaldırılacak. Yedekler ve uygulama dosyaları silinmeyecek. Devam edilsin mi?</string>
     <string name="reset_settings_discard_pending">Ayarları sıfırlamak kaydedilmemiş değişiklikleri silecek. Devam edilsin mi?</string>
     <string name="settings_reset">Ayarlar varsayılanlara sıfırlandı</string>
     <string name="settings_reset_failed">Ayarlar sıfırlanamadı: %1$s</string>

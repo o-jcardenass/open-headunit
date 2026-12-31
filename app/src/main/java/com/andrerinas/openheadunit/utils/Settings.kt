@@ -570,10 +570,10 @@ class Settings(private val context: Context) {
         get() = profileStore?.let { SettingsProfilePolicy.variesNetwork(it.read().profiles) } ?: false
 
     /** The only way to add profiles, so no old key is left to migrate over a value of one. */
-    fun addProfiles(added: List<SettingsProfile>) {
+    fun addProfiles(added: List<SettingsProfile>, replace: Boolean = false) {
         // Each of these getters migrates an old key on its first read.
         fullscreenMode; wifiDirectBand; fiveGhzChannel; wifiConnectionMode; keyBindings
-        profileStore?.update { it.add(added) }
+        profileStore?.update { if (replace) it.replaceWith(added) else it.add(added) }
     }
 
     var exporterLogLevel: LogExporter.LogLevel
@@ -2339,6 +2339,7 @@ class Settings(private val context: Context) {
 
     @SuppressLint("ApplySharedPref")
     fun reset() {
+        profileStore?.update { SettingsProfiles() }
         prefs.edit().clear().commit()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             syncAutoStartOnBootToDeviceStorage(context, false)

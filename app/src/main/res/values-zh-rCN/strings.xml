@@ -965,8 +965,8 @@
     <string name="storage_permission_denied_backup">存储权限被拒绝，无法使用“下载”文件夹。</string>
     <string name="reset_settings">恢复默认设置</string>
     <string name="reset_settings_description">清除所有配置、缓存数据和自动连接偏好设置。应用将重启并恢复出厂默认值。</string>
-    <string name="reset_settings_confirm">确定要将所有设置恢复为默认值吗？这将重启应用。</string>
-    <string name="reset_settings_confirm_message">此操作会将所有设置重置为默认值。备份和应用文件不会被删除。要继续吗？</string>
+    <string name="reset_settings_confirm">确定要将所有设置重置为默认值并移除所有设置配置文件吗？应用将重启。</string>
+    <string name="reset_settings_confirm_message">所有设置都将重置为默认值，所有设置配置文件都将被移除。备份和应用文件不会被删除。要继续吗？</string>
     <string name="reset_settings_discard_pending">重置设置会丢弃尚未保存的更改。要继续吗？</string>
     <string name="settings_reset">设置已重置为默认值</string>
     <string name="settings_reset_failed">重置设置失败：%1$s</string>

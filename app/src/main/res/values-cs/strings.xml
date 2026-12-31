@@ -965,8 +965,8 @@
     <string name="storage_permission_denied_backup">Přístup k úložišti byl zamítnut. Složku Stažené soubory nelze použít.</string>
     <string name="reset_settings">Obnovit výchozí nastavení</string>
     <string name="reset_settings_description">Vymaže veškeré nastavení, dočasná data a předvolby automatického připojení. Aplikace se restartuje, aby se použily výchozí hodnoty.</string>
-    <string name="reset_settings_confirm">Opravdu chcete obnovit všechna nastavení na výchozí hodnoty? Tím se aplikace restartuje.</string>
-    <string name="reset_settings_confirm_message">Tím se obnoví všechna nastavení na výchozí hodnoty. Zálohy a soubory aplikace nebudou smazány. Pokračovat?</string>
+    <string name="reset_settings_confirm">Opravdu chcete obnovit výchozí hodnoty všech nastavení a odstranit všechny profily nastavení? Aplikace se restartuje.</string>
+    <string name="reset_settings_confirm_message">Všechna nastavení se obnoví na výchozí hodnoty a všechny profily nastavení se odstraní. Zálohy a soubory aplikace se nesmažou. Chcete pokračovat?</string>
     <string name="reset_settings_discard_pending">Obnovení nastavení zahodí neuložené změny. Pokračovat?</string>
     <string name="settings_reset">Nastavení obnoveno na výchozí</string>
     <string name="settings_reset_failed">Obnovení nastavení selhalo: %1$s</string>

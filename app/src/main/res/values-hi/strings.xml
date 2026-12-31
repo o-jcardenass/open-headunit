@@ -423,7 +423,7 @@
     <string name="invalid_bluetooth_address">यह ब्लूटूथ पता नहीं है। हेक्स अंकों के छह जोड़े डालें, जैसे 0C:32:3A:2D:5D:4A।</string>
     <string name="reset">रीसेट</string>
     <string name="reset_settings">डिफ़ॉल्ट पर रीसेट करें</string>
-    <string name="reset_settings_confirm">क्या आप सभी सेटिंग्स को डिफ़ॉल्ट पर रीसेट करना चाहते हैं? इससे ऐप रीस्टार्ट हो जाएगा।</string>
+    <string name="reset_settings_confirm">क्या आप वाकई सभी सेटिंग को उनकी डिफ़ॉल्ट वैल्यू पर रीसेट करना और सभी सेटिंग प्रोफ़ाइलें हटाना चाहते हैं? इससे ऐप्लिकेशन रीस्टार्ट होगा.</string>
     <string name="reset_settings_description">सभी कॉन्फ़िगरेशन, कैश डेटा और ऑटो-कनेक्ट की पसंद मिटा देता है। फ़ैक्टरी डिफ़ॉल्ट लागू करने के लिए ऐप रीस्टार्ट होगा।</string>
     <string name="gps_for_navigation">Android Auto में इस यूनिट के GPS का उपयोग करें</string>
     <string name="gps_for_navigation_description">Android Auto कार की लोकेशन फ़ोन से नहीं, इस यूनिट से लेता है।</string>
@@ -1079,7 +1079,7 @@
     <string name="settings_import_failed">सेटिंग्स आयात विफल: %1$s</string>
     <string name="settings_imported">सेटिंग्स आयात की गईं: %1$d लागू, %2$d छोड़ी गईं</string>
     <string name="import_settings_discard_pending">बैकअप इंपोर्ट करने पर सेव नहीं किए गए बदलाव हट जाएंगे। जारी रखें?</string>
-    <string name="reset_settings_confirm_message">यह सभी सेटिंग्स को उनके डिफ़ॉल्ट मानों पर रीसेट कर देगा। बैकअप और ऐप फ़ाइलें नहीं हटेंगी। जारी रखें?</string>
+    <string name="reset_settings_confirm_message">इससे सभी सेटिंग अपनी डिफ़ॉल्ट वैल्यू पर रीसेट हो जाएंगी और सभी सेटिंग प्रोफ़ाइलें हट जाएंगी. बैक अप और ऐप्लिकेशन की फ़ाइलें नहीं मिटाई जाएंगी. जारी रखना है?</string>
     <string name="reset_settings_discard_pending">सेटिंग रीसेट करने पर सेव नहीं किए गए बदलाव हट जाएंगे। जारी रखें?</string>
     <string name="settings_reset">सेटिंग्स डिफ़ॉल्ट पर रीसेट</string>
     <string name="settings_reset_failed">सेटिंग्स रीसेट विफल: %1$s</string>

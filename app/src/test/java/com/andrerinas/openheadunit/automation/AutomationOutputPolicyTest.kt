@@ -1,9 +1,18 @@
 package com.andrerinas.openheadunit.automation
 
+import android.app.Application
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [28])
 class AutomationOutputPolicyTest {
 
     private val roots = listOf("/storage/emulated/0/Android/data/pkg/files", "/storage/emulated/0/Download")
@@ -111,5 +120,30 @@ class AutomationOutputPolicyTest {
         assertFalse(
             AutomationOutputPolicy.mayWriteTo("/sdcard/Download/x.json", listOf("/storage/emulated/0/Download"), null)
         )
+    }
+
+    @Test
+    fun `the profiles block is redacted and says what it withheld`() {
+        val values = JSONObject().put("hotspot-ssid", "car").put("mic-preferred-device", "AA:00").put("fps-limit", 30)
+        val exported = JSONObject()
+            .put("settings", JSONObject().put("static-bssid", "02:00").put("fps-limit", 60))
+            .put(
+                "profiles", JSONArray()
+                    .put(JSONObject().put("name", "Bike").put("settings", values).put("triggers", JSONArray(listOf("AA:00"))))
+                    .put(JSONObject().put("name", "Car").put("settings", JSONObject()).put("triggers", JSONArray()))
+            )
+
+        assertEquals(4, AutomationOutputPolicy.redact(exported))
+
+        assertEquals("""{"fps-limit":60}""", exported.getJSONObject("settings").toString())
+        val bike = exported.getJSONArray("profiles").getJSONObject(0)
+        assertEquals("""{"fps-limit":30}""", bike.getJSONObject("settings").toString())
+        assertFalse(bike.has("triggers"))
+        val withheld = bike.getJSONArray("withheld")
+        assertEquals(
+            setOf("hotspot-ssid", "mic-preferred-device", "triggers"),
+            (0 until withheld.length()).map(withheld::getString).toSet()
+        )
+        assertEquals(0, exported.getJSONArray("profiles").getJSONObject(1).getJSONArray("withheld").length())
     }
 }

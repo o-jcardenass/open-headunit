@@ -1000,8 +1000,8 @@
     <string name="storage_permission_denied_backup">Permissão de armazenamento negada. Não foi possível usar Downloads.</string>
     <string name="reset_settings">Restaurar padrões</string>
     <string name="reset_settings_description">Limpa toda a configuração, dados em cache e preferências de conexão automática. O app será reiniciado para aplicar os valores padrão.</string>
-    <string name="reset_settings_confirm">Tem certeza de que deseja redefinir todas as configurações para os valores padrão? Isso reiniciará o app.</string>
-    <string name="reset_settings_confirm_message">Isso redefinirá todas as configurações para os valores padrão. Backups e arquivos do app não serão excluídos. Continuar?</string>
+    <string name="reset_settings_confirm">Tem certeza de que quer redefinir todas as configurações para os valores padrão e remover todos os perfis de configurações? O app será reiniciado.</string>
+    <string name="reset_settings_confirm_message">Todas as configurações serão redefinidas para os valores padrão e todos os perfis de configurações serão removidos. Os backups e os arquivos do app não serão excluídos. Continuar?</string>
     <string name="reset_settings_discard_pending">Redefinir as configurações descartará suas alterações não salvas. Continuar?</string>
     <string name="settings_reset">Configurações redefinidas para os padrões</string>
     <string name="settings_reset_failed">Falha ao redefinir configurações: %1$s</string>

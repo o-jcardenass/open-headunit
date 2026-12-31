@@ -966,8 +966,8 @@
     <string name="storage_permission_denied_backup">Odmowa dostępu do pamięci. Nie można użyć folderu Pobrane.</string>
     <string name="reset_settings">Przywróć domyślne</string>
     <string name="reset_settings_description">Czyści całą konfigurację, dane z pamięci podręcznej i preferencje automatycznego łączenia. Aplikacja zostanie ponownie uruchomiona, aby zastosować ustawienia fabryczne.</string>
-    <string name="reset_settings_confirm">Czy na pewno chcesz przywrócić wszystkie ustawienia do wartości domyślnych? Aplikacja zostanie ponownie uruchomiona.</string>
-    <string name="reset_settings_confirm_message">Wszystkie ustawienia zostaną przywrócone do wartości domyślnych. Kopie zapasowe i pliki aplikacji nie zostaną usunięte. Kontynuować?</string>
+    <string name="reset_settings_confirm">Czy na pewno chcesz przywrócić domyślne wartości wszystkich ustawień i usunąć wszystkie profile ustawień? Aplikacja zostanie uruchomiona ponownie.</string>
+    <string name="reset_settings_confirm_message">Wszystkie ustawienia zostaną przywrócone do wartości domyślnych, a wszystkie profile ustawień zostaną usunięte. Kopie zapasowe i pliki aplikacji nie zostaną usunięte. Kontynuować?</string>
     <string name="reset_settings_discard_pending">Przywrócenie ustawień spowoduje odrzucenie niezapisanych zmian. Kontynuować?</string>
     <string name="settings_reset">Przywrócono domyślne ustawienia</string>
     <string name="settings_reset_failed">Przywracanie ustawień nie powiodło się: %1$s</string>

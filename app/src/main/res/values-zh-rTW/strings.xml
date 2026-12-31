@@ -965,8 +965,8 @@
     <string name="storage_permission_denied_backup">儲存權限被拒絕。無法使用下載資料夾。</string>
     <string name="reset_settings">重設為預設值</string>
     <string name="reset_settings_description">清除所有設定、快取資料與自動連線偏好設定。應用程式會重新啟動並套用原廠預設值。</string>
-    <string name="reset_settings_confirm">確定要將所有設定重設為預設值嗎？這會重新啟動應用程式。</string>
-    <string name="reset_settings_confirm_message">所有設定都會重設為預設值。備份和應用程式檔案不會被刪除。要繼續嗎？</string>
+    <string name="reset_settings_confirm">確定要將所有設定重設為預設值，並移除所有設定檔嗎？應用程式將重新啟動。</string>
+    <string name="reset_settings_confirm_message">所有設定都會重設為預設值，所有設定檔也會移除。備份和應用程式檔案不會刪除。要繼續嗎？</string>
     <string name="reset_settings_discard_pending">重設設定將會放棄未儲存的變更。要繼續嗎？</string>
     <string name="settings_reset">設定已重設為預設值</string>
     <string name="settings_reset_failed">設定重設失敗：%1$s</string>

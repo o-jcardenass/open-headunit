@@ -482,7 +482,7 @@
     <string name="invalid_bluetooth_address">That is not a Bluetooth address. Enter six pairs of hex digits, like 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">Reset</string>
     <string name="reset_settings">Reset to Defaults</string>
-    <string name="reset_settings_confirm">Are you sure you want to reset all settings to their default values? This will restart the app.</string>
+    <string name="reset_settings_confirm">Are you sure you want to reset all settings to their default values and remove all settings profiles? This will restart the app.</string>
     <string name="reset_settings_description">Clears all configuration, cached data and auto-connect preferences. The app will restart to apply the factory defaults.</string>
     <string name="gps_for_navigation">Use this unit\'s GPS in Android Auto</string>
     <string name="gps_for_navigation_description">Android Auto takes the car\'s position from this unit, not from the phone.</string>
@@ -1228,7 +1228,7 @@
     <string name="settings_import_failed">Settings import failed: %1$s</string>
     <string name="settings_imported">Settings imported: %1$d applied, %2$d skipped</string>
     <string name="import_settings_discard_pending">Importing a backup will discard your unsaved settings changes. Continue?</string>
-    <string name="reset_settings_confirm_message">This will reset all settings to their default values. Backups and app files will not be deleted. Continue?</string>
+    <string name="reset_settings_confirm_message">This will reset all settings to their default values and remove all settings profiles. Backups and app files will not be deleted. Continue?</string>
     <string name="reset_settings_discard_pending">Resetting settings will discard your unsaved settings changes. Continue?</string>
     <string name="settings_reset">Settings reset to defaults</string>
     <string name="settings_reset_failed">Settings reset failed: %1$s</string>

@@ -59,6 +59,17 @@ data class SettingsProfiles(
     fun change(id: String, how: (SettingsProfile) -> SettingsProfile): SettingsProfiles =
         copy(profiles = profiles.map { if (it.id == id) how(it) else it })
 
+    /** [added] becomes the list. A pick or an owner that is no longer on it goes. */
+    fun replaceWith(added: List<SettingsProfile>): SettingsProfiles {
+        val next = copy(profiles = emptyList()).add(added)
+        val ids = next.profiles.map { it.id }.toSet()
+        return next.copy(
+            active = active?.takeIf { it in ids },
+            wirelessActive = wirelessActive?.takeIf { it in ids },
+            selection = selection?.takeIf { it == SettingsProfilePolicy.BASE || it in ids },
+        )
+    }
+
     /** The list order is the trigger priority. */
     fun move(id: String, to: Int): SettingsProfiles {
         val moved = profiles.firstOrNull { it.id == id } ?: return this
@@ -146,13 +157,17 @@ class SettingsProfileStore(context: Context, private val base: SharedPreferences
 
     /** Every writer goes through here, so two threads never lose each other's change. */
     fun update(change: (SettingsProfiles) -> SettingsProfiles) {
+        var dropsActive = false
         val keys = synchronized(LOCK) {
             val before = read()
             val after = change(before)
             if (after == before) return
+            // A reset or an import takes the active profile with no switch to log it.
+            dropsActive = before.active != null && after.profiles.none { it.id == before.active }
             file?.edit()?.putString(KEY_STATE, after.toJson())?.apply()
             changedKeys(before, after)
         }
+        if (dropsActive) AppLog.i(SettingsProfilePolicy.logLine(null, SettingsProfilePolicy.By.NONE))
         notifyChanged(keys)
     }
 

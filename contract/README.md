@@ -81,7 +81,8 @@ unaffected.
 |---|---|---|
 | `ACTION_SET_SETTINGS` | `json` or `path` | Applies a settings backup. Same format the in-app export writes. |
 | `ACTION_GET_SETTINGS` | `path` (optional) | Replies with the settings, or writes them to `path`. Credential-bearing keys are withheld; see below. |
-| `ACTION_RESET_SETTINGS` | | Back to defaults. |
+| `ACTION_RESET_SETTINGS` | | Back to defaults. Removes all settings profiles. |
+| `ACTION_SET_PROFILE` | `profile` = a name, or `state` = `base`/`automatic` | Picks a settings profile. The reply's `profile` is `applied` or `pending`; an unknown name is an error. |
 | `ACTION_SET_LOG_LEVEL` | `level` = `verbose`/`debug`/`info`/`warn`/`error`/`silent` | |
 | `ACTION_START_LOG_CAPTURE` | | |
 | `ACTION_STOP_LOG_CAPTURE` | | |
@@ -92,10 +93,13 @@ unaffected.
 Two limits apply even with the switch on, because it is one switch that stays on after the round
 that needed it, and any app on the device can send these:
 
+- **An import writes the base settings.** The reply lists as `shadowed` each imported key that the
+  active profile holds.
 - **An export withholds credentials.** `hotspot-password`, `hotspot-ssid`, `auto-start-wifi-ssid`,
   `auto-start-bt-macs`, `auto-start-bt-name` and `static-bssid` are removed, and the reply carries
   `withheld` with the count so a partial export is not mistaken for unset values. Reading those
-  needs a shell and `settings.xml`.
+  needs a shell and `settings.xml`. The `profiles` block loses the same keys and the trigger
+  addresses, and each profile names them in its own `withheld` list.
 - **`path` must be somewhere collectable.** Writes are allowed into the app's external files
   directory and the public Downloads directory only. The write runs with the app's own privileges,
   so an unconstrained path would let a caller put chosen bytes into the app's private storage.

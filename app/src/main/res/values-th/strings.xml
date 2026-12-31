@@ -423,7 +423,7 @@
     <string name="invalid_bluetooth_address">ที่อยู่บลูทูธไม่ถูกต้อง ป้อนเลขฐานสิบหก 6 คู่ เช่น 0C:32:3A:2D:5D:4A</string>
     <string name="reset">รีเซ็ต</string>
     <string name="reset_settings">รีเซ็ตเป็นค่าเริ่มต้น</string>
-    <string name="reset_settings_confirm">คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น? การดำเนินการนี้จะรีสตาร์ทแอป</string>
+    <string name="reset_settings_confirm">คุณแน่ใจไหมว่าต้องการรีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้นและนำโปรไฟล์การตั้งค่าทั้งหมดออก แอปจะรีสตาร์ท</string>
     <string name="reset_settings_description">ล้างการกำหนดค่า ข้อมูลแคช และการตั้งค่าเชื่อมต่ออัตโนมัติทั้งหมด แอปจะรีสตาร์ทเพื่อใช้ค่าเริ่มต้นจากโรงงาน</string>
     <string name="gps_for_navigation">ใช้ GPS ของอุปกรณ์นี้ใน Android Auto</string>
     <string name="gps_for_navigation_description">Android Auto รับตำแหน่งรถจากอุปกรณ์นี้ ไม่ใช่จากโทรศัพท์</string>
@@ -1081,7 +1081,7 @@
     <string name="settings_import_failed">การนำเข้าการตั้งค่าล้มเหลว: %1$s</string>
     <string name="settings_imported">นำเข้าการตั้งค่าแล้ว: นำไปใช้ %1$d รายการ, ข้าม %2$d รายการ</string>
     <string name="import_settings_discard_pending">การนำเข้าข้อมูลสำรองจะละทิ้งการเปลี่ยนแปลงการตั้งค่าที่ยังไม่ได้บันทึก ดำเนินการต่อหรือไม่?</string>
-    <string name="reset_settings_confirm_message">การดำเนินการนี้จะรีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น ข้อมูลสำรองและไฟล์ของแอปจะไม่ถูกลบ ดำเนินการต่อหรือไม่?</string>
+    <string name="reset_settings_confirm_message">ระบบจะรีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้นและนำโปรไฟล์การตั้งค่าทั้งหมดออก แต่จะไม่ลบข้อมูลสำรองและไฟล์ของแอป ต้องการดำเนินการต่อไหม</string>
     <string name="reset_settings_discard_pending">การรีเซ็ตจะละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ดำเนินการต่อหรือไม่?</string>
     <string name="settings_reset">รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้นแล้ว</string>
     <string name="settings_reset_failed">การรีเซ็ตการตั้งค่าล้มเหลว: %1$s</string>

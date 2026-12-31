@@ -966,8 +966,8 @@
     <string name="storage_permission_denied_backup">Permisiunea de stocare a fost refuzată. Descărcările nu au putut fi utilizate.</string>
     <string name="reset_settings">Restabilește valorile implicite</string>
     <string name="reset_settings_description">Șterge toate configurațiile, datele din cache și preferințele de conectare automată. Aplicația va reporni pentru a aplica valorile implicite.</string>
-    <string name="reset_settings_confirm">Sigur vrei să resetezi toate setările la valorile implicite? Aplicația va reporni.</string>
-    <string name="reset_settings_confirm_message">Toate setările vor fi resetate la valorile implicite. Copiile de rezervă și fișierele aplicației nu vor fi șterse. Vrei să continui?</string>
+    <string name="reset_settings_confirm">Sigur vrei să resetezi toate setările la valorile prestabilite și să elimini toate profilurile de setări? Aplicația va reporni.</string>
+    <string name="reset_settings_confirm_message">Toate setările vor fi resetate la valorile prestabilite și toate profilurile de setări vor fi eliminate. Copiile de rezervă și fișierele aplicației nu vor fi șterse. Continui?</string>
     <string name="reset_settings_discard_pending">Resetarea setărilor va anula modificările nesalvate. Vrei să continui?</string>
     <string name="settings_reset">Setări resetate la valorile implicite</string>
     <string name="settings_reset_failed">Resetarea setărilor a eșuat: %1$s</string>

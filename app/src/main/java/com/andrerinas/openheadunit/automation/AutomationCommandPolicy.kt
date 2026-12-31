@@ -39,6 +39,8 @@ object AutomationCommandPolicy {
         data class ImportSettings(val json: String?, val path: String?) : Effect
         data class ExportSettings(val path: String?) : Effect
         object ResetSettings : Effect
+        /** A profile by [name]. With no name: Automatic, or else the base. */
+        data class SetProfile(val name: String? = null, val automatic: Boolean = false) : Effect
         object TurnScreenOff : Effect
 
         data class SetLogLevel(val level: String) : Effect
@@ -69,6 +71,7 @@ object AutomationCommandPolicy {
         HeadUnitCommand.ACTION_SET_SETTINGS,
         HeadUnitCommand.ACTION_GET_SETTINGS,
         HeadUnitCommand.ACTION_RESET_SETTINGS,
+        HeadUnitCommand.ACTION_SET_PROFILE,
         HeadUnitCommand.ACTION_SET_LOG_LEVEL,
         HeadUnitCommand.ACTION_START_LOG_CAPTURE,
         HeadUnitCommand.ACTION_STOP_LOG_CAPTURE,
@@ -147,6 +150,7 @@ object AutomationCommandPolicy {
             HeadUnitCommand.ACTION_GET_SETTINGS ->
                 listOf(Effect.ExportSettings(extras.string(HeadUnitCommand.EXTRA_PATH)))
             HeadUnitCommand.ACTION_RESET_SETTINGS -> listOf(Effect.ResetSettings)
+            HeadUnitCommand.ACTION_SET_PROFILE -> profile(extras)
             HeadUnitCommand.ACTION_SET_LOG_LEVEL -> logLevel(extras)
             HeadUnitCommand.ACTION_START_LOG_CAPTURE -> listOf(Effect.StartLogCapture)
             HeadUnitCommand.ACTION_STOP_LOG_CAPTURE -> listOf(Effect.StopLogCapture)
@@ -200,6 +204,17 @@ object AutomationCommandPolicy {
             return listOf(Effect.Refuse("level must be one of ${LOG_LEVELS.joinToString("/")}"))
         }
         return listOf(Effect.SetLogLevel(level!!))
+    }
+
+    /** A name and the two states use different extras, so a profile may have any name. */
+    private fun profile(extras: Extras): List<Effect> {
+        val name = extras.string(HeadUnitCommand.EXTRA_PROFILE)?.trim()
+        if (!name.isNullOrEmpty()) return listOf(Effect.SetProfile(name))
+        return when (extras.string(HeadUnitCommand.EXTRA_STATE)?.lowercase()) {
+            "base" -> listOf(Effect.SetProfile())
+            "automatic" -> listOf(Effect.SetProfile(automatic = true))
+            else -> listOf(Effect.Refuse("profile, or state base/automatic, is required"))
+        }
     }
 
     private fun settingsImport(extras: Extras): List<Effect> {

@@ -424,7 +424,7 @@
     <string name="invalid_bluetooth_address">Esse não é um endereço Bluetooth válido. Introduza seis pares de dígitos hexadecimais, como 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">Repor</string>
     <string name="reset_settings">Repor predefinições</string>
-    <string name="reset_settings_confirm">Tem a certeza de que pretende repor todas as definições para os valores predefinidos? A aplicação será reiniciada.</string>
+    <string name="reset_settings_confirm">Tem a certeza de que pretende repor todas as definições para os valores predefinidos e remover todos os perfis de definições? A app vai ser reiniciada.</string>
     <string name="reset_settings_description">Apaga todas as definições, os dados em cache e as preferências de ligação automática. A aplicação será reiniciada para aplicar as predefinições de fábrica.</string>
     <string name="gps_for_navigation">Utilizar o GPS desta unidade no Android Auto</string>
     <string name="gps_for_navigation_description">O Android Auto obtém a posição do carro desta unidade, não do telemóvel.</string>
@@ -1081,7 +1081,7 @@
     <string name="settings_import_failed">Falha ao importar definições: %1$s</string>
     <string name="settings_imported">Definições importadas: %1$d aplicadas, %2$d ignoradas</string>
     <string name="import_settings_discard_pending">Importar uma cópia de segurança descartará as suas alterações não guardadas. Continuar?</string>
-    <string name="reset_settings_confirm_message">Isto repõe todas as definições para os valores predefinidos. As cópias de segurança e os ficheiros da aplicação não são eliminados. Continuar?</string>
+    <string name="reset_settings_confirm_message">Todas as definições vão ser repostas para os valores predefinidos e todos os perfis de definições vão ser removidos. As cópias de segurança e os ficheiros da app não vão ser eliminados. Pretende continuar?</string>
     <string name="reset_settings_discard_pending">Repor as definições descartará as suas alterações não guardadas. Continuar?</string>
     <string name="settings_reset">Definições repostas para as predefinições</string>
     <string name="settings_reset_failed">Falha ao repor definições: %1$s</string>

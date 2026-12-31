@@ -14,11 +14,15 @@ import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.SettingsBackupManager
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy
+import com.andrerinas.openheadunit.utils.SettingsProfileSwitcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 
 /**
  * Carries out what [AutomationCommandPolicy] decided. Shared by [AutomationReceiver] and the
@@ -48,6 +52,8 @@ object AutomationEffectRunner {
                 is AutomationCommandPolicy.Effect.ImportSettings -> importSettings(context, effect, reply)
                 is AutomationCommandPolicy.Effect.ExportSettings ->
                     if (!exportSettings(context, effect, reply)) ok = false
+                is AutomationCommandPolicy.Effect.SetProfile ->
+                    if (!setProfile(context, component.settings, effect, reply)) ok = false
                 AutomationCommandPolicy.Effect.ResetSettings ->
                     reply.put("reset", SettingsBackupManager.resetFromContext(context).resetKeys)
                 is AutomationCommandPolicy.Effect.SetLogLevel -> {
@@ -112,6 +118,34 @@ object AutomationEffectRunner {
         reply.put("imported", result.importedKeys)
             .put("skipped", result.skippedKeys)
             .put("restartNeeded", SettingsBackupManager.requiresProjectionRestart(result.changedKeys))
+        if (result.shadowed.isNotEmpty()) reply.put("shadowed", JSONArray(result.shadowed.sorted()))
+    }
+
+    internal fun setProfile(
+        context: Context,
+        settings: Settings,
+        effect: AutomationCommandPolicy.Effect.SetProfile,
+        reply: JSONObject
+    ): Boolean {
+        val selection = when {
+            effect.name != null -> settings.profileStore?.read()?.profiles
+                ?.firstOrNull { it.name.equals(effect.name, ignoreCase = true) }?.id
+                ?: run {
+                    reply.put("error", "no profile named ${effect.name}")
+                    return false
+                }
+            effect.automatic -> null
+            else -> SettingsProfilePolicy.BASE
+        }
+        val service = AapService.instance
+        val result = if (service != null) {
+            service.profileSwitcher.pick(selection)
+        } else {
+            SettingsProfileSwitcher.pickWithoutService(context, settings, selection)
+            SettingsProfileSwitcher.Result.APPLIED
+        }
+        reply.put("profile", result.name.lowercase(Locale.US))
+        return true
     }
 
     private fun exportSettings(
@@ -120,7 +154,7 @@ object AutomationEffectRunner {
         reply: JSONObject
     ): Boolean {
         val exported = JSONObject(SettingsBackupManager.exportFromContext(context))
-        val withheld = redact(exported)
+        val withheld = AutomationOutputPolicy.redact(exported)
 
         if (effect.path.isNullOrBlank()) {
             reply.put("settings", exported)
@@ -136,22 +170,6 @@ object AutomationEffectRunner {
         }
         if (withheld > 0) reply.put("withheld", withheld)
         return true
-    }
-
-    /**
-     * Strips the credential-bearing settings out of an export, in place, returning how many went.
-     * The count is reported so a partial export is not mistaken for unset keys.
-     */
-    private fun redact(exported: JSONObject): Int {
-        val settings = exported.optJSONObject("settings") ?: return 0
-        var withheld = 0
-        for (key in AutomationOutputPolicy.WITHHELD_KEYS) {
-            if (settings.has(key)) {
-                settings.remove(key)
-                withheld++
-            }
-        }
-        return withheld
     }
 
     /** Where an export may land: collected off the device, never back into the app's own storage. */

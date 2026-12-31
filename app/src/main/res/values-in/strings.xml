@@ -423,7 +423,7 @@
     <string name="invalid_bluetooth_address">Itu bukan alamat Bluetooth yang valid. Masukkan enam pasang digit heksadesimal, seperti 0C:32:3A:2D:5D:4A.</string>
     <string name="reset">Atur Ulang</string>
     <string name="reset_settings">Atur Ulang ke Default</string>
-    <string name="reset_settings_confirm">Apakah Anda yakin ingin mengatur ulang semua pengaturan ke nilai default? Ini akan memulai ulang aplikasi.</string>
+    <string name="reset_settings_confirm">Yakin ingin mereset semua setelan ke nilai default dan menghapus semua profil setelan? Aplikasi akan dimulai ulang.</string>
     <string name="reset_settings_description">Menghapus semua konfigurasi, data cache, dan preferensi hubungkan otomatis. Aplikasi akan dimulai ulang untuk menerapkan default pabrik.</string>
     <string name="gps_for_navigation">Gunakan GPS unit ini di Android Auto</string>
     <string name="gps_for_navigation_description">Android Auto mengambil posisi mobil dari unit ini, bukan dari ponsel.</string>
@@ -1081,7 +1081,7 @@
     <string name="settings_import_failed">Gagal mengimpor setelan: %1$s</string>
     <string name="settings_imported">Setelan diimpor: %1$d diterapkan, %2$d dilewati</string>
     <string name="import_settings_discard_pending">Mengimpor cadangan akan membuang perubahan setelan Anda yang belum disimpan. Lanjutkan?</string>
-    <string name="reset_settings_confirm_message">Ini akan mengatur ulang semua setelan ke nilai defaultnya. Cadangan dan file aplikasi tidak akan dihapus. Lanjutkan?</string>
+    <string name="reset_settings_confirm_message">Semua setelan akan direset ke nilai default dan semua profil setelan akan dihapus. Cadangan dan file aplikasi tidak akan dihapus. Lanjutkan?</string>
     <string name="reset_settings_discard_pending">Mengatur ulang setelan akan membuang perubahan setelan Anda yang belum disimpan. Lanjutkan?</string>
     <string name="settings_reset">Setelan diatur ulang ke default</string>
     <string name="settings_reset_failed">Gagal mengatur ulang setelan: %1$s</string>

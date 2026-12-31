@@ -364,6 +364,7 @@
                 <action android:name="com.andrerinas.openheadunit.ACTION_SET_SETTINGS" />
                 <action android:name="com.andrerinas.openheadunit.ACTION_GET_SETTINGS" />
                 <action android:name="com.andrerinas.openheadunit.ACTION_RESET_SETTINGS" />
+                <action android:name="com.andrerinas.openheadunit.ACTION_SET_PROFILE" />
                 <action android:name="com.andrerinas.openheadunit.ACTION_SET_LOG_LEVEL" />
                 <action android:name="com.andrerinas.openheadunit.ACTION_START_LOG_CAPTURE" />
                 <action android:name="com.andrerinas.openheadunit.ACTION_STOP_LOG_CAPTURE" />

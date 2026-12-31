@@ -994,8 +994,8 @@
     <string name="storage_permission_denied_backup">Дозвіл на доступ до сховища не надано. Не вдалося використати Завантаження.</string>
     <string name="reset_settings">Скинути до типових</string>
     <string name="reset_settings_description">Очищає всі налаштування, кешовані дані та параметри автопідключення. Застосунок перезапуститься, щоб застосувати заводські значення.</string>
-    <string name="reset_settings_confirm">Скинути всі налаштування до типових значень? Застосунок буде перезапущено.</string>
-    <string name="reset_settings_confirm_message">Усі налаштування будуть скинуті до типових значень. Резервні копії та файли застосунку не будуть видалені. Продовжити?</string>
+    <string name="reset_settings_confirm">Скинути всі налаштування до значень за умовчанням і видалити всі профілі налаштувань? Додаток перезапуститься.</string>
+    <string name="reset_settings_confirm_message">Усі налаштування буде скинуто до значень за умовчанням, а всі профілі налаштувань видалено. Резервні копії та файли додатка не буде видалено. Продовжити?</string>
     <string name="reset_settings_discard_pending">Скидання налаштувань скасує незбережені зміни. Продовжити?</string>
     <string name="settings_reset">Налаштування скинуто до типових</string>
     <string name="settings_reset_failed">Не вдалося скинути налаштування: %1$s</string>

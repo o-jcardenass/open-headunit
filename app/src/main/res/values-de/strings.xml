@@ -1038,8 +1038,8 @@
     <string name="storage_permission_denied_backup">Speicherberechtigung verweigert. Downloads konnten nicht verwendet werden.</string>
     <string name="reset_settings">Auf Standardwerte zurücksetzen</string>
     <string name="reset_settings_description">Setzt alle Einstellungen, zwischengespeicherten Daten und Einstellungen zur automatischen Verbindung zurück. Die App wird neu gestartet, um die Werkseinstellungen zu übernehmen.</string>
-    <string name="reset_settings_confirm">Möchtest du wirklich alle Einstellungen auf die Standardwerte zurücksetzen? Die App wird dadurch neu gestartet.</string>
-    <string name="reset_settings_confirm_message">Dadurch werden alle Einstellungen auf die Standardwerte zurückgesetzt. Sicherungen und App-Dateien werden nicht gelöscht. Fortfahren?</string>
+    <string name="reset_settings_confirm">Möchtest du wirklich alle Einstellungen auf die Standardwerte zurücksetzen und alle Einstellungsprofile entfernen? Die App wird dabei neu gestartet.</string>
+    <string name="reset_settings_confirm_message">Alle Einstellungen werden auf die Standardwerte zurückgesetzt und alle Einstellungsprofile entfernt. Sicherungen und App-Dateien werden nicht gelöscht. Fortfahren?</string>
     <string name="reset_settings_discard_pending">Beim Zurücksetzen werden ungespeicherte Änderungen verworfen. Fortfahren?</string>
     <string name="settings_reset">Einstellungen auf Standardwerte zurückgesetzt</string>
     <string name="settings_reset_failed">Zurücksetzen der Einstellungen fehlgeschlagen: %1$s</string>

@@ -1,5 +1,9 @@
 package com.andrerinas.openheadunit.automation
 
+import com.andrerinas.openheadunit.utils.SettingsBackupManager
+import org.json.JSONArray
+import org.json.JSONObject
+
 /**
  * Guards what a configuring command may hand out or write. "Allow external configuration" is one
  * switch that stays on once turned on, so it decides whether the door opens and this decides what
@@ -35,6 +39,28 @@ object AutomationOutputPolicy {
         // Holds the address of the chosen Bluetooth microphone.
         "mic-preferred-device"
     )
+
+    /**
+     * Strips [WITHHELD_KEYS] from the base and from each profile, and the trigger addresses, in place.
+     * Returns how many went. Each profile names its own, so an import can keep them.
+     */
+    fun redact(exported: JSONObject): Int {
+        var count = strip(exported.optJSONObject(SettingsBackupManager.KEY_SETTINGS)).size
+        val profiles = exported.optJSONArray(SettingsBackupManager.KEY_PROFILES) ?: return count
+        for (index in 0 until profiles.length()) {
+            val profile = profiles.getJSONObject(index)
+            val gone = strip(profile.optJSONObject(SettingsBackupManager.KEY_SETTINGS)).toMutableList()
+            val triggers = profile.remove(SettingsBackupManager.KEY_TRIGGERS) as? JSONArray
+            if (triggers != null && triggers.length() > 0) gone += SettingsBackupManager.KEY_TRIGGERS
+            profile.put(SettingsBackupManager.KEY_WITHHELD, JSONArray(gone))
+            count += gone.size
+        }
+        return count
+    }
+
+    private fun strip(settings: JSONObject?): List<String> =
+        if (settings == null) emptyList()
+        else WITHHELD_KEYS.filter { settings.has(it) }.onEach { settings.remove(it) }
 
     /** Directory names an automation command may write into, relative to external storage. */
     private const val LOG_DIR = "OpenHeadunitLogs"

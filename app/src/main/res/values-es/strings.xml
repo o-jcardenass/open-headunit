@@ -963,8 +963,8 @@
     <string name="share_settings_backup">Compartir copia de configuración</string>
     <string name="reset_settings">Restablecer valores predeterminados</string>
     <string name="reset_settings_description">Borra toda la configuración, los datos en caché y las preferencias de conexión automática. La aplicación se reiniciará para aplicar los valores de fábrica.</string>
-    <string name="reset_settings_confirm">¿Seguro que quieres restablecer todos los ajustes a sus valores predeterminados? La app se reiniciará.</string>
-    <string name="reset_settings_confirm_message">Esto restablecerá toda la configuración a sus valores predeterminados. Las copias de seguridad y los archivos de la app no se eliminarán. ¿Continuar?</string>
+    <string name="reset_settings_confirm">¿Seguro que quieres restablecer toda la configuración a sus valores predeterminados y quitar todos los perfiles de configuración? La app se reiniciará.</string>
+    <string name="reset_settings_confirm_message">Se restablecerá toda la configuración a sus valores predeterminados y se quitarán todos los perfiles de configuración. No se borrarán las copias de seguridad ni los archivos de la app. ¿Quieres continuar?</string>
     <string name="reset_settings_discard_pending">Restablecer la configuración descartará los cambios sin guardar. ¿Continuar?</string>
     <string name="settings_reset">Configuración restablecida</string>
     <string name="settings_reset_failed">Error al restablecer la configuración: %1$s</string>
