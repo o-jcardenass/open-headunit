@@ -9,6 +9,7 @@ import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.NativeBringUpReentryPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.AutomaticWakePolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotWifiOff
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
@@ -253,6 +254,8 @@ open class WifiLauncherManager(val service: AapService) {
         cancelledByUser = true
         active?.noteUserExit()
         stop(WifiLauncherStopSequence.LAST)
+        // After the hotspot step.
+        HotspotWifiOff.settle(service, "status pill", userExit = true)
     }
 
     /** An explicit ask retires old cleanup and lifts the status pill's X hold, if any. */

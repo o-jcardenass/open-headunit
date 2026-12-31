@@ -218,6 +218,7 @@ object ConnectionStageTracker {
     fun noteWirelessAskEnded() { endedAsks++ }
     fun clear() {}
 }
+object HotspotWifiOff { var userExits = 0; fun settle(service: Service, point: String, userExit: Boolean) { if (userExit) userExits++ } }
 object SessionStateIntent {
     const val STATE_CONNECTING = 1; const val STATE_CONNECTED = 2; const val STATE_PROJECTING = 3; const val STATE_DISCONNECTED = 4
     const val REASON_SETTINGS_RESTART = 4; const val REASON_USER_EXIT = 1; const val REASON_LINK_LOST = 2; const val REASON_PHONE_LEFT = 3
@@ -432,10 +433,12 @@ fun cableAttemptEndsTheAsk() {
 fun userStopEndsTheAsk() {
     Service().use { s ->
         val ended = ConnectionStageTracker.endedAsks
+        val exits = HotspotWifiOff.userExits
         s.stopAction(Intent(Service.ACTION_CANCEL_WIRELESS))
         check(ConnectionStageTracker.endedAsks == ended) { "another action reported an ended ask" }
         s.stopAction(Intent(Service.ACTION_STOP_SERVICE))
         check(ConnectionStageTracker.endedAsks == ended + 1) { "the user's Stop did not report the ended ask" }
+        check(HotspotWifiOff.userExits == exits + 1) { "the user's Stop did not settle Wi-Fi once" }
     }
 }
 fun main() {
