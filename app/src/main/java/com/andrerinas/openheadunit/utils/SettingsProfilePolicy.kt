@@ -21,6 +21,15 @@ object SettingsProfilePolicy {
         "wifi-5ghz-channel", "hotspot-band", "hotspot-interface"
     )
 
+    /** A profile with one of these can change the name, address or IP that a phone stored. */
+    val networkKeys = hotspotPair + wifiDirectPair + setOf(
+        "wifi-connection-mode", "native-ap-transport", "use-system-hotspot", "wifi-direct-stable-identity",
+        "static-bssid", "static-p2p-bssid", "hotspot-interface"
+    )
+
+    fun variesNetwork(profiles: List<SettingsProfile>): Boolean =
+        profiles.any { p -> p.values.keys.any { it in networkKeys } }
+
     fun holds(key: String): Boolean = key in SettingsBackupManager.backupKeys &&
         key !in SettingsBackupManager.resetOnlyKeys && key !in outsideKeys && outsidePrefixes.none { key.startsWith(it) }
 }

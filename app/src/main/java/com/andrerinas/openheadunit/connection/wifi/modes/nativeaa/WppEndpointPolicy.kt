@@ -32,6 +32,8 @@ sealed class WppEndpointDecision {
  * survives for the life of its Android Auto process and is dialled in preference to Bluetooth, so
  * every refusal says how to clear one.
  *
+ * A settings profile can move the network under a stored endpoint, so none goes out while one can.
+ *
  * The channel does not gate the endpoint: the phone stores the endpoint before it checks channels,
  * and `NO_SUPPORTED_WIFI_CHANNELS(-8)` is its normal answer to a 2.4 GHz or empty list.
  */
@@ -43,8 +45,8 @@ object WppEndpointPolicy {
      * DYNAMIC stops it persisting them at all, so it returns over Bluetooth instead of auto-joining
      * an address that may have moved. Same question field 6 asks, so the two cannot disagree.
      */
-    fun keepsNetwork(identity: GroupIdentityStability): Boolean =
-        identity == GroupIdentityStability.STABLE
+    fun keepsNetwork(identity: GroupIdentityStability, networkVariesByProfile: Boolean): Boolean =
+        !networkVariesByProfile && identity == GroupIdentityStability.STABLE
 
     private const val HOW_TO_CLEAR =
         "Withholding one does not clear one the phone already has: Android Auto keeps an endpoint " +
@@ -55,9 +57,16 @@ object WppEndpointPolicy {
         strategy: NativeStrategy,
         listeningPort: Int?,
         identity: GroupIdentityStability,
+        networkVariesByProfile: Boolean,
     ): WppEndpointDecision {
         val network = if (strategy == NativeStrategy.HOTSPOT) "access point" else "WiFi Direct group"
         return when {
+            // First, so the log names it also on a unit that would be refused anyway.
+            networkVariesByProfile ->
+                WppEndpointDecision.Withhold(
+                    "a settings profile can change the network, and the phone would keep dialling " +
+                        "the one it stored. $HOW_TO_CLEAR"
+                )
             identity == GroupIdentityStability.CHANGED ->
                 WppEndpointDecision.Withhold(
                     "this unit gives its $network a new address every time it comes up, and the " +

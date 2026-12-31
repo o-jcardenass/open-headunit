@@ -72,6 +72,9 @@ class WppTcpServer(
         /** Which access point we are running, deciding the credentials' access-point type. */
         fun strategy(): NativeStrategy
 
+        /** Read on each use: a profile can be added during a session. */
+        fun networkVariesByProfile(): Boolean
+
         /** Our identity, built once by the owner so both transports announce the same thing. */
         fun carInfo(): Wireless.WppCarInfo
 
@@ -321,7 +324,7 @@ class WppTcpServer(
             }
             val identity = admitted?.identity ?: GroupIdentityStability.UNPROVEN
             val decision = WppEndpointPolicy.decide(
-                callbacks.strategy(), listeningPort, identity
+                callbacks.strategy(), listeningPort, identity, callbacks.networkVariesByProfile()
             )
             val servesDial = WppTcpServePolicy.servesDial(decision)
             if (!servesDial && !callbacks.projectionSessionUp()) {
@@ -464,7 +467,7 @@ class WppTcpServer(
         fun admittedNetworkOrAbort(what: String): NativeNetworkCredentials? {
             val live = callbacks.credentials()
             if (live != null && CredentialFreshnessPolicy.isJoinable(live) &&
-                CredentialFreshnessPolicy.keepsEndpoint(admitted, live)
+                CredentialFreshnessPolicy.keepsEndpoint(admitted, live, callbacks.networkVariesByProfile())
             ) return live
             abortReason = "the network this dial was admitted on (${admitted.ssid}) is no longer the one to send before $what"
             return null
@@ -480,7 +483,7 @@ class WppTcpServer(
                     // The same rule as the Bluetooth path: an endpoint outlives the connection that
                     // carried it, so it only goes out for a network that will still be there.
                     val endpoint = when (val decision = WppEndpointPolicy.decide(
-                        callbacks.strategy(), listeningPort, snapshot.identity
+                        callbacks.strategy(), listeningPort, snapshot.identity, callbacks.networkVariesByProfile()
                     )) {
                         is WppEndpointDecision.Withhold -> {
                             AppLog.i("WppTcpServer: not advertising WPP over TCP: ${decision.reason}")
@@ -516,7 +519,7 @@ class WppTcpServer(
                     // Same rule as the Bluetooth path, with the admitted network as the endpoint
                     // the phone holds and Type 1's network as the address it was sent to.
                     if (creds == null || started == null ||
-                        CredentialFreshnessPolicy.decide(started, creds, admitted) !=
+                        CredentialFreshnessPolicy.decide(started, creds, admitted, callbacks.networkVariesByProfile()) !=
                         CredentialFreshnessPolicy.Action.SEND_AS_CAPTURED
                     ) {
                         abortReason = "no complete credentials for the network this exchange sent the phone to"
@@ -526,7 +529,8 @@ class WppTcpServer(
                     send(
                         output,
                         WppMessages.infoResponse(
-                            creds.ssid, creds.psk, creds.bssid, creds.identity
+                            creds.ssid, creds.psk, creds.bssid, creds.identity,
+                            callbacks.networkVariesByProfile()
                         ).toByteArray(),
                         WppMessageType.INFO_RESPONSE
                     )

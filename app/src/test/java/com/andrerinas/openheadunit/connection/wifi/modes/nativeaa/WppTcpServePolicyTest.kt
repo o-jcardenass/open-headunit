@@ -27,7 +27,7 @@ class WppTcpServePolicyTest {
         for (strategy in NativeStrategy.values()) {
             for (identity in GroupIdentityStability.values()) {
                 for (port in listOf(null, 5299)) {
-                    val decision = WppEndpointPolicy.decide(strategy, port, identity)
+                    val decision = WppEndpointPolicy.decide(strategy, port, identity, false)
                     assertEquals(
                         "$strategy/$identity/port=$port",
                         decision is WppEndpointDecision.Advertise,
@@ -42,7 +42,7 @@ class WppTcpServePolicyTest {
     fun `the unit that measured the wedge is refused, and says why`() {
         // D-SAM: below API 29, so the platform names the group and renames it every create.
         val decision = WppEndpointPolicy.decide(
-            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.RENAMED
+            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.RENAMED, false
         )
         assertFalse(WppTcpServePolicy.servesDial(decision))
         assertTrue(WppTcpServePolicy.refusalReason(decision).contains("forget this head unit on the phone"))
@@ -52,10 +52,10 @@ class WppTcpServePolicyTest {
     fun `our own access point is served while its address is its own`() {
         // It used to be served whatever the verdict said. Android has randomised soft AP addresses
         // since 10, and one that moves strands the phone exactly as a moving group address does.
-        val own = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, 5299, GroupIdentityStability.STABLE)
+        val own = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, 5299, GroupIdentityStability.STABLE, false)
         assertTrue(WppTcpServePolicy.servesDial(own))
         for (identity in GroupIdentityStability.values().filter { it != GroupIdentityStability.STABLE }) {
-            val moving = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, 5299, identity)
+            val moving = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, 5299, identity, false)
             assertFalse(identity.name, WppTcpServePolicy.servesDial(moving))
         }
     }
@@ -63,7 +63,7 @@ class WppTcpServePolicyTest {
     @Test
     fun `every refusal about the phone is told to it while Bluetooth can take it instead`() {
         for (identity in GroupIdentityStability.values()) {
-            val decision = WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, identity)
+            val decision = WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, identity, false)
             if (WppTcpServePolicy.servesDial(decision)) continue
             assertTrue("$identity", WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = true))
         }
@@ -76,7 +76,7 @@ class WppTcpServePolicyTest {
         // on a STABLE unit is the port the reason; on any other the identity answers first, and
         // that refusal is about the phone's record and still worth telling it.
         for (strategy in NativeStrategy.values()) {
-            val decision = WppEndpointPolicy.decide(strategy, null, GroupIdentityStability.STABLE)
+            val decision = WppEndpointPolicy.decide(strategy, null, GroupIdentityStability.STABLE, false)
             assertFalse(strategy.name, WppTcpServePolicy.blamesStaleEndpoint(decision))
             assertFalse(strategy.name, WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = true))
         }
@@ -85,7 +85,7 @@ class WppTcpServePolicyTest {
     @Test
     fun `a stale endpoint is still blamed when we are listening and it is the phone's record`() {
         val decision = WppEndpointPolicy.decide(
-            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED
+            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED, false
         )
         assertTrue(WppTcpServePolicy.blamesStaleEndpoint(decision))
     }
@@ -94,7 +94,7 @@ class WppTcpServePolicyTest {
     fun `nothing is put on the wire while projection is up`() {
         // A version request would drop the live session, and so would anything else on this socket.
         val decision = WppEndpointPolicy.decide(
-            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED
+            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED, false
         )
         assertTrue(WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = true, projectionUp = false))
         assertFalse(WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = true, projectionUp = true))
@@ -105,7 +105,7 @@ class WppTcpServePolicyTest {
         // Withdrawing the endpoint from a phone whose only way back is closed strands it: the
         // stall it has is at least a stall it can retry out of.
         val decision = WppEndpointPolicy.decide(
-            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED
+            NativeStrategy.WIFI_DIRECT, 5299, GroupIdentityStability.CHANGED, false
         )
         assertFalse(WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = false))
     }
@@ -113,7 +113,7 @@ class WppTcpServePolicyTest {
     @Test
     fun `a dial we serve is never rejected, whatever the Bluetooth listeners are doing`() {
         val decision = WppEndpointPolicy.decide(
-            NativeStrategy.HOTSPOT, 5299, GroupIdentityStability.STABLE
+            NativeStrategy.HOTSPOT, 5299, GroupIdentityStability.STABLE, false
         )
         assertTrue(WppTcpServePolicy.servesDial(decision))
         assertFalse(WppTcpServePolicy.rejectsDial(decision, canRunRfcomm = true))
@@ -122,7 +122,7 @@ class WppTcpServePolicyTest {
 
     @Test
     fun `a server that is not listening is not served either`() {
-        val decision = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, null, GroupIdentityStability.STABLE)
+        val decision = WppEndpointPolicy.decide(NativeStrategy.HOTSPOT, null, GroupIdentityStability.STABLE, false)
         assertFalse(WppTcpServePolicy.servesDial(decision))
     }
     @Test

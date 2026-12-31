@@ -60,6 +60,7 @@ class WppTcpExchangeContractTest {
     private val callbacks = object : WppTcpServer.Callbacks {
         override fun credentials() = published.get()
         override fun strategy() = NativeStrategy.WIFI_DIRECT
+        override fun networkVariesByProfile() = false
         override fun carInfo(): Wireless.WppCarInfo = WppMessages.carInfo("OHU", "HU", "2026", "1", "OHU", "HU")
         override fun canRunRfcomm() = true
         override fun projectionSessionUp() = false

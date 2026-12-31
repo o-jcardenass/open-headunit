@@ -136,14 +136,15 @@ object WppMessages {
         ssid: String,
         key: String,
         bssid: String?,
-        identity: GroupIdentityStability
+        identity: GroupIdentityStability,
+        networkVariesByProfile: Boolean
     ): Wireless.WifiInfoResponse =
         Wireless.WifiInfoResponse.newBuilder()
             .setSsid(ssid)
             .setKey(key)
             .setSecurityMode(Wireless.SecurityMode.WPA2_PERSONAL)
             .setAccessPointType(
-                if (WppEndpointPolicy.keepsNetwork(identity)) Wireless.AccessPointType.STATIC
+                if (WppEndpointPolicy.keepsNetwork(identity, networkVariesByProfile)) Wireless.AccessPointType.STATIC
                 else Wireless.AccessPointType.DYNAMIC
             )
             .setBssid(bssid.orEmpty())

@@ -117,7 +117,7 @@ class WppMessagesTest {
     fun `credentials go out with all five fields, including an empty bssid`() {
         val parsed = Wireless.WifiInfoResponse.parseFrom(
             WppMessages.infoResponse(
-                "ssid", "key", null, GroupIdentityStability.STABLE
+                "ssid", "key", null, GroupIdentityStability.STABLE, false
             ).toByteArray()
         )
         assertTrue(parsed.hasBssid())
@@ -126,11 +126,20 @@ class WppMessagesTest {
     }
 
     @Test
+    fun `a network a profile can change is announced dynamic`() {
+        val parsed = Wireless.WifiInfoResponse.parseFrom(
+            WppMessages.infoResponse("ssid", "key", "aa:bb:cc:dd:ee:ff", GroupIdentityStability.STABLE, true)
+                .toByteArray()
+        )
+        assertEquals(Wireless.AccessPointType.DYNAMIC, parsed.accessPointType)
+    }
+
+    @Test
     fun `a network the phone can keep is announced static`() {
         // Its address is the interface's own, so it is the same one next time.
         val parsed = Wireless.WifiInfoResponse.parseFrom(
             WppMessages.infoResponse(
-                "ssid", "key", "aa:bb:cc:dd:ee:ff", GroupIdentityStability.STABLE
+                "ssid", "key", "aa:bb:cc:dd:ee:ff", GroupIdentityStability.STABLE, false
             ).toByteArray()
         )
         assertEquals(Wireless.AccessPointType.STATIC, parsed.accessPointType)
@@ -141,7 +150,7 @@ class WppMessagesTest {
     fun `a group whose address has repeated is announced static`() {
         val parsed = Wireless.WifiInfoResponse.parseFrom(
             WppMessages.infoResponse(
-                "ssid", "key", "aa:bb:cc:dd:ee:ff", GroupIdentityStability.STABLE
+                "ssid", "key", "aa:bb:cc:dd:ee:ff", GroupIdentityStability.STABLE, false
             ).toByteArray()
         )
         assertEquals(Wireless.AccessPointType.STATIC, parsed.accessPointType)
@@ -154,7 +163,7 @@ class WppMessagesTest {
         for (identity in GroupIdentityStability.values().filter { it != GroupIdentityStability.STABLE }) {
             val parsed = Wireless.WifiInfoResponse.parseFrom(
                 WppMessages.infoResponse(
-                    "ssid", "key", "aa:bb:cc:dd:ee:ff", identity
+                    "ssid", "key", "aa:bb:cc:dd:ee:ff", identity, false
                 ).toByteArray()
             )
             assertEquals(identity.name, Wireless.AccessPointType.DYNAMIC, parsed.accessPointType)

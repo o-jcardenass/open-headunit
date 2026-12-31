@@ -4315,7 +4315,7 @@ class NativeAaHandshakeManager(
                         when (CredentialFreshnessPolicy.decide(
                             captured = capturedCreds,
                             live = live?.copy(bssid = live.bssid.uppercase()),
-                            endpointNetwork = advertisedNetwork,
+                            endpointNetwork = advertisedNetwork, networkVariesByProfile = settings.profilesVaryNetwork
                         )) {
                             CredentialFreshnessPolicy.Action.SEND_AS_CAPTURED ->
                                 AppLog.d("NativeAA: the live credentials still match the ones this handshake captured.")
@@ -4694,7 +4694,7 @@ class NativeAaHandshakeManager(
             // cannot be followed by this one's credentials, so the exchange ends here and the next
             // one opens with a Type 4 that matches. A cold start whose Type 4 carried no endpoint
             // has nothing to keep, and carries on.
-            if (!CredentialFreshnessPolicy.keepsEndpoint(advertisedNetwork, snapshot)) {
+            if (!CredentialFreshnessPolicy.keepsEndpoint(advertisedNetwork, snapshot, settings.profilesVaryNetwork)) {
                 AppLog.w("NativeAA: the WPP endpoint went out for ${advertisedNetwork?.ssid}, and the network now is ${snapshot.ssid} (identity stable=${GroupIdentityStabilityPolicy.label(snapshot.identity)}); ending this exchange rather than send Type 1 and Type 3 for a network the endpoint does not describe.")
                 abortedLocally = true
                 return@withContext
@@ -5025,6 +5025,7 @@ class NativeAaHandshakeManager(
             transport,
             wppTcpServer?.listeningPort,
             snapshot?.identity ?: GroupIdentityStability.UNPROVEN,
+            settings.profilesVaryNetwork,
         )
         // A repeat after the network changed: the phone may already hold the first endpoint, so
         // this one must not quietly become the exchange's new baseline. The check before Type 1
@@ -5113,6 +5114,8 @@ class NativeAaHandshakeManager(
 
             // The hosted transport, not the saved one: see handleHandshake().
             override fun strategy(): NativeStrategy = launcher.strategy
+
+            override fun networkVariesByProfile(): Boolean = settings.profilesVaryNetwork
 
             override fun carInfo(): Wireless.WppCarInfo = this@NativeAaHandshakeManager.carInfo()
 
@@ -5213,7 +5216,7 @@ class NativeAaHandshakeManager(
         bssid: String?,
         identity: GroupIdentityStability
     ) {
-        val response = WppMessages.infoResponse(ssid, key, bssid, identity)
+        val response = WppMessages.infoResponse(ssid, key, bssid, identity, settings.profilesVaryNetwork)
         sendProtobuf(output, response.toByteArray(), WppMessageType.INFO_RESPONSE)
     }
 

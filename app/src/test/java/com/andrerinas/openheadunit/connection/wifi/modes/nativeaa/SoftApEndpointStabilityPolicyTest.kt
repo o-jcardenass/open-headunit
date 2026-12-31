@@ -98,8 +98,8 @@ class SoftApEndpointStabilityPolicyTest {
         val prev = SoftApAddressRecord("192.168.119.244", digest, null, true)
         val v = SoftApEndpointStabilityPolicy.grade(STABLE, "192.168.85.190", psk, null, prev, network = groupNet)
         assertEquals(CHANGED, v.stability)
-        assertTrue(WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, v.stability) is WppEndpointDecision.Withhold)
-        assertFalse(WppEndpointPolicy.keepsNetwork(v.stability))
+        assertTrue(WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, v.stability, false) is WppEndpointDecision.Withhold)
+        assertFalse(WppEndpointPolicy.keepsNetwork(v.stability, false))
     }
 
     @Test
@@ -118,7 +118,7 @@ class SoftApEndpointStabilityPolicyTest {
         assertEquals(UNPROVEN, first.stability)
         val second = SoftApEndpointStabilityPolicy.grade(STABLE, "192.168.49.1", psk, null, first.remember, network = groupNet)
         assertEquals(STABLE, second.stability)
-        assertEquals(WppEndpointDecision.Advertise(5299), WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, second.stability))
+        assertEquals(WppEndpointDecision.Advertise(5299), WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, second.stability, false))
     }
 
     @Test
@@ -198,8 +198,8 @@ class SoftApEndpointStabilityPolicyTest {
     fun `fields 5 and 6 agree on every grade`() {
         for (v in listOf(UNPROVEN, CHANGED, RENAMED, STABLE)) {
             assertEquals(
-                WppEndpointPolicy.keepsNetwork(v),
-                WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, v) is WppEndpointDecision.Advertise,
+                WppEndpointPolicy.keepsNetwork(v, false),
+                WppEndpointPolicy.decide(NativeStrategy.WIFI_DIRECT, 5299, v, false) is WppEndpointDecision.Advertise,
             )
         }
     }

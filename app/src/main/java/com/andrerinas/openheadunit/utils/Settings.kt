@@ -565,6 +565,10 @@ class Settings(private val context: Context) {
         bindings.filterValues { it != InputAction.None }
             .map { (physical, action) -> "$physical=${InputActionCodec.encode(action)}" }.toSet()
 
+    /** True while any profile can change the network, so no phone may keep an endpoint of ours. */
+    val profilesVaryNetwork: Boolean
+        get() = profileStore?.let { SettingsProfilePolicy.variesNetwork(it.read().profiles) } ?: false
+
     /** The only way to add profiles, so no old key is left to migrate over a value of one. */
     fun addProfiles(added: List<SettingsProfile>) {
         // Each of these getters migrates an old key on its first read.
