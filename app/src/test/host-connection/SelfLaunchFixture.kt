@@ -244,7 +244,9 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     private fun onDisconnected(state: CommManager.ConnectionState.Disconnected) {
         if (!manager.isActive) ordinaryDisconnects++
     }
-    private fun askOwedCarPlayWireless(state: CommManager.ConnectionState.Disconnected) {}
+    // Each ask records whether a profile switch could rearm by then.
+    val owedAsks = mutableListOf<Boolean>()
+    private fun askOwedCarPlayWireless(state: CommManager.ConnectionState.Disconnected) { owedAsks.add(state.teardownEnded) }
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
     private fun quiesceCarPlayForAaConnect() {}
@@ -496,6 +498,25 @@ fun main() {
             check(fresh.ordinaryDisconnects == 1) { "new end before collector startup was skipped" }
         }
     }
+
+    // Neither end gets a cleanup, so the observer says that nothing more is owed. Else a profile
+    // switch after a cancelled first dial would wait for good.
+    Service(false).use { s ->
+        val older = CommManager.ConnectionState.Disconnected(isUserExit = true)
+        s.commManager.connectionState.value = older
+        s.startObserver(); s.main.drain()
+        check(older.teardownEnded) { "an end older than the service still owes a teardown" }
+        s.commManager.connectionState.value = CommManager.ConnectionState.Connecting; s.main.drain()
+        val cancelled = CommManager.ConnectionState.Disconnected(isUserExit = true, hadPhysicalConnection = false)
+        s.commManager.connectionState.value = cancelled; s.main.drain()
+        check(s.ordinaryDisconnects == 0 && cancelled.teardownEnded) { "a cancelled first dial still owes a teardown" }
+        check(s.owedAsks == listOf(true)) { "wireless CarPlay asked before the end was settled: ${s.owedAsks}" }
+        // A real session's end is left to its own cleanup.
+        val ended = CommManager.ConnectionState.Disconnected(isUserExit = true, hadPhysicalConnection = true)
+        s.commManager.connectionState.value = ended; s.main.drain()
+        check(s.ordinaryDisconnects == 1 && !ended.teardownEnded) { "the observer settled an end before its teardown" }
+    }
+    println("PASS an end with no teardown owes none: one older than the service, and a cancelled first dial")
 
     // The first terminal snapshot must be sufficient even when StateFlow skips all live states.
     for (phase in listOf(null, CommManager.ConnectionState.Connected,

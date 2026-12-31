@@ -172,6 +172,9 @@ class CommManager(
                 "wasLoopbackSession=$wasLoopbackSession, hadPhysicalConnection=$hadPhysicalConnection, " +
                 "reachedSsl=$reachedSsl, endedBy=$endedBy, transport=$transport)"
 
+            /** The service finished the cleanup of this end. Main thread only. */
+            internal var teardownEnded = false
+
             val isSettingsRestart get() = reason == DisconnectReason.SETTINGS_RESTART
 
             // The projection screen never came up twice: no automatic reconnect follows this end.

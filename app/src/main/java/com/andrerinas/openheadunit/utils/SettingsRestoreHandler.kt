@@ -95,14 +95,21 @@ object SettingsRestoreHandler {
                 store.valueUnder(wanted, "wifi-connection-mode") as? Int ?: WifiLauncherMode.DEFAULT.id
             )
             refusal = target.bringUpRefusal(mode)
-            step = SettingsProfilePolicy.wirelessStep(
-                connecting = phase == Phase.CONNECTING || phase == Phase.CONNECTED ||
-                    phase == Phase.NONE && target.attemptInFlight,
-                startsNothing = mode == WifiLauncherMode.MANUAL || !settings.showsWifi(),
-                wirelessSessionLive = phase == Phase.LIVE && target.wirelessSession,
-                launcherStarted = target.launcherStarted,
-                refusal = refusal,
-            )
+            // Only a fresh pick by hand may bring back what a user exit or a service stop takes down.
+            // A launcher that the exit keeps must still follow, once the teardown cannot stop it.
+            val stoodDown = phase == Phase.NONE && target.stoodDown && !(first && cause.byHand)
+            step = when {
+                stoodDown && !target.launcherStarted -> WirelessStep.MOVE
+                stoodDown && target.exitTeardownOwed -> WirelessStep.HOLD
+                else -> SettingsProfilePolicy.wirelessStep(
+                    connecting = phase == Phase.CONNECTING || phase == Phase.CONNECTED ||
+                        phase == Phase.NONE && target.attemptInFlight,
+                    startsNothing = mode == WifiLauncherMode.MANUAL || !settings.showsWifi(),
+                    wirelessSessionLive = phase == Phase.LIVE && target.wirelessSession,
+                    launcherStarted = target.launcherStarted,
+                    refusal = refusal,
+                )
+            }
         }
         val held = step == WirelessStep.HOLD
         val moved = !held && wireless.isNotEmpty()
@@ -121,10 +128,7 @@ object SettingsRestoreHandler {
                 if (cause.byHand) StartTrigger.USER else StartTrigger.SEARCH, "carplay-wireless-link" in changed
             )
         }
-        val endpointStored = settings.wifiDirectAdvertisedEndpoint != null || settings.softApAdvertisedEndpoint != null
-        if (moved && SettingsProfilePolicy.asksToForget(wireless, endpointStored)) {
-            ConnectionIssues.raiseOnce(context, ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT)
-        }
+        if (moved) askToForget(context, settings, wireless)
         // The rearm and the restart are one turn: a rearm alone ends the session as a lost link.
         return target.holdSessionEnd {
             when (step) {
@@ -152,6 +156,30 @@ object SettingsRestoreHandler {
             }
             if (restart == Restart.NOW) target.restartSession(wirelessRestarts)
             ProfileSwitch(appearanceBefore != appearance(settings), held, restart, wirelessRestarts)
+        }
+    }
+
+    /**
+     * The pick at service start, before anything is built: it moves both owners and applies what
+     * needs no service. It never stops, arms or restarts.
+     */
+    @MainThread
+    fun applyStartPick(context: Context, settings: Settings, profileId: String?) {
+        val store = settings.profileStore ?: return
+        val state = store.read()
+        val after = state.copy(active = profileId, wirelessActive = profileId)
+        val changed = store.changedKeys(state, after)
+        store.update { it.copy(active = profileId, wirelessActive = profileId) }
+        if (changed.isEmpty()) return
+        AppThemeManager.reapply(context, settings)
+        context.sendBroadcast(Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE).setPackage(context.packageName))
+        askToForget(context, settings, changed.filter { it in SettingsProfilePolicy.wirelessKeys }.toSet())
+    }
+
+    private fun askToForget(context: Context, settings: Settings, wireless: Set<String>) {
+        val endpointStored = settings.wifiDirectAdvertisedEndpoint != null || settings.softApAdvertisedEndpoint != null
+        if (SettingsProfilePolicy.asksToForget(wireless, endpointStored)) {
+            ConnectionIssues.raiseOnce(context, ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT)
         }
     }
 

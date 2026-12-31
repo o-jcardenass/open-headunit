@@ -9,14 +9,26 @@ import org.json.JSONObject
 import java.util.UUID
 import java.util.WeakHashMap
 
-/** One profile: only the settings that differ from the base. A null value means "unset here". */
-data class SettingsProfile(val id: String, val name: String, val values: Map<String, Any?> = emptyMap())
+/**
+ * One profile: only the settings that differ from the base. A null value means "unset here".
+ * [triggers] are the addresses of the Bluetooth devices that select it.
+ */
+data class SettingsProfile(
+    val id: String,
+    val name: String,
+    val values: Map<String, Any?> = emptyMap(),
+    val triggers: Set<String> = emptySet(),
+) {
+    fun isTriggeredBy(mac: String) = triggers.any { it.equals(mac, ignoreCase = true) }
+}
 
 data class SettingsProfiles(
     val profiles: List<SettingsProfile> = emptyList(),
     val active: String? = null,
     /** Follows [active], except while a connection starts. */
     val wirelessActive: String? = null,
+    /** Null is Automatic, [SettingsProfilePolicy.BASE] the base, else a profile picked by hand. */
+    val selection: String? = null,
 ) {
     fun ownerOf(key: String): SettingsProfile? {
         if (active == null && wirelessActive == null || !SettingsProfilePolicy.holds(key)) return null
@@ -58,6 +70,7 @@ data class SettingsProfiles(
         profiles = profiles.filterNot { it.id == id },
         active = active.takeIf { it != id },
         wirelessActive = wirelessActive.takeIf { it != id },
+        selection = selection.takeIf { it != id },
     )
 
     private fun freeName(wanted: String, id: String): String {
@@ -69,13 +82,17 @@ data class SettingsProfiles(
 
     fun toJson(): String = JSONObject().put("active", active ?: JSONObject.NULL)
         .put("wireless", wirelessActive ?: JSONObject.NULL)
+        .put("selection", selection ?: JSONObject.NULL)
         .put("profiles", JSONArray().also { list ->
             profiles.forEach { p ->
                 val values = JSONObject()
                 p.values.forEach { (k, v) ->
                     values.put(k, when (v) { null -> JSONObject.NULL; is Set<*> -> JSONArray(v.toList()); else -> v })
                 }
-                list.put(JSONObject().put("id", p.id).put("name", p.name).put("settings", values))
+                list.put(
+                    JSONObject().put("id", p.id).put("name", p.name).put("settings", values)
+                        .put("triggers", JSONArray(p.triggers.toList()))
+                )
             }
         }).toString()
 
@@ -87,9 +104,13 @@ data class SettingsProfiles(
                 (0 until list.length()).map { i ->
                     val p = list.getJSONObject(i)
                     val s = p.getJSONObject("settings")
-                    SettingsProfile(p.getString("id"), p.getString("name"), s.keys().asSequence().associateWith { read(s, it) })
+                    val t = p.optJSONArray("triggers") ?: JSONArray()
+                    SettingsProfile(
+                        p.getString("id"), p.getString("name"), s.keys().asSequence().associateWith { read(s, it) },
+                        (0 until t.length()).map(t::getString).toSet(),
+                    )
                 },
-                root.opt("active") as? String, root.opt("wireless") as? String,
+                root.opt("active") as? String, root.opt("wireless") as? String, root.opt("selection") as? String,
             )
         }
 
@@ -150,11 +171,24 @@ class SettingsProfileStore(context: Context, private val base: SharedPreferences
         return if (key in owner.values) owner.values[key] else stored[key]
     }
 
+    /** When each profile's trigger was last seen, as `mark|elapsed`. Apart from the state: it changes often. */
+    fun seen(): Map<String, String> = read().profiles.mapNotNull { p ->
+        file?.getString(KEY_SEEN + p.id, null)?.let { p.id to it }
+    }.toMap()
+
+    fun noteSeen(ids: Collection<String>, mark: String?, now: Long) {
+        if (mark == null || ids.isEmpty()) return
+        val editor = file?.edit() ?: return
+        ids.forEach { editor.putString(KEY_SEEN + it, "$mark|$now") }
+        editor.apply()
+    }
+
     fun preferences(appWrite: Boolean = false): SharedPreferences = ProfiledPreferences(base, this, appWrite)
 
     companion object {
         const val PREFS_NAME = "settings_profiles"
         private const val KEY_STATE = "state"
+        private const val KEY_SEEN = "seen:"
         private val NONE = SettingsProfiles()
         private val LOCK = Any()
         private val listeners = WeakHashMap<SharedPreferences.OnSharedPreferenceChangeListener, SharedPreferences>()

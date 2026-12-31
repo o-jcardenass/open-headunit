@@ -19,6 +19,11 @@ e=s.rindex('    /**',r,s.index('     * Schedules a reconnect attempt',r))
 restart=s[r:e].replace('private suspend fun','suspend fun').replace('this@AapService','this@Service')
 restart=restart.replace('Dispatchers.Main','main').replace('Dispatchers.IO','main')
 method+=restart
+# The start pick comes before everything in onCreate that reads the settings in effect.
+c=s.index('    override fun onCreate()')
+create=s[c:s.index('\n    }\n',c)]
+reads=['usbLauncherManager.checkAlreadyConnected()','applyBootLoopGuard()','initWifiModeWithOptionalWait()','startCarPlayWireless(']
+assert all(create.index('profileSwitcher.startPick()')<create.index(x) for x in reads), 'onCreate picks the profile after a reader of the settings'
 # The launcher's real arm recording and terminal ticket lookup, against the fixture's CommManager.
 w=(SRC/'connection/wifi/WifiLauncherManager.kt').read_text()
 c=w.index('    internal fun cleanupTicketFor('); r=w.index('    internal fun noteRearm()',c)

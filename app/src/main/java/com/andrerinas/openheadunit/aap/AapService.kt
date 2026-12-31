@@ -1556,6 +1556,8 @@ class AapService : Service() {
         AppLog.init(settings, this)
         syncLogBackendState()
 
+        // Before the USB check and the wireless start, which both read the settings in effect.
+        profileSwitcher.startPick()
 
         // Decided here as well as inside initWifiMode() so a paused start skips the wait-for-WiFi
         // machinery entirely rather than setting it up and being turned away at the end of it.
@@ -1845,7 +1847,11 @@ class AapService : Service() {
                 }
                 refreshXyAutoMediaPolicy(state)
                 syncCarMode(state)
-                if (state === initialTerminal) return@collect
+                if (state === initialTerminal) {
+                    // It ended before this service, so no cleanup follows.
+                    initialTerminal?.teardownEnded = true
+                    return@collect
+                }
                 // Activity can advance the handshake before this conflated collector sees
                 // Connected. Every observed live phase must retire obsolete Save launch work.
                 if (state is CommManager.ConnectionState.Connecting ||
@@ -1942,7 +1948,8 @@ class AapService : Service() {
                             projectingSinceMs = 0L
                             onDisconnected(state)
                         } else {
-                            askOwedCarPlayWireless(state) // No teardown runs for this end.
+                            state.teardownEnded = true // No teardown runs for this end.
+                            askOwedCarPlayWireless(state)
                         }
                     }
                     else -> {}
@@ -2553,6 +2560,7 @@ class AapService : Service() {
                     standDownIfStillOwned()
                 } finally {
                     settleStandDown()
+                    state.teardownEnded = true
                     teardownCompletion?.complete(Unit)
                     askOwedCarPlayWireless(state)
                 }
@@ -2723,6 +2731,7 @@ class AapService : Service() {
                 // the service. Last, because everything above it is what it is waiting for.
             } finally {
                 settleStandDown()
+                state.teardownEnded = true
                 // Complete this Exit's waiter, not a newer stop-service request's waiter.
                 teardownCompletion?.complete(Unit)
                 // Last: a start before the teardown ends can reuse a group that it removes.
@@ -3148,6 +3157,7 @@ class AapService : Service() {
                 intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE)
             }
             val mac = device?.address
+            profileSwitcher.onLink(mac, connected)
 
             // The car's stereo is what tells the car from a two-wheeler, and it is usually late:
             // it boots with the ignition and connects after the session is already up.
@@ -3858,6 +3868,19 @@ class AapService : Service() {
         override val launcherStarted get() = wifiLauncherManager.activeIsStarted
         override val settingsScreenHolds get() = SettingsActivity.isVisible
 
+        override val bluetoothOn get() = try {
+            BluetoothHelper.getBluetoothAdapter(this@AapService)?.isEnabled == true
+        } catch (e: Exception) {
+            false
+        }
+
+        override fun linkState(mac: String): Boolean? = try {
+            BluetoothHelper.getBluetoothAdapter(this@AapService)
+                ?.let { BluetoothHelper.deviceConnectionState(it.getRemoteDevice(mac)) }
+        } catch (e: Exception) {
+            null
+        }
+
         override fun bringUpRefusal(mode: WifiLauncherMode) =
             wifiLauncherManager.bringUpRefusal(mode, userRequested = false)
 
@@ -3893,6 +3916,12 @@ class AapService : Service() {
         override fun applyAudio() = commManager.applyAudioSettings()
 
         override fun updateFloatingButton() = FloatingButtonManager.update(this@AapService)
+
+        override val stoodDown get() = isDestroying || destroyIsUserStop || userExitedAA
+        // Read off the state, so it counts before the collector has seen the exit.
+        override val exitTeardownOwed get() = isDestroying || destroyIsUserStop ||
+            (commManager.connectionState.value as? CommManager.ConnectionState.Disconnected)
+                ?.let { it.isUserExit && !it.teardownEnded } == true
 
         override fun startCarPlayWireless(trigger: StartTrigger, linkChanged: Boolean) =
             this@AapService.startCarPlayWireless(trigger, linkChanged)

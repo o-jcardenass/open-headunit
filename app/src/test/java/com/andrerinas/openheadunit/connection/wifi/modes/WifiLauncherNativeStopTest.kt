@@ -124,6 +124,10 @@ class WifiLauncherNativeStopTest {
             override val carPlayLive = false
             override val launcherStarted get() = manager.activeIsStarted
             override val settingsScreenHolds = false
+            override val stoodDown = false
+            override val exitTeardownOwed = false
+            override val bluetoothOn = false
+            override fun linkState(mac: String): Boolean? = null
             override fun bringUpRefusal(mode: WifiLauncherMode) = manager.bringUpRefusal(mode, userRequested = false)
             override fun liftStops() {}
             override fun stopWireless() = manager.stop()

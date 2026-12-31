@@ -5,7 +5,9 @@ import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.WirelessStep
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Route
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Restart
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Phase
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.By
 import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Cause
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Choice
 import com.andrerinas.openheadunit.connection.wifi.BringUpRefusal
 import com.andrerinas.openheadunit.aap.AudioSessionConfig
 import org.junit.Assert.assertEquals
@@ -158,5 +160,90 @@ class SettingsProfilePolicyTest {
         assertEquals(WirelessStep.HOLD, step(startsNothing = true, live = true))
         assertEquals(WirelessStep.REARM, step(live = true, up = true))
         assertEquals(WirelessStep.REARM, step())
+    }
+
+    private val moto = SettingsProfile("m", "Motorcycle", triggers = setOf("AA:00"))
+    private val car = SettingsProfile("c", "Car", triggers = setOf("cc:00"))
+    private val both = listOf(moto, car)
+    private val minute = 60_000L
+
+    private fun decide(
+        selection: String? = null, connected: Set<String> = emptySet(), seen: Map<String, String> = emptyMap(),
+        mark: String? = "boot", now: Long = 100 * minute,
+    ) = SettingsProfilePolicy.decide(selection, both, connected, seen, mark, now)
+
+    @Test fun `a picked base or profile beats every trigger until Automatic`() {
+        val connected = setOf("AA:00", "CC:00")
+        assertEquals(Choice(null, By.HAND), decide(SettingsProfilePolicy.BASE, connected))
+        assertEquals(Choice("c", By.HAND), decide("c", connected))
+        assertEquals(Choice("m", By.CONNECTED), decide(null, connected))
+    }
+
+    @Test fun `two connected triggers, the higher profile wins`() {
+        assertEquals("m", decide(connected = setOf("CC:00", "aa:00")).profileId)
+        assertEquals("c", SettingsProfilePolicy.decide(null, listOf(car, moto), setOf("CC:00", "AA:00"), emptyMap(), "boot", 0).profileId)
+    }
+
+    @Test fun `a connected device beats a remembered one`() {
+        assertEquals(Choice("c", By.CONNECTED), decide(connected = setOf("CC:00"), seen = mapOf("m" to "boot|${100 * minute}")))
+    }
+
+    @Test fun `the last profile holds for thirty minutes and then the base applies`() {
+        val seen = mapOf("m" to "boot|${50 * minute}", "c" to "boot|${80 * minute}")
+        assertEquals(Choice("c", By.MEMORY, 10 * minute), decide(seen = seen))
+        assertEquals(Choice("c", By.MEMORY, 1L), decide(seen = seen, now = 110 * minute - 1))
+        assertEquals(Choice(null, By.NONE), decide(seen = seen, now = 110 * minute))
+    }
+
+    @Test fun `a seen time of another boot does not count, also with a larger clock`() {
+        val seen = mapOf("m" to "earlier|${1 * minute}", "c" to "${1 * minute}")
+        assertEquals(Choice(null, By.NONE), decide(seen = seen, now = 2 * minute))
+        assertEquals(Choice(null, By.NONE), decide(seen = mapOf("m" to "boot|0"), mark = null, now = minute))
+    }
+
+    @Test fun `deleting the picked profile returns to Automatic`() {
+        val state = SettingsProfiles(both, "c", "c", selection = "c")
+        assertEquals(null, state.delete("c").selection)
+        assertEquals("c", state.delete("m").selection)
+        assertEquals(SettingsProfilePolicy.BASE, state.copy(selection = SettingsProfilePolicy.BASE).delete("c").selection)
+    }
+
+    @Test fun `the log line names the profile and the reason`() {
+        assertEquals("SettingsProfile: active=Car by=connected", SettingsProfilePolicy.logLine("Car", By.CONNECTED))
+        assertEquals("SettingsProfile: active=base by=none", SettingsProfilePolicy.logLine(null, By.NONE))
+        assertEquals("SettingsProfile: active=Car by=memory", SettingsProfilePolicy.logLine("Car", By.MEMORY))
+        assertEquals("SettingsProfile: active=base by=hand", SettingsProfilePolicy.logLine(null, By.HAND))
+    }
+
+    @Test fun `the live read beats a disconnect event and a null read is not a drop`() {
+        assertEquals(null, SettingsProfilePolicy.linkAfterDisconnect(true, secondRead = false))
+        assertEquals(true, SettingsProfilePolicy.linkAfterDisconnect(true, secondRead = true))
+        assertEquals(false, SettingsProfilePolicy.linkAfterDisconnect(false, secondRead = false))
+        // Unreadable: the disconnect event is the last word.
+        assertEquals(false, SettingsProfilePolicy.linkAfterDisconnect(null, secondRead = false))
+        assertTrue(SettingsProfilePolicy.linkOnRead(bluetoothOn = true, read = null, last = true))
+        assertFalse(SettingsProfilePolicy.linkOnRead(bluetoothOn = true, read = false, last = true))
+        assertFalse(SettingsProfilePolicy.linkOnRead(bluetoothOn = false, read = true, last = true))
+    }
+
+    @Test fun `a short drop of the active trigger changes nothing`() {
+        val before = decide(connected = setOf("CC:00"))
+        val dropped = decide(seen = mapOf("c" to "boot|${100 * minute}"))
+        assertEquals(before.profileId, dropped.profileId)
+        assertEquals(before, decide(connected = setOf("CC:00"), seen = mapOf("c" to "boot|${100 * minute}")))
+    }
+
+    @Test fun `a live session keeps the memory of a trigger and a hand pick earns none`() {
+        assertTrue(SettingsProfilePolicy.refreshesSeen(null, By.CONNECTED, sessionLive = true))
+        assertTrue(SettingsProfilePolicy.refreshesSeen(null, By.MEMORY, sessionLive = true))
+        assertFalse(SettingsProfilePolicy.refreshesSeen(null, By.MEMORY, sessionLive = false))
+        assertFalse(SettingsProfilePolicy.refreshesSeen("c", By.HAND, sessionLive = true))
+        assertFalse(SettingsProfilePolicy.refreshesSeen(null, By.NONE, sessionLive = true))
+    }
+
+    @Test fun `external module evidence adds the picker notice`() {
+        assertFalse(SettingsProfilePolicy.showsModuleNotice(null, null))
+        assertTrue(SettingsProfilePolicy.showsModuleNotice("/dev/rf_serial exists", null))
+        assertTrue(SettingsProfilePolicy.showsModuleNotice(null, "sys.fyt.bluetooth_type=2"))
     }
 }

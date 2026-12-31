@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.utils
 
+import com.andrerinas.openheadunit.aap.CarLinkPolicy
 import com.andrerinas.openheadunit.connection.wifi.BringUpRefusal
+import java.util.Locale
 
 /** Which settings a profile can hold, and which of them only move together. */
 object SettingsProfilePolicy {
@@ -204,4 +206,59 @@ object SettingsProfilePolicy {
     /** The phone stored an endpoint on the old network, and only the user can clear it. */
     fun asksToForget(changed: Set<String>, endpointStored: Boolean): Boolean =
         endpointStored && changed.any { it in networkKeys }
+
+    /** The selection that means the base. A profile never has a blank id. */
+    const val BASE = ""
+
+    /** Why the active profile is the active one. */
+    enum class By { HAND, CONNECTED, MEMORY, NONE }
+
+    /** [memoryLeftMs] is set for [By.MEMORY]: how long until the base applies. */
+    data class Choice(val profileId: String?, val by: By, val memoryLeftMs: Long? = null)
+
+    /**
+     * A pick by hand beats all. On Automatic, the highest profile with a connected trigger, then the
+     * profile seen last within the car memory's 30 minutes of this boot, then the base.
+     */
+    fun decide(
+        selection: String?,
+        profiles: List<SettingsProfile>,
+        connected: Set<String>,
+        seen: Map<String, String>,
+        mark: String?,
+        now: Long,
+    ): Choice {
+        if (selection == BASE) return Choice(null, By.HAND)
+        if (selection != null && profiles.any { it.id == selection }) return Choice(selection, By.HAND)
+        profiles.firstOrNull { p -> connected.any(p::isTriggeredBy) }?.let { return Choice(it.id, By.CONNECTED) }
+        val (id, since) = profiles.mapNotNull { p ->
+            CarLinkPolicy.sinceSeen(seen[p.id], mark, now)?.takeIf { it in 0 until CarLinkPolicy.MEMORY_MS }
+                ?.let { p.id to it }
+        }.minByOrNull { it.second } ?: return Choice(null, By.NONE)
+        return Choice(id, By.MEMORY, CarLinkPolicy.MEMORY_MS - since)
+    }
+
+    fun logLine(name: String?, by: By): String =
+        "SettingsProfile: active=${name ?: "base"} by=${by.name.lowercase(Locale.US)}"
+
+    /**
+     * The link after a disconnect event, from one read of it: null asks for a second read. An
+     * unreadable state leaves the event standing.
+     */
+    fun linkAfterDisconnect(read: Boolean?, secondRead: Boolean): Boolean? = when {
+        read != true -> false
+        secondRead -> true
+        else -> null
+    }
+
+    /** A read outside an event: null is not a drop, so [last] stands. Nothing is up with Bluetooth off. */
+    fun linkOnRead(bluetoothOn: Boolean, read: Boolean?, last: Boolean): Boolean = bluetoothOn && (read ?: last)
+
+    /** A live session does not use up the memory of the profile that a trigger or the memory chose. */
+    fun refreshesSeen(selection: String?, by: By, sessionLive: Boolean): Boolean =
+        selection == null && sessionLive && (by == By.CONNECTED || by == By.MEMORY)
+
+    /** A device on the unit's external module has no Android link, so it cannot switch a profile. */
+    fun showsModuleNotice(externalEvidence: String?, fytEvidence: String?): Boolean =
+        externalEvidence != null || fytEvidence != null
 }

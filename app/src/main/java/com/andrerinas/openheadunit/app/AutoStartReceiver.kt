@@ -10,6 +10,7 @@ import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.CarLink
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SettingsProfileSwitcher
 import android.os.UserManager
 import android.os.Build
 
@@ -38,6 +39,27 @@ class AutoStartReceiver : BroadcastReceiver() {
                     context, com.andrerinas.openheadunit.App.provide(context).settings, linked?.address, connected = true)
             } catch (e: Exception) {
                 AppLog.w("AutoStartReceiver: could not note the car's Bluetooth: ${e.message}")
+            }
+        }
+
+        // A running service hears these itself; without one, only this receiver does.
+        if (AapService.instance == null &&
+            (action == BluetoothDevice.ACTION_ACL_CONNECTED || action == BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        ) {
+            try {
+                val linked: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                }
+                linked?.address?.let {
+                    SettingsProfileSwitcher.noteWithoutService(
+                        context, Settings(context), it, action == BluetoothDevice.ACTION_ACL_CONNECTED)
+                }
+            } catch (e: Exception) {
+                // Before the first unlock the profiles cannot be read.
+                AppLog.w("AutoStartReceiver: could not note a settings profile's device: ${e.message}")
             }
         }
 

@@ -121,6 +121,10 @@ class SettingsRestoreHandlerTest {
         override var carPlayLive = false
         override var launcherStarted = false
         override var settingsScreenHolds = false
+        override var stoodDown = false
+        override var exitTeardownOwed = false
+        override var bluetoothOn = true
+        override fun linkState(mac: String): Boolean? = null
         var refusal: BringUpRefusal? = null
         var floatingButtonUpdates = 0
 
@@ -174,6 +178,15 @@ class SettingsRestoreHandlerTest {
         profile("wifi-direct-band" to 2)
         switch()
         assertEquals(listOf("stop", "rearm", "restart fresh=true"), target.calls)
+
+        // With no session, also behind a cancelled driver selector: the launcher is still up.
+        target.calls.clear()
+        target.phase = Phase.NONE
+        target.wirelessSession = false
+        target.stoodDown = true
+        settings.addProfiles(listOf(SettingsProfile("q", "Q", mapOf("hotspot-ssid" to "Moto", "hotspot-password" to "moto-secret"))))
+        assertFalse(switch(to = "q").held)
+        assertEquals(listOf("stop", "rearm"), target.calls.take(2))
     }
 
     @Test fun `a pick under the settings screen rearms at the close`() {
@@ -233,6 +246,81 @@ class SettingsRestoreHandlerTest {
         switcher.recheck()
         switcher.recheck()
         assertEquals(listOf("restart fresh=false"), target.calls)
+        switcher.close()
+    }
+
+    @Test fun `a held wireless change and an owed restart end in one restart on a fresh route`() {
+        profile("video-codec" to "H.265", "wifi-direct-band" to 2)
+        target.phase = Phase.CONNECTED
+        val switcher = SettingsProfileSwitcher(context, target) { settings }
+        switcher.switchTo("p", Cause.CONNECT)
+        assertEquals(emptyList<String>(), target.calls)
+        target.liveWireless()
+        switcher.recheck()
+        switcher.recheck()
+        assertEquals(listOf("stop", "rearm", "restart fresh=true"), target.calls)
+        switcher.close()
+    }
+
+    @Test fun `a switch that waited for the session end arms nothing after a user exit`() {
+        profile("wifi-direct-band" to 2)
+        target.liveWireless()
+        val switcher = SettingsProfileSwitcher(context, target) { settings }
+        switcher.switchTo("p", Cause.CONNECT)
+        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.switchTo(null, Cause.DISCONNECT))
+        target.calls.clear()
+        target.phase = Phase.NONE
+        target.wirelessSession = false
+        target.launcherStarted = false
+        target.stoodDown = true
+        switcher.recheck()
+        assertEquals(listOf("audio"), target.calls)
+        assertEquals(0, settings.wifiDirectBand)
+        // A fresh pick by hand arms, as a Save does.
+        target.calls.clear()
+        switcher.switchTo("p", Cause.PICK)
+        assertTrue(target.calls.toString(), "rearm" in target.calls)
+        switcher.close()
+    }
+
+    @Test fun `a launcher that a user exit keeps follows a later switch`() {
+        profile("wifi-direct-band" to 2)
+        val switcher = SettingsProfileSwitcher(context, target) { settings }
+        // A cancelled driver selector: no session ended, and the launcher stays up.
+        target.stoodDown = true
+        target.launcherStarted = true
+        assertEquals(SettingsProfileSwitcher.Result.APPLIED, switcher.switchTo("p", Cause.CONNECT))
+        assertEquals(listOf("stop", "rearm", "audio"), target.calls)
+
+        // After an exit the rearm waits, because the teardown would act on the new launcher.
+        target.calls.clear()
+        target.exitTeardownOwed = true
+        assertEquals(SettingsProfileSwitcher.Result.PENDING, switcher.switchTo(null, Cause.MEMORY))
+        assertEquals(emptyList<String>(), target.calls)
+        assertEquals("the launcher keeps its values", 2, settings.wifiDirectBand)
+        target.exitTeardownOwed = false
+        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
+        assertEquals(listOf("stop", "rearm", "audio"), target.calls)
+        assertEquals(0, settings.wifiDirectBand)
+
+        // A teardown that stops the launcher leaves nothing to rearm.
+        target.calls.clear()
+        target.exitTeardownOwed = true
+        switcher.switchTo("p", Cause.CONNECT)
+        target.exitTeardownOwed = false
+        target.launcherStarted = false
+        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
+        assertFalse(target.calls.toString(), "rearm" in target.calls)
+        assertEquals(2, settings.wifiDirectBand)
+        switcher.close()
+    }
+
+    @Test fun `a switch says when the screen must be built again`() {
+        profile("hud_mirroring" to true)
+        val switcher = SettingsProfileSwitcher(context, target) { settings }
+        assertFalse(switcher.screenChanged)
+        switcher.switchTo("p", Cause.PICK)
+        assertTrue(switcher.screenChanged)
         switcher.close()
     }
 

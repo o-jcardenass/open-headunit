@@ -14,6 +14,14 @@ interface ProfileSwitchTarget {
     val launcherStarted: Boolean
     /** The settings screen is in front, or holds unsaved values. */
     val settingsScreenHolds: Boolean
+    /** The user ended the session, or the service stops. */
+    val stoodDown: Boolean
+    /** The cleanup of a user exit, or the end of the service, can still stop the launcher. */
+    val exitTeardownOwed: Boolean
+
+    val bluetoothOn: Boolean
+    /** Null where the platform or a missing permission hides it. */
+    fun linkState(mac: String): Boolean?
 
     fun bringUpRefusal(mode: WifiLauncherMode): BringUpRefusal?
     /** A pick by hand lifts the stop from the status pill and the boot-loop pause. */

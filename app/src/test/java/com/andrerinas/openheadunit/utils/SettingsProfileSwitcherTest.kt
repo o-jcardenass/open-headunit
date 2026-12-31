@@ -1,0 +1,281 @@
+package com.andrerinas.openheadunit.utils
+
+import android.app.Application
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.Context
+import android.content.Intent
+import android.os.Looper
+import com.andrerinas.openheadunit.app.AutoStartReceiver
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLinkPolicy.StartTrigger
+import com.andrerinas.openheadunit.connection.wifi.BringUpRefusal
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Phase
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.shadows.ShadowLog
+import java.time.Duration
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [28])
+class SettingsProfileSwitcherTest {
+    private val context: Context get() = RuntimeEnvironment.getApplication()
+    private val settings by lazy { Settings(context) }
+    private val mac = "AA:BB:CC:DD:EE:01"
+
+    private class FakeTarget : ProfileSwitchTarget {
+        val calls = mutableListOf<String>()
+        val freshRoutes = mutableListOf<Boolean>()
+        val links = mutableMapOf<String, Boolean?>()
+        override var phase = Phase.NONE
+        override var wirelessSession = false
+        override var attemptInFlight = false
+        override var carPlayLive = false
+        override var launcherStarted = false
+        override var settingsScreenHolds = false
+        override var stoodDown = false
+        override var exitTeardownOwed = false
+        override var bluetoothOn = true
+        override fun linkState(mac: String): Boolean? = links[mac]
+        override fun bringUpRefusal(mode: WifiLauncherMode): BringUpRefusal? = null
+        override fun liftStops() { calls += "lift" }
+        override fun stopWireless() { calls += "stop" }
+        override fun rearmWireless() { calls += "rearm" }
+        override fun <T> holdSessionEnd(turn: () -> T): T = turn()
+        override fun restartSession(freshRoute: Boolean) { calls += "restart"; freshRoutes += freshRoute }
+        override fun holdRearmForSettings() { calls += "hold-rearm" }
+        override fun applyAudio() {}
+        override fun updateFloatingButton() {}
+        override fun startCarPlayWireless(trigger: StartTrigger, linkChanged: Boolean) { calls += "carplay" }
+    }
+
+    private val target = FakeTarget()
+    private fun switcher() = SettingsProfileSwitcher(context, target) { settings }
+    private fun active() = settings.profileStore!!.read().active
+    private fun addProfile(values: Map<String, Any?> = emptyMap()) =
+        settings.addProfiles(listOf(SettingsProfile("m", "Motorcycle", values, setOf(mac))))
+
+    private fun linkEvent(action: String) {
+        val device = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(mac)
+        AutoStartReceiver().onReceive(context, Intent(action).putExtra(BluetoothDevice.EXTRA_DEVICE, device))
+    }
+
+    private fun logged(line: String) = ShadowLog.getLogs().count { it.msg.endsWith(line) }
+
+    private fun idle(minutes: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(minutes))
+
+    @Test fun `a trigger seen with no service selects the profile at the next start`() {
+        addProfile()
+        linkEvent(BluetoothDevice.ACTION_ACL_CONNECTED)
+        linkEvent(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        assertEquals(null, active())
+        assertEquals(1, logged("SettingsProfile: noted Motorcycle event=connected, service not running"))
+        assertEquals(1, logged("SettingsProfile: noted Motorcycle event=disconnected, service not running"))
+
+        switcher().startPick()
+        assertEquals("m", active())
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=memory"))
+    }
+
+    @Test fun `the manifest filter holds both link events`() {
+        for (action in listOf(BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED)) {
+            val receivers = context.packageManager.queryBroadcastReceivers(Intent(action).setPackage(context.packageName), 0)
+            assertTrue(action, receivers.any { it.activityInfo.name == AutoStartReceiver::class.java.name })
+        }
+    }
+
+    @Test fun `the start pick moves the owner and arms nothing`() {
+        addProfile(mapOf("wifi-connection-mode" to 1, "video-codec" to "H.265"))
+        Settings.setBootLoopStrikes(context, 2)
+        target.links[mac] = true
+        switcher().startPick()
+
+        assertEquals("m", active())
+        assertEquals("m", settings.profileStore!!.read().wirelessActive)
+        assertEquals(WifiLauncherMode.AUTO, settings.wifiConnectionMode)
+        assertEquals(emptyList<String>(), target.calls)
+        assertEquals(2, Settings.getBootLoopStrikes(context))
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=connected"))
+    }
+
+    @Test fun `the start pick logs also with no change`() {
+        addProfile()
+        switcher().startPick()
+        assertEquals(null, active())
+        assertEquals(1, logged("SettingsProfile: active=base by=none"))
+    }
+
+    @Test fun `a trigger connect and disconnect switch, and the memory ends after thirty minutes`() {
+        addProfile()
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink(mac, connected = true)
+        assertEquals("m", active())
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=connected"))
+
+        target.links[mac] = false
+        switcher.onLink(mac, connected = false)
+        assertEquals("m", active())
+        idle(29)
+        assertEquals("m", active())
+        idle(2)
+        assertEquals(null, active())
+        assertEquals(2, logged("SettingsProfile: active=base by=none"))
+        switcher.close()
+    }
+
+    @Test fun `another device and a repeat event of the active profile change nothing`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink("AA:BB:CC:DD:EE:02", connected = true)
+        assertEquals(null, active())
+        assertEquals(emptyList<String>(), target.calls)
+
+        switcher.onLink(mac, connected = true)
+        val first = target.calls.toList()
+        assertTrue(first.contains("rearm"))
+        switcher.onLink(mac, connected = true)
+        assertEquals(first, target.calls)
+        switcher.close()
+    }
+
+    @Test fun `a live session does not use up the memory`() {
+        addProfile()
+        val switcher = switcher()
+        target.links[mac] = true
+        switcher.startPick()
+        target.phase = Phase.LIVE
+        switcher.recheck()
+        target.links[mac] = false
+        switcher.onLink(mac, connected = false)
+        idle(45)
+        assertEquals("m", active())
+
+        target.phase = Phase.NONE
+        switcher.recheck()
+        idle(29)
+        assertEquals("m", active())
+        idle(2)
+        assertEquals(null, active())
+        switcher.close()
+    }
+
+    @Test fun `a disconnect event that the read denies is read once more`() {
+        addProfile()
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink(mac, connected = true)
+        target.links[mac] = true
+        switcher.onLink(mac, connected = false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals("m", active())
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=connected"))
+        switcher.close()
+    }
+
+    private fun wirelessOwner() = settings.profileStore!!.read().wirelessActive
+    private fun names() = settings.profileStore!!.read().profiles.map { it.name }
+
+    @Test fun `a drop with the same choice leaves the held connect pending`() {
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        val switcher = switcher()
+        switcher.startPick()
+        target.phase = Phase.CONNECTING
+        switcher.onLink(mac, connected = true)
+        assertEquals(null, wirelessOwner())
+        target.links[mac] = false
+        switcher.onLink(mac, connected = false)
+
+        target.phase = Phase.LIVE
+        switcher.recheck()
+        assertEquals("m", wirelessOwner())
+        assertTrue(target.calls.contains("rearm"))
+        switcher.close()
+    }
+
+    @Test fun `a drop that changes the choice waits for the end of the session`() {
+        val other = "AA:BB:CC:DD:EE:02"
+        addProfile(mapOf("wifi-connection-mode" to 1))
+        settings.addProfiles(listOf(SettingsProfile("c", "Car", emptyMap(), setOf(other))))
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink(other, connected = true)
+        target.phase = Phase.CONNECTING
+        switcher.onLink(mac, connected = true)
+        target.links[mac] = false
+        switcher.onLink(mac, connected = false)
+
+        target.phase = Phase.LIVE
+        switcher.recheck()
+        assertEquals("m", active())
+        assertEquals("c", wirelessOwner())
+        target.phase = Phase.NONE
+        switcher.recheck()
+        assertEquals("c", active())
+        switcher.close()
+    }
+
+    @Test fun `a restart owed before SSL waits for the settings screen and runs once on the fresh route`() {
+        addProfile(mapOf("wifi-connection-mode" to 1, "video-codec" to "H.265"))
+        val switcher = switcher()
+        switcher.startPick()
+        target.phase = Phase.CONNECTED
+        target.wirelessSession = true
+        target.launcherStarted = true
+        switcher.onLink(mac, connected = true)
+
+        target.settingsScreenHolds = true
+        target.phase = Phase.LIVE
+        switcher.recheck()
+        target.settingsScreenHolds = false
+        switcher.recheck()
+        assertEquals(listOf(true), target.freshRoutes)
+        switcher.close()
+    }
+
+    /** A unit that gives no boot mark keeps no memory of a trigger. */
+    private fun withoutBootMark(block: () -> Unit) {
+        val lazy = ReflectionHelpers.getStaticField<Lazy<String?>>(BootMark::class.java, "kernelId\$delegate")
+        lazy.value
+        val real = ReflectionHelpers.getField<Any?>(lazy, "_value")
+        ReflectionHelpers.setField(lazy, "_value", null)
+        try { block() } finally { ReflectionHelpers.setField(lazy, "_value", real) }
+    }
+
+    @Test fun `with no boot mark a drop returns to the base`() = withoutBootMark {
+        addProfile()
+        val switcher = switcher()
+        switcher.startPick()
+        switcher.onLink(mac, connected = true)
+        assertEquals("m", active())
+        target.links[mac] = false
+        switcher.onLink(mac, connected = false)
+        assertEquals(null, active())
+        switcher.close()
+    }
+
+    @Test fun `a start under the settings screen keeps the profile until the screen closes`() {
+        addProfile(mapOf("video-codec" to "H.265"))
+        target.links[mac] = true
+        target.settingsScreenHolds = true
+        val switcher = switcher()
+        switcher.startPick()
+        assertEquals(null, active())
+        assertEquals(1, logged("SettingsProfile: active=base by=none"))
+
+        target.settingsScreenHolds = false
+        switcher.recheck()
+        assertEquals("m", active())
+        assertEquals("m", wirelessOwner())
+        assertEquals(1, logged("SettingsProfile: active=Motorcycle by=connected"))
+        switcher.close()
+    }
+}
