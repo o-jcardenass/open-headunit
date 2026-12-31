@@ -213,21 +213,27 @@ object ConnectionArbiter {
         }
         val reason: String
         synchronized(this) {
-            if (userRequested) return false
-            val current = holder
-            if (current != null) {
-                val live = clock() - current.sinceMs < ConnectionPriorityPolicy.STALE_CLAIM_MS
-                val outside = live && ConnectionPriorityPolicy.standsDownWireless(current.owner, usbEpisodeSpent)
-                if (!ConnectionPriorityPolicy.refusesBackground(outside, userRequested)) return false
-                reason = "$current is in flight"
-            } else {
-                if (!quietPending || usbEpisodeSinceMs == 0L || usbEpisodeSpent) return false
-                reason = "USB is between tries"
-            }
+            reason = backgroundRefusal(userRequested) ?: return false
             wirelessOwed = true
         }
         AppLog.i("ConnectionArbiter: wireless bring-up refused while $reason; it comes back when that ends")
         return true
+    }
+
+    /** What [refusesBackground] would answer, with nothing recorded as owed. */
+    fun wouldRefuseBackground(userRequested: Boolean): Boolean =
+        synchronized(this) { boxSessionLive || backgroundRefusal(userRequested) != null }
+
+    /** Why the attempt in flight holds wireless back, or null. Call under the lock. */
+    private fun backgroundRefusal(userRequested: Boolean): String? {
+        if (userRequested) return null
+        val current = holder
+        if (current != null) {
+            val live = clock() - current.sinceMs < ConnectionPriorityPolicy.STALE_CLAIM_MS
+            val outside = live && ConnectionPriorityPolicy.standsDownWireless(current.owner, usbEpisodeSpent)
+            return "$current is in flight".takeIf { ConnectionPriorityPolicy.refusesBackground(outside, userRequested) }
+        }
+        return "USB is between tries".takeIf { quietPending && usbEpisodeSinceMs != 0L && !usbEpisodeSpent }
     }
 
     /** A USB check that met another owner's connect in flight; it is asked again when that ends. */

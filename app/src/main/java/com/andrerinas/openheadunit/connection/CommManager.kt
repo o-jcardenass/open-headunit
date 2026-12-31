@@ -164,6 +164,8 @@ class CommManager(
             val reachedSsl: Boolean = false,
             val endedBy: EndCause = EndCause.APP,
             val transport: ProjectionConnection.Type? = null,
+            // A settings restart after a wireless change: the route of the ended session is gone.
+            val freshRoute: Boolean = false,
         ) : ConnectionState() {
             override fun toString() = "Disconnected(isClean=$isClean, isUserExit=$isUserExit, " +
                 "reason=$reason, restartEndpoint=$restartEndpoint, settingsRestartUntilMs=$settingsRestartUntilMs, " +
@@ -1842,6 +1844,23 @@ class CommManager(
             reason = DisconnectReason.SETTINGS_RESTART)
     }
 
+    /**
+     * A settings profile changed what only a new session reads. [freshRoute] when the wireless
+     * values moved too, so the restart does not follow the ended session's route.
+     */
+    fun restartForProfile(freshRoute: Boolean): Unit = synchronized(transportLifecycleLock) {
+        if (_transport == null) return@synchronized
+        AppLog.i("SettingsProfile: restarting the session")
+        disconnect(isUserExit = false, honorKillOnDisconnect = false,
+            reason = DisconnectReason.SETTINGS_RESTART, freshRoute = freshRoute)
+    }
+
+    /**
+     * A rearm drops the network under a live session. The reader's report of that waits for [turn],
+     * so a restart in it ends the session first.
+     */
+    fun <T> holdSessionEnd(turn: () -> T): T = synchronized(transportLifecycleLock) { turn() }
+
     // -----------------------------------------------------------------------------------------
     // Disconnect
     // -----------------------------------------------------------------------------------------
@@ -1863,6 +1882,7 @@ class CommManager(
         reason: DisconnectReason = DisconnectReason.CONNECTION_ENDED,
         settingsRetryOwner: ConnectionState.Disconnected? = null,
         endedBy: EndCause? = null,
+        freshRoute: Boolean = false,
     ): Unit = synchronized(transportLifecycleLock) {
         if (isUserExit || reason == DisconnectReason.SETTINGS_RESTART || reason == DisconnectReason.PROJECTION_UNRAISED) usbRecoveryOwner = Any()
         if (isUserExit && reason != DisconnectReason.SETTINGS_RESTART) {
@@ -1894,6 +1914,7 @@ class CommManager(
                 SystemClock.elapsedRealtime() + SettingsRestartRecovery.WINDOW_MS else 0L,
             endedAttempt = connectionAttempt,
             reachedSsl = endedSsl, endedBy = EndCausePolicy.ofDisconnect(isUserExit, endedBy), transport = endedType,
+            freshRoute = freshRoute,
         )
         if (KillOnDisconnectPolicy.closesApp(settings.killOnDisconnect && honorKillOnDisconnect, endedSsl, isUserExit)) {
             context.sendBroadcast(android.content.Intent("com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES").apply {

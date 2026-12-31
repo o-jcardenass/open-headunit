@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.aap
 
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
+import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,37 @@ class DuplicateDisconnectTest {
         } finally {
             observer.cancelAndJoin()
             cleanupScope.cancel()
+        }
+    }
+
+    @Test fun aRestartThatRearmsTheNetworkNamesTheEndAheadOfTheReadersReport(): Unit = mockStatic(android.os.SystemClock::class.java).use {
+        val savedLog = AppLog.LOGGER
+        AppLog.LOGGER = object : AppLog.Logger { override fun println(priority: Int, tag: String, msg: String) = Unit }
+        val manager = mock(CommManager::class.java, CALLS_REAL_METHODS)
+        val states = MutableStateFlow<ConnectionState>(ConnectionState.TransportStarted)
+        val cleanupScope = CoroutineScope(SupervisorJob() + QueuedIo())
+        val transport = mock(AapTransport::class.java)
+        field(manager, "_connectionState", states)
+        field(manager, "transportLifecycleLock", Any())
+        field(manager, "_scope", cleanupScope)
+        field(manager, "settings", mock(Settings::class.java))
+        field(manager, "_transport", transport)
+        val quit = CommManager::class.java.getDeclaredMethod("transportedQuited", AapTransport::class.java, Boolean::class.javaPrimitiveType)
+            .apply { isAccessible = true }
+        val reader = Thread { quit.invoke(manager, transport, false) }
+        try {
+            manager.holdSessionEnd {
+                reader.start() // The rearm drops the socket, and the reader reports it.
+                reader.join(500)
+                manager.restartForProfile(freshRoute = true)
+            }
+            reader.join(5_000)
+            val ended = states.value as ConnectionState.Disconnected
+            assertEquals(CommManager.DisconnectReason.SETTINGS_RESTART, ended.reason)
+            assertTrue(ended.freshRoute)
+        } finally {
+            cleanupScope.cancel()
+            AppLog.LOGGER = savedLog
         }
     }
 

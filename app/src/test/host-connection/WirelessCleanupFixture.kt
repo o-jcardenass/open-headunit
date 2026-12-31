@@ -30,7 +30,7 @@ class CommManager {
             val isSettingsRestart: Boolean = false, val holdsRecovery: Boolean = false,
             val hadPhysicalConnection: Boolean = true, val endedAttempt: Any? = null,
             val restartEndpoint: Pair<String, Int>? = null, val wasLoopbackSession: Boolean = false,
-            val settingsRestartUntilMs: Long = 0L) : ConnectionState() {
+            val settingsRestartUntilMs: Long = 0L, val freshRoute: Boolean = false) : ConnectionState() {
             val settingsRetryOwner: Disconnected? = null
             var cancelled = false
             fun acceptsSettingsRestart(current: ConnectionState) = current === this && isSettingsRestart && !cancelled

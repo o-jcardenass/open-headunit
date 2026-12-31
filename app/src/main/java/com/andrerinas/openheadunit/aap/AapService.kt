@@ -170,7 +170,11 @@ import com.andrerinas.openheadunit.main.SettingsActivity
 import com.andrerinas.openheadunit.main.FloatingButtonManager
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.ProfileSwitchTarget
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy
+import com.andrerinas.openheadunit.utils.SettingsProfilePolicy.Route
 import com.andrerinas.openheadunit.utils.SettingsProfileStore
+import com.andrerinas.openheadunit.utils.SettingsProfileSwitcher
 import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.utils.protoUint32ToLong
 
@@ -1025,6 +1029,7 @@ class AapService : Service() {
                     AppLog.i("WakeDetect: SCREEN_ON (screen was off for ${offSec}s)")
                     AccPowerState.noteOn()
                     replaySleepHold("SCREEN_ON")
+                    profileSwitcher.recheckSoon()
                     if (offDuration > HIBERNATE_WAKE_THRESHOLD_MS) {
                         AccPowerState.noteWake()
                         rearmNativeHotspotAfterWake("SCREEN_ON after ${offSec}s sleep")
@@ -1539,6 +1544,13 @@ class AapService : Service() {
         refreshDeviceHacks()
         serviceScope.launch {
             commManager.connectionState.collect { refreshDeviceHacks() }
+        }
+        serviceScope.launch {
+            commManager.connectionState.collect {
+                // The restarted session is up, so the pause decides as usual again.
+                if (it is CommManager.ConnectionState.HandshakeComplete) profileRestartUntilMs = 0L
+                profileSwitcher.recheckSoon()
+            }
         }
 
         AppLog.init(settings, this)
@@ -2743,19 +2755,38 @@ class AapService : Service() {
                 state.acceptsSettingsRestart(commManager.connectionState.value) && !isDestroying &&
                     selfLauncherManager.currentLaunch() === selfLaunch
             }
+            val route = SettingsProfilePolicy.restartRoute(
+                freshRoute = state.freshRoute,
+                wasSelfMode = wasSelfMode,
+                hasEndpoint = state.restartEndpoint != null,
+                lastWasUsb = settings.lastConnectionType == Settings.CONNECTION_TYPE_USB,
+                lastWasNearby = settings.lastConnectionType == Settings.CONNECTION_TYPE_NEARBY,
+            )
             SettingsRestartRecovery.run(
-                route = when {
-                    wasSelfMode -> "Self"
-                    state.restartEndpoint != null -> "Server"
-                    settings.lastConnectionType == Settings.CONNECTION_TYPE_USB -> "USB"
-                    settings.lastConnectionType == Settings.CONNECTION_TYPE_NEARBY -> "Nearby"
-                    else -> wifiLauncherManager.activeMode.toString()
+                route = when (route) {
+                    Route.SELF -> "Self"
+                    Route.SERVER -> "Server"
+                    Route.USB -> "USB"
+                    Route.NEARBY -> "Nearby"
+                    Route.MODE -> wifiLauncherManager.activeMode.toString()
                 },
                 remainingMs = state.settingsRestartUntilMs - SystemClock.elapsedRealtime(),
                 isCurrent = isCurrent,
                 retry = {
+                    // A new configuration has no listener of the old session to wait for, unless it
+                    // is a head unit server again.
+                    if (state.freshRoute &&
+                        (state.restartEndpoint == null || wifiLauncherManager.activeMode != WifiLauncherMode.AUTO)
+                    ) state.releaseSettingsWake()
                     when {
-                        state.restartEndpoint != null -> {
+                        state.freshRoute && state.restartEndpoint != null &&
+                            wifiLauncherManager.activeMode == WifiLauncherMode.AUTO -> {
+                            state.startServerRedialWait(SystemClock.elapsedRealtime())
+                            delay(SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS)
+                            state.releaseSettingsWake()
+                            if (isCurrent()) wifiLauncherManager.restartDiscovery()
+                        }
+                        !state.freshRoute && state.restartEndpoint != null -> {
                             state.startServerRedialWait(SystemClock.elapsedRealtime())
                             delay(SettingsRestartRecovery.SERVER_REDIAL_WAIT_MS)
                             // An exit, a newer connect or a USB plug-in in the wait wins.
@@ -2772,13 +2803,13 @@ class AapService : Service() {
                         }
                         // Before AA 17.4 the phone dials our 5288 listener. There is no
                         // outgoing endpoint to reuse: send the Self Mode launch intent again.
-                        wasSelfMode -> {
+                        route == Route.SELF -> {
                             selfLauncherManager.start(settingsRestart = state)
                             selfLaunch = selfLauncherManager.currentLaunch()
                         }
-                        settings.lastConnectionType == Settings.CONNECTION_TYPE_USB ->
+                        route == Route.USB ->
                             usbLauncherManager.restartForSettings(state)
-                        settings.lastConnectionType == Settings.CONNECTION_TYPE_NEARBY ->
+                        route == Route.NEARBY ->
                             (wifiLauncherManager.active as? WifiLauncherHelper)?.nearbyManager
                                 ?.restartForSettings(state.settingsRestartUntilMs)
                         wifiLauncherManager.activeMode == WifiLauncherMode.NATIVE -> {
@@ -3807,6 +3838,70 @@ class AapService : Service() {
     private fun sleepReplayConnecting(): Boolean =
         commManager.connectionState.value is CommManager.ConnectionState.Connecting
 
+    /** While a profile restart is pending, the settings screen does not stop the stack. */
+    @Volatile private var profileRestartUntilMs = 0L
+    private var profileRestartJob: Job? = null
+
+    private val profileSwitchTarget = object : ProfileSwitchTarget {
+        override val phase get() = when (commManager.connectionState.value) {
+            is CommManager.ConnectionState.Disconnected,
+            is CommManager.ConnectionState.Error -> SettingsProfilePolicy.Phase.NONE
+            CommManager.ConnectionState.Connecting -> SettingsProfilePolicy.Phase.CONNECTING
+            CommManager.ConnectionState.Connected,
+            CommManager.ConnectionState.StartingTransport -> SettingsProfilePolicy.Phase.CONNECTED
+            CommManager.ConnectionState.HandshakeComplete,
+            CommManager.ConnectionState.TransportStarted -> SettingsProfilePolicy.Phase.LIVE
+        }
+        override val wirelessSession get() = commManager.isWirelessSession && !commManager.isLoopbackSession
+        override val attemptInFlight get() = nativeAttemptInFlight() == true
+        override val carPlayLive get() = carPlayLiveNow()
+        override val launcherStarted get() = wifiLauncherManager.activeIsStarted
+        override val settingsScreenHolds get() = SettingsActivity.isVisible
+
+        override fun bringUpRefusal(mode: WifiLauncherMode) =
+            wifiLauncherManager.bringUpRefusal(mode, userRequested = false)
+
+        override fun liftStops() {
+            Settings.clearBootLoopState(this@AapService)
+            wifiLauncherManager.liftUserCancel("a settings profile was picked")
+        }
+
+        override fun stopWireless() {
+            releaseParkedHct()
+            wifiLauncherManager.stop()
+        }
+
+        override fun rearmWireless() = wifiLauncherManager.setActiveFromSettings(force = true)
+
+        override fun <T> holdSessionEnd(turn: () -> T): T = commManager.holdSessionEnd(turn)
+
+        override fun restartSession(freshRoute: Boolean) {
+            profileRestartUntilMs = SystemClock.elapsedRealtime() + SettingsRestartRecovery.WINDOW_MS
+            commManager.restartForProfile(freshRoute)
+            // Asked again when the window ends, so a restart that never came does not lift the pause for good.
+            profileRestartJob?.cancel()
+            profileRestartJob = serviceScope.launch {
+                delay(SettingsRestartRecovery.WINDOW_MS)
+                onSettingsScreenChanged()
+            }
+        }
+
+        override fun holdRearmForSettings() {
+            if (wirelessPausedForSettings) wirelessRearmPendingForSettings = true
+        }
+
+        override fun applyAudio() = commManager.applyAudioSettings()
+
+        override fun updateFloatingButton() = FloatingButtonManager.update(this@AapService)
+
+        override fun startCarPlayWireless(trigger: StartTrigger, linkChanged: Boolean) =
+            this@AapService.startCarPlayWireless(trigger, linkChanged)
+    }
+
+    internal val profileSwitcher by lazy {
+        SettingsProfileSwitcher(this, profileSwitchTarget) { App.provide(this).settings }
+    }
+
     /** The settings screen opened or closed, or its QR dialog took or released its hold. */
     fun onSettingsScreenChanged(inForeground: Boolean? = null, qrHold: Boolean? = null) {
         if (qrHold != null) settingsQrHold = qrHold
@@ -3823,6 +3918,7 @@ class AapService : Service() {
             settingsForeground = foreground,
             sessionLive = sessionLive,
             qrHold = settingsQrHold,
+            restartPending = SystemClock.elapsedRealtime() < profileRestartUntilMs,
         )
         if (pause == wirelessPausedForSettings) return
 
@@ -4099,6 +4195,7 @@ class AapService : Service() {
 
     @SuppressLint("WrongConstant")
     override fun onDestroy() {
+        profileSwitcher.close()
         carKeysManager.onLearnStateChanged = null
         selfLauncherManager.onActiveChanged = null
         if (Build.VERSION.SDK_INT >= 26) keyLearnTrack?.stop()

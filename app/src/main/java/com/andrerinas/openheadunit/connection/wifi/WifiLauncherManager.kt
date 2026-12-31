@@ -109,67 +109,39 @@ open class WifiLauncherManager(val service: AapService) {
             return
         }
 
-        // Every automatic entry point lands here, including the Bluetooth auto-start that fires
-        // when the phone comes into range — which on a looping unit would walk straight back into
-        // the crash the guard was set to avoid. Explicit user actions release the pause first, so
-        // this only ever blocks a start nobody asked for.
-        if (Settings.isWirelessPausedByBootLoop(service)) {
-            AppLog.w("AapService: Wireless bring-up requested, but it is paused by the boot-loop guard. Open the app to re-enable it.")
-            return
-        }
-
-        // A wired session is live and we took the wireless stack down for it. Every automatic entry
-        // point lands here, including the Bluetooth auto-start a poke can raise on the unit itself,
-        // so without this the stack walks straight back up underneath a session that has no use for
-        // it. AapService.rearmWirelessAfterWiredSession() is what lets it back in.
-        val commManager = App.provide(service).commManager
-        if (UsbSessionQuiescePolicy.shouldRefuseBringUp(
-                quiescedForThisSession = service.wirelessQuiescedForWiredSession,
-                sessionIsLive = commManager.isConnected,
-                sessionIsWireless = commManager.isWirelessSession
-            )
-        ) {
-            AppLog.i("AapService: wireless bring-up requested while a USB session is live — not arming it")
-            return
-        }
-
-        // The user connects by cable or Self Mode only, so nothing automatic creates a network or
-        // pokes a phone. The WiFi button passes, which is what keeps the manual route working.
-        if (WirelessSelectionPolicy.refusesBringUp(
-                wirelessSelected = App.provide(service).settings.showsWifi(),
-                userRequested = userRequested,
-            )
-        ) {
-            AppLog.i("WifiLauncher: wireless bring-up requested, but WiFi is not one of the chosen " +
-                "connection modes. Not arming it; the WiFi button still works.")
-            return
-        }
-
-        // The settings screen took the stack down so a wake poke cannot raise the projection over
-        // it. This is the backstop for the automatic paths; a Save behind the screen is held by
-        // AapService and re-armed when the screen closes.
-        if (service.wirelessPausedForSettings) {
-            AppLog.i("AapService: wireless bring-up requested while the settings screen is open. " +
-                "Not arming it until the screen closes.")
-            return
-        }
-
-        // The status pill's X. Every automatic re-arm lands here too, the Bluetooth auto-start
-        // included, and its ACL is often the cancelled bring-up's own. Only the user lifts it.
-        if (WirelessCancelPolicy.refusesBringUp(cancelledByUser, userRequested)) {
-            AppLog.i("WifiLauncher: wireless bring-up requested, but the user stopped it from the " +
-                "status pill. Not arming it; the WiFi button still works.")
-            return
-        }
-        // A relaunch during the unit's sleep armed the radios within seconds. The wake replays it.
-        val screen = ScreenPower.isInteractive(service)
-        val asleep = WirelessSleepHold.isAsleep(screen)
-        if (WirelessSleepHold.refusesBringUp(asleep, userRequested, newLauncher.mode == WifiLauncherMode.MANUAL)) {
-            if (WirelessSleepHold.hold(force)) {
-                AppLog.i("WifiLauncher: wireless bring-up held while the screen is off. " +
-                    "The screen coming on re-arms it.")
+        when (bringUpRefusal(newLauncher.mode, userRequested)) {
+            // ARBITER is asked below, where the refusal records what is owed.
+            null, BringUpRefusal.ARBITER -> {}
+            BringUpRefusal.BOOT_LOOP -> {
+                AppLog.w("AapService: Wireless bring-up requested, but it is paused by the boot-loop guard. Open the app to re-enable it.")
+                return
             }
-            return
+            BringUpRefusal.WIRED_SESSION -> {
+                AppLog.i("AapService: wireless bring-up requested while a USB session is live — not arming it")
+                return
+            }
+            BringUpRefusal.WIFI_NOT_CHOSEN -> {
+                AppLog.i("WifiLauncher: wireless bring-up requested, but WiFi is not one of the chosen " +
+                    "connection modes. Not arming it; the WiFi button still works.")
+                return
+            }
+            BringUpRefusal.SETTINGS_SCREEN -> {
+                AppLog.i("AapService: wireless bring-up requested while the settings screen is open. " +
+                    "Not arming it until the screen closes.")
+                return
+            }
+            BringUpRefusal.USER_STOP -> {
+                AppLog.i("WifiLauncher: wireless bring-up requested, but the user stopped it from the " +
+                    "status pill. Not arming it; the WiFi button still works.")
+                return
+            }
+            BringUpRefusal.SCREEN_DARK -> {
+                if (WirelessSleepHold.hold(force)) {
+                    AppLog.i("WifiLauncher: wireless bring-up held while the screen is off. " +
+                        "The screen coming on re-arms it.")
+                }
+                return
+            }
         }
         // A USB or user connection attempt in flight outranks the background stack; it is re-armed
         // when that attempt ends. A bring-up the user asked for ends that attempt instead.
@@ -215,6 +187,51 @@ open class WifiLauncherManager(val service: AapService) {
         sharedServices.update(newLauncher)
         active?.start(noInfoToasts)
         activeIsStarted = true
+    }
+
+    /** What [setActive] would refuse [mode] for now. Changes, holds and records nothing. */
+    fun bringUpRefusal(mode: WifiLauncherMode, userRequested: Boolean): BringUpRefusal? {
+        // Every automatic entry point lands here, including the Bluetooth auto-start that fires
+        // when the phone comes into range — which on a looping unit would walk straight back into
+        // the crash the guard was set to avoid. Explicit user actions release the pause first, so
+        // this only ever blocks a start nobody asked for.
+        if (Settings.isWirelessPausedByBootLoop(service)) return BringUpRefusal.BOOT_LOOP
+
+        // A wired session is live and we took the wireless stack down for it. Every automatic entry
+        // point lands here, including the Bluetooth auto-start a poke can raise on the unit itself,
+        // so without this the stack walks straight back up underneath a session that has no use for
+        // it. AapService.rearmWirelessAfterWiredSession() is what lets it back in.
+        val commManager = App.provide(service).commManager
+        if (UsbSessionQuiescePolicy.shouldRefuseBringUp(
+                quiescedForThisSession = service.wirelessQuiescedForWiredSession,
+                sessionIsLive = commManager.isConnected,
+                sessionIsWireless = commManager.isWirelessSession
+            )
+        ) return BringUpRefusal.WIRED_SESSION
+
+        // The user connects by cable or Self Mode only, so nothing automatic creates a network or
+        // pokes a phone. The WiFi button passes, which is what keeps the manual route working.
+        if (WirelessSelectionPolicy.refusesBringUp(
+                wirelessSelected = App.provide(service).settings.showsWifi(),
+                userRequested = userRequested,
+            )
+        ) return BringUpRefusal.WIFI_NOT_CHOSEN
+
+        // The settings screen took the stack down so a wake poke cannot raise the projection over
+        // it. This is the backstop for the automatic paths; a Save behind the screen is held by
+        // AapService and re-armed when the screen closes.
+        if (service.wirelessPausedForSettings) return BringUpRefusal.SETTINGS_SCREEN
+
+        // The status pill's X. Every automatic re-arm lands here too, the Bluetooth auto-start
+        // included, and its ACL is often the cancelled bring-up's own. Only the user lifts it.
+        if (WirelessCancelPolicy.refusesBringUp(cancelledByUser, userRequested)) return BringUpRefusal.USER_STOP
+
+        // A relaunch during the unit's sleep armed the radios within seconds. The wake replays it.
+        val asleep = WirelessSleepHold.isAsleep(ScreenPower.isInteractive(service))
+        if (WirelessSleepHold.refusesBringUp(asleep, userRequested, mode == WifiLauncherMode.MANUAL)) {
+            return BringUpRefusal.SCREEN_DARK
+        }
+        return if (ConnectionArbiter.wouldRefuseBackground(userRequested)) BringUpRefusal.ARBITER else null
     }
 
     /**

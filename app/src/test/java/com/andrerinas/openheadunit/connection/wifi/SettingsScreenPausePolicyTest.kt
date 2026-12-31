@@ -10,7 +10,7 @@ class SettingsScreenPausePolicyTest {
     fun `an open settings screen takes the stack down`() {
         assertTrue(
             SettingsScreenPausePolicy.pauses(
-                settingsForeground = true, sessionLive = false, qrHold = false
+                settingsForeground = true, sessionLive = false, qrHold = false, restartPending = false
             )
         )
     }
@@ -21,7 +21,7 @@ class SettingsScreenPausePolicyTest {
             for (qrHold in listOf(false, true)) {
                 assertFalse(
                     "closed, session=$sessionLive qr=$qrHold",
-                    SettingsScreenPausePolicy.pauses(false, sessionLive, qrHold)
+                    SettingsScreenPausePolicy.pauses(false, sessionLive, qrHold, restartPending = false)
                 )
             }
         }
@@ -31,7 +31,7 @@ class SettingsScreenPausePolicyTest {
     fun `a live session is never torn down for the settings screen`() {
         assertFalse(
             SettingsScreenPausePolicy.pauses(
-                settingsForeground = true, sessionLive = true, qrHold = false
+                settingsForeground = true, sessionLive = true, qrHold = false, restartPending = false
             )
         )
     }
@@ -40,7 +40,7 @@ class SettingsScreenPausePolicyTest {
     fun `the setup QR holds the stack up while its dialog is open`() {
         assertFalse(
             SettingsScreenPausePolicy.pauses(
-                settingsForeground = true, sessionLive = false, qrHold = true
+                settingsForeground = true, sessionLive = false, qrHold = true, restartPending = false
             )
         )
     }
@@ -64,6 +64,15 @@ class SettingsScreenPausePolicyTest {
     fun `the setup QR re-arms while the screen is still open`() {
         assertTrue(
             SettingsScreenPausePolicy.rearmsOnRelease(qrHold = true, wirelessRequestHeld = false)
+        )
+    }
+
+    @Test
+    fun `a pending profile restart is not paused`() {
+        assertFalse(
+            SettingsScreenPausePolicy.pauses(
+                settingsForeground = true, sessionLive = false, qrHold = false, restartPending = true
+            )
         )
     }
 }

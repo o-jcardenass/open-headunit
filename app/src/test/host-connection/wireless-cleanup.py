@@ -24,7 +24,12 @@ w=(SRC/'connection/wifi/WifiLauncherManager.kt').read_text()
 c=w.index('    internal fun cleanupTicketFor('); r=w.index('    internal fun noteRearm()',c)
 e=w.index('\n    }\n',r)+len('\n    }\n')
 launcher=w[c:e]
-(OUT/'Fixture.kt').write_text((HERE/'WirelessCleanupFixture.kt').read_text().replace('// CALLBACK',method).replace('// LAUNCHER_ARM',launcher))
+# The restart's route choice, as production has it.
+p=(SRC/'utils/SettingsProfilePolicy.kt').read_text()
+c=p.index('    enum class Route ')
+e=p.index('\n    }\n',p.index('    fun restartRoute(',c))+len('\n    }\n')
+route='\nobject SettingsProfilePolicy {\n'+p[c:e]+'}\ntypealias Route = SettingsProfilePolicy.Route\n'
+(OUT/'Fixture.kt').write_text((HERE/'WirelessCleanupFixture.kt').read_text().replace('// CALLBACK',method).replace('// LAUNCHER_ARM',launcher)+route)
 s=(SRC/'connection/wifi/WirelessCleanupGeneration.kt').read_text().replace('package com.andrerinas.openheadunit.connection.wifi','package cleanup')
 (OUT/'Generation.kt').write_text(s)
 s=(SRC/'connection/SettingsRestartRecovery.kt').read_text().replace('package com.andrerinas.openheadunit.connection','package cleanup')

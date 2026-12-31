@@ -130,16 +130,20 @@ class SettingsProfileStore(context: Context, private val base: SharedPreferences
             val after = change(before)
             if (after == before) return
             file?.edit()?.putString(KEY_STATE, after.toJson())?.apply()
-            changed(before, after)
+            changedKeys(before, after)
         }
         notifyChanged(keys)
     }
 
-    private fun changed(before: SettingsProfiles, after: SettingsProfiles): Set<String> {
+    /** The keys whose value in effect differs between the two states. */
+    fun changedKeys(before: SettingsProfiles, after: SettingsProfiles): Set<String> {
         val keys = (before.profiles + after.profiles).flatMap { it.values.keys }.toSet()
         val stored = base.all
         return keys.filter { effective(stored, before, it) != effective(stored, after, it) }.toSet()
     }
+
+    /** The value [key] would have under [state]. */
+    fun valueUnder(state: SettingsProfiles, key: String): Any? = effective(base.all, state, key)
 
     private fun effective(stored: Map<String, *>, state: SettingsProfiles, key: String): Any? {
         val owner = state.ownerOf(key) ?: return stored[key]

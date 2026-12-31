@@ -13,9 +13,10 @@ object SettingsScreenPausePolicy {
     /**
      * @param sessionLive a session is never torn down for the settings screen.
      * @param qrHold the setup QR reads the running launcher, so it holds the stack up.
+     * @param restartPending a profile switch ended the session to bring it straight back.
      */
-    fun pauses(settingsForeground: Boolean, sessionLive: Boolean, qrHold: Boolean): Boolean =
-        settingsForeground && !sessionLive && !qrHold
+    fun pauses(settingsForeground: Boolean, sessionLive: Boolean, qrHold: Boolean, restartPending: Boolean): Boolean =
+        settingsForeground && !sessionLive && !qrHold && !restartPending
 
     /**
      * Whether lifting the pause re-arms the stack. Only the setup QR, which reads the running

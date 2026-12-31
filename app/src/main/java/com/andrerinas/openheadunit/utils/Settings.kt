@@ -63,7 +63,7 @@ import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 
 class Settings(private val context: Context) {
 
-    private val profileStore: SettingsProfileStore? by lazy {
+    internal val profileStore: SettingsProfileStore? by lazy {
         try {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)?.let { SettingsProfileStore(context, it) }
         } catch (e: Exception) {
