@@ -4,8 +4,13 @@ import com.andrerinas.openheadunit.connection.carplaybox.BoxAudioSink
 import com.andrerinas.openheadunit.connection.carplaybox.BoxVideoSink
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxAudioFormat
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlaySigner
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpListener
+import com.andrerinas.openheadunit.connection.carplaynative.net.JvmAirPlaySocketFactory
 import com.andrerinas.openheadunit.utils.AppLog
+import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 
 /** Records every call so a test can read what the server fed the decoders. */
 internal class RecordingVideoSink : BoxVideoSink {
@@ -49,6 +54,26 @@ internal class LogCapture : AppLog.Logger, AutoCloseable {
     override fun close() { AppLog.LOGGER = previous }
 
     fun count(part: String) = lines.count { it.contains(part) }
+}
+
+/** The test JVMs share one loopback, so a fixed port lets one reach the other's server. */
+internal class LoopbackSockets private constructor(private val jvm: JvmAirPlaySocketFactory) : AirPlaySocketFactory by jvm {
+    constructor(localAddress: InetAddress = InetAddress.getLoopbackAddress()) : this(JvmAirPlaySocketFactory(localAddress))
+
+    val askedTcpPorts = CopyOnWriteArrayList<Int>()
+    private val listeners = CopyOnWriteArraySet<AirPlayTcpListener>()
+
+    override fun bindTcp(port: Int, backlog: Int): AirPlayTcpListener {
+        askedTcpPorts.add(port)
+        val real = jvm.bindTcp(0, backlog)
+        val listener = object : AirPlayTcpListener by real {
+            override fun close() { real.close(); listeners.remove(this) }
+        }
+        listeners.add(listener)
+        return listener
+    }
+
+    fun isListening(port: Int): Boolean = listeners.any { it.localPort == port }
 }
 
 internal fun awaitTrue(timeoutMs: Long = 3000, condition: () -> Boolean): Boolean {

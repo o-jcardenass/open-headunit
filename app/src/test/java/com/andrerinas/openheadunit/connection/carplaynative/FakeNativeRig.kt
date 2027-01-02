@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.connection.carplaynative
 
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayStorage
+import com.andrerinas.openheadunit.connection.carplaynative.airplay.LoopbackSockets
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.RecordingAudioSink
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.RecordingVideoSink
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.StubSigner
@@ -10,7 +11,6 @@ import com.andrerinas.openheadunit.connection.carplaynative.iap2.Iap2Link
 import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
 import com.andrerinas.openheadunit.connection.carplaynative.net.CarPlayNetwork
 import com.andrerinas.openheadunit.connection.carplaynative.net.CarPlayNetworkOpener
-import com.andrerinas.openheadunit.connection.carplaynative.net.JvmAirPlaySocketFactory
 import com.andrerinas.openheadunit.connection.carplaynative.net.UserspaceIpv6Stack
 import com.andrerinas.openheadunit.connection.carplaynative.usb.BlockingDuplexByteStream
 import com.andrerinas.openheadunit.connection.carplaynative.usb.EthernetIpv6
@@ -22,7 +22,6 @@ import com.andrerinas.openheadunit.connection.carplaynative.usb.UsbmuxCodec
 import java.io.File
 import java.io.IOException
 import java.net.InetAddress
-import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -201,11 +200,10 @@ internal fun ncmFrameFromPhone(hostMac: ByteArray, airPlayPort: Int): ByteArray 
     return EthernetIpv6.build(byteArrayOf(0x0a, 1, 2, 3, 4, 5), hostMac, ipv6)
 }
 
-internal fun canConnect(address: InetAddress, port: Int): Boolean = try { Socket(address, port).use { true } } catch (_: IOException) { false }
-
 /** Loopback-backed [CarPlayNetworkOpener] for manager tests: drains NCM frames for [onFirstInbound] and binds AirPlay on loopback. */
 internal class FakeCarPlayNetworkOpener(
     private val loopback: InetAddress,
+    private val loopbackSockets: LoopbackSockets,
     private val order: MutableList<String>,
     private val probe: () -> String,
 ) : CarPlayNetworkOpener {
@@ -223,7 +221,6 @@ internal class FakeCarPlayNetworkOpener(
         failOpen?.let { throw it }
         starts.incrementAndGet()
         val ipv6 = UserspaceIpv6Stack.linkLocalFromMac(hostMac)
-        val sockets = JvmAirPlaySocketFactory(loopback)
         val closed = java.util.concurrent.atomic.AtomicBoolean(false)
         val rx = Thread({
             var seen = false
@@ -242,7 +239,7 @@ internal class FakeCarPlayNetworkOpener(
         return object : CarPlayNetwork {
             override val localIpv6Bytes: ByteArray = ipv6
             override val localAddress: InetAddress = loopback
-            override val sockets: AirPlaySocketFactory = sockets
+            override val sockets: AirPlaySocketFactory = loopbackSockets
             override fun close() {
                 if (!closed.compareAndSet(false, true)) return
                 order += "network closed (airplay ${probe()})"
@@ -263,8 +260,9 @@ internal class NativeFixtures(folder: File) {
     val signer = StubSigner()
     val loopback: InetAddress = InetAddress.getLoopbackAddress()
     @Volatile var airPlayPort = 0
+    val sockets = LoopbackSockets(loopback)
     val usb = FakeUsb(order, byteArrayOf(0x02, 0x11, 0x22, 0x33, 0x44, 0x55))
-    val network = FakeCarPlayNetworkOpener(loopback, order) { if (airPlayPort != 0 && canConnect(loopback, airPlayPort)) "open" else "closed" }
+    val network = FakeCarPlayNetworkOpener(loopback, sockets, order) { if (sockets.isListening(airPlayPort)) "open" else "closed" }
     val gate = FakeGate(order)
     val carkit = FakeCarkit()
     val storage = AirPlayStorage(File(folder, "airplay"))

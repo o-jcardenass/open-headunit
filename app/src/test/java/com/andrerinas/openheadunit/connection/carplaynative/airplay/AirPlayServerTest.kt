@@ -6,7 +6,8 @@ import com.andrerinas.openheadunit.connection.carplaynative.airplay.AirPlayTouch
 import com.andrerinas.openheadunit.connection.carplaynative.codec.BinaryPlist
 import com.andrerinas.openheadunit.connection.carplaynative.codec.PlistValue
 import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlaySocketFactory
-import com.andrerinas.openheadunit.connection.carplaynative.net.JvmAirPlaySocketFactory
+import com.andrerinas.openheadunit.connection.carplaynative.net.AirPlayTcpListener
+import java.io.IOException
 import java.net.DatagramSocket
 import java.net.SocketException
 import java.net.InetAddress
@@ -45,6 +46,7 @@ class AirPlayServerTest {
     private val events = Events()
     private val log = LogCapture()
     private val toClose = ArrayList<AutoCloseable>()
+    private val sockets = LoopbackSockets(loopback)
     private lateinit var server: AirPlayServer
     private var port = 0
 
@@ -56,9 +58,10 @@ class AirPlayServerTest {
         appearanceSetting = 1, offerMainHighMedia = false, offerOpus = false,
     )
 
-    private fun newServer(acceptsPeer: (InetAddress) -> Boolean = { true }): AirPlayServer {
+    private fun newServer(factory: AirPlaySocketFactory = sockets, acceptsPeer: (InetAddress) -> Boolean = { true }): AirPlayServer {
         val made = AirPlayServer(
             loopback, info(), identity, PairingStore(), StubSigner(), video, audio, events, { clock.get() }, acceptsPeer,
+            sockets = factory,
         )
         toClose.add(made)
         port = made.start()
@@ -311,13 +314,12 @@ class AirPlayServerTest {
         val one = BinaryPlist.encode(PlistValue.dict("streams" to PlistValue.Items(listOf(s.phone.stream(100, null)))))
         assertEquals(200, s.phone.request("TEARDOWN", "/s", one, RtspRoutes.CONTENT_PLIST).status)
         assertEquals(200, s.phone.request("POST", "/feedback").status)
+        assertTrue(sockets.isListening(screenPort))
         assertEquals(200, s.phone.request("TEARDOWN", "/s", ByteArray(0)).status)
-        assertTrue(awaitTrue { !canConnect(screenPort) })
+        assertTrue(awaitTrue { !sockets.isListening(screenPort) })
         assertEquals(200, s.phone.request("POST", "/feedback").status)
         assertTrue(events.ended.isEmpty())
     }
-
-    private fun canConnect(port: Int) = try { java.net.Socket(loopback, port).use { true } } catch (_: java.io.IOException) { false }
 
     @Test fun theScreenStreamClosingAfterSetupEndsTheSessionEachTimeOnOneServer() {
         for (count in 1..2) {
@@ -341,8 +343,7 @@ class AirPlayServerTest {
     }
 
     @Test fun aSocketFaultInSetupNamesTheMessageTheRequestAndTheCall() {
-        val jvm = JvmAirPlaySocketFactory(loopback)
-        val failingUdp = object : AirPlaySocketFactory by jvm {
+        val failingUdp = object : AirPlaySocketFactory by sockets {
             override fun bindUdp(port: Int, receiveBufferBytes: Int) = throw SocketException("bind failed: EINVAL (Invalid argument)")
         }
         val faulty = AirPlayServer(
@@ -389,6 +390,21 @@ class AirPlayServerTest {
         assertTrue(runCatching { p.info() }.isFailure)
         assertEquals(before, events.peers.size)
         strict.close()
+    }
+
+    @Test fun theControlListenerAsksForPort7000AndTakesAnyFreePortWhenItIsTaken() {
+        assertEquals(listOf(7000), sockets.askedTcpPorts)
+        val asked = CopyOnWriteArrayList<Int>()
+        val taken = object : AirPlaySocketFactory by sockets {
+            override fun bindTcp(port: Int, backlog: Int): AirPlayTcpListener {
+                asked.add(port)
+                if (port == 7000) throw IOException("port in use")
+                return sockets.bindTcp(0, backlog)
+            }
+        }
+        newServer(factory = taken)
+        assertEquals(listOf(7000, 0), asked)
+        assertTrue(port > 0)
     }
 
     @Test fun aServerCannotStartTwice() {

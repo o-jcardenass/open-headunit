@@ -13,6 +13,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -93,6 +94,16 @@ class CarPlayNativeManagerTest {
     private fun phoneConnects(port: Int): FakeAirPlayPhone = FakeAirPlayPhone(fx.loopback, port).also { openers += it }
 
     private val mac = byteArrayOf(0x02, 0x11, 0x22, 0x33, 0x44, 0x55)
+
+    @Test fun theCloseProbeNeverConnectsToAListenerOfAnotherProcess() {
+        java.net.ServerSocket(0, 1, fx.loopback).use { other ->
+            other.soTimeout = 300
+            fx.airPlayPort = other.localPort
+            fx.network.open(FakeEthernet(fx.order), mac, {}, {}).close()
+            assertThrows(java.net.SocketTimeoutException::class.java) { other.accept().close() }
+            assertTrue("${fx.order}", "network closed (airplay closed)" in fx.order)
+        }
+    }
 
     @Test fun aWholeSessionRunsFromAttachToUserExitAndClosesInOrder() {
         val start = startSession()
